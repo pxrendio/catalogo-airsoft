@@ -233,7 +233,7 @@
     [L, "Airsoft Innovations", "Tornado", "Gas", [], "Granada de mano de lluvia de bolas."],
     [L, "Enola Gaye", "Granada de humo", "Pirotecnia", [], "Humo de colores (consulta la normativa del campo)."],
     // ---- Cargadores ----
-    [C, "PTS", "EPM1", "AEG", ["m4-aeg"], "Cargador de polímero de PTS (Enhanced Polymer Magazine) para M4 eléctrico."],
+    [C, "PTS", "EPM1-RX", "AEG", ["m4-aeg"], "Cargador de polímero de PTS (Enhanced Polymer Magazine) para M4 eléctrico."],
     [C, "PTS", "Sidearm Magazine", "Cargador", [], "Cargador Sidearm Magazine de PTS."],
     [C, "Magpul", "PMAG M3 midcap", "AEG", ["m4-aeg"], "Cargador midcap para M4 AEG."],
     [C, "G&G", "Cargador midcap M4 120 bolas", "AEG", ["m4-aeg"], "Midcap para M4."],
@@ -465,7 +465,7 @@
     {producto: "pts-sidearm-magazine", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},
     {producto: "pts-culata-eps-enhanced-polymer-stock", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},
     {producto: "pts-culata-eps-enhanced-polymer-stock", url: "https://www.youtube.com/shorts/MTCwGfvMSPk", autor: "Airsoftsp"},
-    {producto: "pts-epm1", url: "https://www.youtube.com/shorts/FmhgSXTTS2E", autor: "Airsoftsp"},
+    {producto: "pts-epm1-rx", url: "https://www.youtube.com/shorts/FmhgSXTTS2E", autor: "Airsoftsp"},
     {producto: "smp-mask", url: "https://www.youtube.com/shorts/2xNPtnzSLmo", autor: "Airsoftsp"},
     {producto: "pts-silenciador-m4sd-k", url: "https://www.youtube.com/shorts/76lJggenU2g", autor: "Airsoftsp"},
     {producto: "pts-griffin-taper-mount-flash-hider", url: "https://www.youtube.com/shorts/76lJggenU2g", autor: "Airsoftsp"},

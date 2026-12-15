@@ -217,7 +217,7 @@
     "pts-griffin-taper-mount-flash-hider": [null, "Black flash hider with Griffin taper mount, for PTS's M4SD-K suppressor."],
     "pts-silenciador-m4sd-k": ["M4SD-K suppressor", "Short PTS suppressor that fits over the Griffin Taper Mount flash hider."],
     "smp-mask": ["SMP Mask", "Airsoft mask designed to keep your goggles from fogging up."],
-    "pts-epm1": [null, "PTS polymer magazine (Enhanced Polymer Magazine) for electric M4s."],
+    "pts-epm1-rx": [null, "PTS polymer magazine (Enhanced Polymer Magazine) for electric M4s."],
     "pts-culata-eps-enhanced-polymer-stock": ["EPS stock (Enhanced Polymer Stock)", "PTS polymer stock for M4-style buffer tubes."],
     "pts-sidearm-magazine": [null, "PTS Sidearm Magazine."],
     "poseidon-orion-2": [null, "Second version of the Poseidon Orion gas pistol."],
