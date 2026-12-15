@@ -61,6 +61,7 @@
     activarComparador();
     activarBuilds();
     activarSoldado();
+    activarTest();
     document.querySelectorAll('.busca input[name="q"]').forEach(activarBusqueda);
     if (main.querySelector('input[list="lista-productos"]') && !document.getElementById("lista-productos")) {
       const dl = document.createElement("datalist"); dl.id = "lista-productos";
@@ -133,6 +134,22 @@
     });
     fig.querySelectorAll(".abanico").forEach((f) => { f.addEventListener("mouseenter", () => clearTimeout(cierre)); f.addEventListener("mouseleave", cerrarLuego); });
     document.addEventListener("click", (e) => { if (!fig.contains(e.target)) abrir(null); });
+  }
+
+  // ---------- test de réplica ideal: una pregunta cada vez; al elegir, pasa sola a la siguiente ----------
+  function activarTest() {
+    const f = main.querySelector("form.test"); if (!f) return;
+    const ps = [...f.querySelectorAll(".test-p")], barra = f.querySelector(".test-barra i"), paso = f.querySelector(".test-paso"), atras = f.querySelector(".test-atras");
+    let i = 0;
+    const ver = () => { ps.forEach((p, j) => p.hidden = j !== i); barra.style.width = (i / ps.length * 100) + "%"; paso.textContent = `${i + 1} / ${ps.length}`; atras.style.visibility = i ? "visible" : "hidden"; };
+    f.addEventListener("change", () => {
+      if (i < ps.length - 1) { i++; ver(); return; }
+      barra.style.width = "100%";
+      const q = new URLSearchParams(new FormData(f)).toString();
+      setTimeout(() => { location.href = N.href("tu-replica/") + "?" + q; }, 150);
+    });
+    atras.onclick = () => { if (i) { i--; ver(); } };
+    ver();
   }
 
   // ---------- búsqueda al escribir: sugerencias debajo de cualquier buscador ----------

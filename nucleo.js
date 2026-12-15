@@ -433,6 +433,92 @@
         <div class="soldado foto"><img src="${esc(recurso(S.foto))}" alt="${L("Jugador de airsoft equipado", "Fully kitted airsoft player")}" width="${+S.ancho || 800}" height="${+S.alto || 1080}" loading="eager">${puntos}${fans}</div></div>`;
     }
 
+    // ---------- test «¿Cuál es tu réplica ideal?» ----------
+    // Gama aproximada (1 económica <150 €, 2 media 150–300 €, 3 alta 300–500 €, 4 premium >500 €). Si alguna tienda da precio, manda el precio.
+    const GAMA_MARCA = { "CYMA": 1, "JING GONG (JG)": 1, "DOUBLE BELL": 1, "WELL": 1, "GOLDEN EAGLE": 1, "KJW": 1, "KJ WORKS": 1, "SPECNA ARMS": 2, "G&G": 2, "POSEIDON": 2,
+      "SAIGO DEFENSE": 2, "E&L": 2, "ARCTURUS": 2, "ICS": 2, "LONEX": 2, "EVOLUTION AIRSOFT": 2, "ASG": 2, "ACTION ARMY": 2, "SECUTOR": 2, "ELITE FORCE / UMAREX": 2, "SIG AIR / VFC": 2,
+      "UMAREX": 2, "TOKYO MARUI": 2, "ARES": 3, "AKRIVA": 3, "WE": 3, "KRYTAC": 3, "VFC": 3, "LCT": 3, "UMAREX / VFC": 3, "VFC / UMAREX": 3, "CYBERGUN / VFC": 3, "NOVRITSCH": 3,
+      "MODIFY": 3, "MARUSHIN": 3, "SILVERBACK / ARES": 3, "SILVERBACK": 4, "GHK": 4 };
+    function gama(p) {
+      const precio = p.tiendas.map((t) => parseFloat(String(t.precio || "").replace(/[^\d,.]/g, "").replace(",", "."))).filter((x) => x > 20)[0];
+      if (precio) return precio < 150 ? 1 : precio < 300 ? 2 : precio < 500 ? 3 : 4;
+      let g = GAMA_MARCA[p.marca] || 2;
+      if (/\bCORE\b/i.test(p.modeloOrig || p.modelo)) g = 1;
+      if (/Next Gen|NGRS|MWS|GBBR|PRIME/i.test(p.modeloOrig || p.modelo)) g = Math.max(g, 3);
+      if (p.categoria === "Pistolas") g = Math.max(1, g - 1);
+      return g;
+    }
+    const GAMA_TXT = { 1: L("Económica (menos de 150 €)", "Budget (under €150)"), 2: L("Media (150–300 €)", "Mid-range (€150–300)"), 3: L("Alta (300–500 €)", "High-end (€300–500)"), 4: L("Premium (más de 500 €)", "Premium (over €500)") };
+    const PREGUNTAS = [
+      ["presupuesto", L("¿Cuánto quieres gastarte?", "What's your budget?"), [["1", L("Menos de 150 €", "Under €150")], ["2", "150 – 300 €"], ["3", "300 – 500 €"], ["4", L("Más de 500 €", "Over €500")]]],
+      ["estilo", L("¿Cómo te gusta jugar?", "How do you like to play?"), [["delante", L("Delante, moviéndome y entrando", "Up front, moving and pushing")], ["apoyo", L("Apoyo: cubrir y mucho fuego", "Support: covering fire")], ["lejos", L("Atrás, esperando y tirando lejos", "At the back, patient, long shots")], ["todo", L("Un poco de todo", "A bit of everything")]]],
+      ["campo", L("¿Dónde juegas sobre todo?", "Where do you mostly play?"), [["cqb", L("Interior / CQB", "Indoor / CQB")], ["bosque", L("Bosque", "Woodland")], ["mixto", L("Mixto", "Mixed")], ["abierto", L("Campo abierto", "Open field")]]],
+      ["sistema", L("¿Qué sistema prefieres?", "Which system do you prefer?"), [["aeg", L("Eléctrica: fácil y fiable", "Electric: easy and reliable")], ["gas", L("Gas: realismo y retroceso", "Gas: realism and recoil")], ["muelle", L("Muelle: silenciosa y precisa", "Spring: quiet and accurate")], ["hpa", L("HPA: aire comprimido", "HPA: compressed air")], ["igual", L("Me da igual", "No preference")]]],
+      ["tipo", L("¿Qué tipo de réplica buscas?", "What kind of replica?"), [["F", L("Fusil", "Rifle")], ["S", L("Subfusil", "SMG")], ["D", L("DMR o francotirador", "DMR or sniper")], ["E", L("Escopeta", "Shotgun")], ["P", L("Pistola", "Pistol")], ["igual", L("Recomiéndame tú", "You choose")]]],
+      ["modificar", L("¿La vas a modificar?", "Will you upgrade it?"), [["no", L("No, la quiero tal cual", "No, as it comes")], ["algo", L("Algún cambio", "A few upgrades")], ["fondo", L("Sí, a fondo", "Yes, a full build")]]],
+      ["color", L("¿Color?", "Colour?"), [["negro", L("Negro", "Black")], ["tan", L("Tan / FDE", "Tan / FDE")], ["igual", L("Me da igual", "Doesn't matter")]]]
+    ];
+    const CAT_TIPO = { F: "Fusiles de asalto", S: "Subfusiles", D: "DMR y francotirador", E: "Escopetas", P: "Pistolas" };
+    function recomendar(r) {
+      const cands = D.productos.filter((p) => Object.values(CAT_TIPO).includes(p.categoria));
+      const puntua = (p) => {
+        let s = 0; const m = []; const cat = p.categoria, nom = p.modeloOrig || p.modelo, g = gama(p), sis = p.sistema;
+        if (r.tipo && r.tipo !== "igual") { if (cat === CAT_TIPO[r.tipo]) s += 6; else s -= 8; }
+        else if (cat === "Pistolas") s -= 4; // si no pide pistola, como primaria mejor una larga
+        const est = { delante: { "Fusiles de asalto": 3, "Subfusiles": 3, "Escopetas": 1 }, apoyo: { "Fusiles de asalto": 2 }, lejos: { "DMR y francotirador": 5, "Fusiles de asalto": 1 }, todo: { "Fusiles de asalto": 3, "Subfusiles": 1, "DMR y francotirador": 1 } }[r.estilo] || {};
+        s += est[cat] || 0; if (est[cat] >= 3) m.push(L("Encaja con tu forma de jugar", "Fits your play style"));
+        if (r.estilo === "apoyo" && /LMG|249|MG42|SSR249|M60|PKM/i.test(nom)) { s += 5; m.push(L("Réplica de apoyo", "Support weapon")); }
+        const cam = { cqb: { "Subfusiles": 3, "Escopetas": 2, "Pistolas": 1, "DMR y francotirador": -4 }, bosque: { "DMR y francotirador": 2, "Fusiles de asalto": 1 }, mixto: { "Fusiles de asalto": 2 }, abierto: { "DMR y francotirador": 3, "Fusiles de asalto": 1 } }[r.campo] || {};
+        s += cam[cat] || 0;
+        if (r.campo === "cqb" && /CQB|PDW|SBR|MK18|ARP|Vector|K\b|Raider|Calibur|SSR9|SSR90|P90/i.test(nom)) { s += 2; m.push(L("Compacta, ideal para CQB", "Compact, great for CQB")); }
+        if ((r.campo === "abierto" || r.campo === "bosque") && cat === "DMR y francotirador") m.push(L("Para tirar lejos en campo abierto", "Made for long shots outdoors"));
+        const grupo = { aeg: ["AEG", "AEP"], gas: ["GBB", "Gas", "CO2"], muelle: ["Muelle"], hpa: ["HPA"] }[r.sistema];
+        if (grupo) { if (grupo.includes(sis) || (r.sistema === "hpa" && p.plataformas.includes("hpa"))) { s += 3; m.push(L("Sistema ", "System: ") + V(sis)); } else s -= 4; }
+        const b = +r.presupuesto || 4;
+        if (g <= b) { s += 2 - (b - g) * 0.8; if (g === b) m.push(L("Dentro de tu presupuesto", "Within your budget")); else m.push(L("Por debajo de tu presupuesto", "Below your budget")); } else s -= 7 * (g - b);
+        if (r.modificar !== "no") {
+          const mod = ["gearbox-v2", "gearbox-v3", "m4-aeg", "hopup-aeg", "vsr10", "hopup-vsr", "glock-tm", "hicapa-tm", "hpa", "hpa-pistola"].filter((x) => p.plataformas.includes(x)).length;
+          const k = r.modificar === "fondo" ? 1.2 : 0.6; s += Math.min(mod, 3) * k + Math.min(p.compat.length, 10) * 0.1 * k;
+          if (/Next Gen|NGRS/i.test(nom)) s -= r.modificar === "fondo" ? 3 : 1;
+          if (mod >= 2) m.push(L("Plataforma estándar: muchas piezas compatibles", "Standard platform: lots of compatible parts"));
+          if (p.builds.length) m.push(EN ? plural(p.builds.length, "community build") : plural(p.builds.length, "build") + L(" de la comunidad", ""));
+        }
+        if (r.color === "tan" && /tan|fde|coyote|arena|desert/i.test(p.color + " " + nom)) { s += 1; m.push("Tan / FDE"); }
+        s += (p.puntuacion - 3.5) * 2 + Math.min(p.reviews.length, 3) * 1.2 + Math.min(p.guias.length, 3) * 0.3;
+        if (p.opiniones.length) m.push(`★ ${p.media.toFixed(1)} ${L("según la comunidad", "from the community")}`);
+        if (p.reviews.length) m.push(EN ? plural(p.reviews.length, "video review") : plural(p.reviews.length, "review") + " en vídeo");
+        return { p, s, m: [...new Set(m)].slice(0, 4), g };
+      };
+      return cands.map(puntua).sort((a, b) => b.s - a.s || a.p.nombre.localeCompare(b.p.nombre)).slice(0, 3);
+    }
+    function htmlRecomendacion(lista, r) {
+      const ids = lista.map((x) => x.p.id);
+      return `<div class="recos">${lista.map(({ p, m, g }, i) => { const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b))[0];
+        return `<article class="reco"><div class="reco-cab"><span class="reco-n">${i + 1}</span>${icono(p.categoria, "l")}<div><a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
+          <span class="s">${esc(CAT(p.categoria))}${p.sistema ? " · " + esc(V(p.sistema)) : ""} · ${esc(GAMA_TXT[g])}</span></div></div>
+          ${v ? `<div class="videos">${htmlVideo(v, p)}</div>` : `<p class="vacio-peq">${L("Aún no tiene vídeo. ¿Tienes uno?", "No video yet. Got one?")} <a href="${href("p/" + p.id + "/")}#reviews">${L("Añádelo", "Add it")}</a></p>`}
+          <ul class="motivos">${m.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <a class="pill grande" href="${href("p/" + p.id + "/")}">${L("Ver ficha", "View")}</a></article>`; }).join("")}</div>
+        <div class="reco-pie">${ids.length > 1 ? `<a class="pill grande" href="${href("comparar/")}?ids=${ids.map(encodeURIComponent).join(",")}">${L("Comparar las 3", "Compare all 3")}</a>` : ""}
+        <a class="pill grande gris" href="${href("tu-replica/")}">${L("Repetir el test", "Retake the quiz")}</a></div>
+        <p class="nota">${L("La gama de precio es aproximada (según marca y modelo, o el precio de las tiendas cuando lo hay). El ranking usa las valoraciones de la comunidad y las reviews.", "Price range is approximate (by brand and model, or shop prices when available). The ranking uses community ratings and reviews.")}</p>`;
+    }
+    function pagTest(par) {
+      const r = {}; PREGUNTAS.forEach(([k]) => { const v = par.get(k); if (v) r[k] = v; });
+      const completo = PREGUNTAS.every(([k, , ops]) => ops.some(([v]) => v === r[k]));
+      const html = completo ? `<header class="titular"><p class="sobre">${L("Tu resultado", "Your result")}</p><h1>${L("Tus 3 réplicas ideales", "Your 3 ideal replicas")}</h1></header>
+          <p class="lead">${PREGUNTAS.map(([k, , ops]) => esc(ops.find(([v]) => v === r[k])[1])).join(" · ")}</p>${htmlRecomendacion(recomendar(r), r)}`
+        : `<header class="titular"><p class="sobre">Test</p><h1>${L("¿Cuál es tu réplica ideal?", "Which replica is right for you?")}</h1></header>
+          <p class="lead">${L("Siete preguntas rápidas y te recomendamos 3 réplicas según lo que valora la comunidad, con sus vídeos para que las veas.", "Seven quick questions and we'll recommend 3 replicas based on community ratings, with their videos.")}</p>
+          <form class="test" action="${href("tu-replica/")}" method="get"><div class="test-barra"><i></i></div>
+          ${PREGUNTAS.map(([k, t, ops], i) => `<fieldset class="test-p" data-i="${i}"><legend>${esc(t)}</legend><div class="lista">${ops.map(([v, txt]) => `<label class="fila test-op"><input type="radio" name="${k}" value="${esc(v)}" required><span class="t">${esc(txt)}</span><span class="chev">›</span></label>`).join("")}</div></fieldset>`).join("")}
+          <div class="test-nav"><button type="button" class="pill grande gris test-atras">${L("Atrás", "Back")}</button><span class="s test-paso"></span><noscript><button class="pill grande">${L("Ver resultado", "See result")}</button></noscript></div></form>`;
+      return { ruta: "tu-replica/", indexar: !completo,
+        titulo: L(`¿Qué réplica de airsoft comprar? Test para elegir la tuya | ${nombreWeb}`, `Which airsoft replica should I buy? Find yours | ${nombreWeb}`),
+        descripcion: L("Responde 7 preguntas (presupuesto, estilo de juego, campo, sistema…) y te recomendamos 3 réplicas de airsoft según la comunidad, con sus reviews en vídeo.", "Answer 7 questions (budget, play style, field, system…) and get 3 airsoft replica picks based on community ratings, with video reviews."),
+        html };
+    }
+
     function pagInicio(q, orden) {
       const mejores = ordenar(D.productos).slice(0, 9);
       const conReview = ordenar(D.productos.filter((p) => p.reviews.length), "reviews").slice(0, 12);
@@ -445,6 +531,7 @@
         html: `<header class="titular"><p class="sobre">${L("Reviews · opiniones · compatibles", "Reviews · ratings · compatible parts")}</p><h1>${L("Explorar", "Explore")}</h1></header>
           ${buscador()}
           <p class="lead">${L("Todo el airsoft en un sitio: mira la review en vídeo, lo que opinan otros jugadores, qué piezas le valen y dónde sale más barato.", "All of airsoft in one place: watch the video review, see what other players think, which parts fit and where to find it.")}</p>
+          <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
           ${soldado()}
           ${seccion(L("Todas las categorías", "All categories"), `<div class="tiles">${D.categorias.map((c) => `<a class="tile" href="${href("c/" + slug(c) + "/")}">${icono(c, "l")}<span class="t">${esc(CAT(c))}</span><span class="s">${porCategoria(slug(c)).length}</span></a>`).join("")}</div>`)}
           ${conReview.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conReview)) : ""}
@@ -922,6 +1009,7 @@
       if (t[0] === "ofertas") return pagOfertas();
       if (t[0] === "comparar") return pagComparar(par.get("ids"));
       if (t[0] === "vs") return pagVs(t[1]);
+      if (t[0] === "tu-replica") return pagTest(par);
       return null;
     }
     function todasLasRutas() {
@@ -930,7 +1018,7 @@
       D.categorias.forEach((c) => { const s = slug(c); r.push("c/" + s + "/"); sistemasDe(porCategoria(s)).forEach((x) => r.push("c/" + s + "/" + slug(x) + "/")); });
       Object.keys(D.marcas).forEach((m) => r.push("marca/" + m + "/"));
       Object.keys(PLAT).forEach((k) => { if (D.productos.some((p) => p.plataformas.includes(k))) r.push("compatibles/" + k + "/"); });
-      r.push("anadir/", "colabora/", "ofertas/", "comparar/");
+      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/");
       paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
       return r;
     }
