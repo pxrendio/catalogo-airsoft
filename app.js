@@ -59,11 +59,46 @@
       f.onsubmit = (e) => { e.preventDefault(); enviar(f); };
     });
     activarComparador();
+    activarBuilds();
     if (main.querySelector('input[list="lista-productos"]') && !document.getElementById("lista-productos")) {
       const dl = document.createElement("datalist"); dl.id = "lista-productos";
       dl.innerHTML = N.datos.productos.map((o) => `<option value="${esc(o.nombre)}">`).join("");
       document.body.appendChild(dl);
     }
+  }
+
+  // ---------- builds: elegir piezas del catálogo y votar «me sirvió» ----------
+  function activarBuilds() {
+    main.querySelectorAll('form[data-tipo="builds"]').forEach((f) => {
+      const ids = [], ul = f.querySelector(".chips"), inp = f.buscar_pieza, msg = f.querySelector(".msg");
+      const pintarChips = () => {
+        f.piezas.value = ids.join(",");
+        ul.innerHTML = ids.map((id) => `<li>${esc(N.datos.porId[id].nombre)} <button type="button" data-id="${esc(id)}" aria-label="${L("Quitar", "Remove")}">✕</button></li>`).join("");
+        ul.querySelectorAll("button").forEach((b) => b.onclick = () => { ids.splice(ids.indexOf(b.dataset.id), 1); pintarChips(); });
+      };
+      const anadir = (avisar) => {
+        const o = N.datos.productos.find((x) => norm(x.nombre) === norm(inp.value));
+        if (!o) { if (avisar && inp.value.trim()) msg.innerHTML = `<div class="aviso error">${esc(L("Elige la pieza de la lista. Si no está, añádela antes en «Añadir producto».", "Pick the part from the list. If it's missing, add it first under \"Add a product\"."))}</div>`; return; }
+        msg.innerHTML = "";
+        if (o.id !== f.producto.value && !ids.includes(o.id) && ids.length < 20) ids.push(o.id);
+        inp.value = ""; pintarChips();
+      };
+      f.querySelector(".anadir-pieza").onclick = () => anadir(true);
+      inp.onchange = () => anadir(false);
+      inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); anadir(true); } };
+      f.addEventListener("reset", () => setTimeout(() => { ids.length = 0; pintarChips(); }));
+    });
+    main.querySelectorAll("[data-util]").forEach((b) => {
+      const k = "util-" + b.dataset.util;
+      if (localStorage.getItem(k)) { b.classList.add("on"); const n = b.querySelector(".n"); if (!+n.textContent) n.textContent = "1"; }
+      b.onclick = async () => {
+        if (localStorage.getItem(k)) return;
+        localStorage.setItem(k, "1"); b.classList.add("on");
+        const n = b.querySelector(".n"); n.textContent = (+n.textContent || 0) + 1;
+        if (CFG.urlHoja) try { await fetch(CFG.urlHoja, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ tipo: "utiles", datos: { build: b.dataset.util }, _t: 9999 }) }); } catch (e) {}
+      };
+    });
   }
 
   // ---------- comparador: hasta 3 productos guardados en este navegador ----------
@@ -120,12 +155,12 @@
     for (const [k, v] of new FormData(f).entries()) datos[k] = datos[k] ? datos[k] + "," + v : v;
     if (datos.web) return; // trampa para bots
     // Limpieza (errores humanos y cosas maliciosas): sin etiquetas HTML ni caracteres raros, enlaces válidos, marca en mayúsculas
-    const C = window.CatalogoNucleo, LARGOS = { descripcion: 1000, texto: 1500 };
+    const C = window.CatalogoNucleo, LARGOS = { descripcion: 1000, texto: 1500, nota: 600 };
     Object.keys(datos).forEach((k) => { if (!["web", "_r"].includes(k)) datos[k] = C.texto(datos[k], LARGOS[k] || 300); });
     if (datos.marca) datos.marca = C.marcaNorm(datos.marca);
     if (datos.sistema) datos.sistema = C.sistemaNorm(datos.sistema);
     if (datos.codigo) datos.codigo = datos.codigo.replace(/\s/g, "").toUpperCase();
-    for (const k of ["url", "enlace_compra", "review"]) {
+    for (const k of ["url", "enlace_compra", "review", "media"]) {
       if (!datos[k]) continue;
       const u = C.enlace(datos[k]);
       if (!u) return aviso(L("Ese enlace no es válido. Cópialo entero desde el navegador (https://…).", "That link isn't valid. Copy the full link from your browser (https://…)."), true);
@@ -134,7 +169,7 @@
     const esVideo = (u) => /(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch)\//i.test(u);
     if ((f.dataset.tipo === "reviews" && datos.url && !esVideo(datos.url)) || (datos.review && !esVideo(datos.review)))
       return aviso(L("La review tiene que ser un vídeo de YouTube, TikTok, Instagram o Facebook.", "The review must be a YouTube, TikTok, Instagram or Facebook video."), true);
-    const enlacesEnTexto = ((datos.texto || "") + " " + (datos.descripcion || "") + " " + (datos.pros || "") + " " + (datos.contras || "")).match(/https?:\/\/|www\./gi);
+    const enlacesEnTexto = ((datos.texto || "") + " " + (datos.descripcion || "") + " " + (datos.pros || "") + " " + (datos.contras || "") + " " + (datos.nota || "")).match(/https?:\/\/|www\./gi);
     if (enlacesEnTexto && enlacesEnTexto.length > 1) return aviso(L("Quita los enlaces del texto (para evitar spam). Usa los campos de enlace.", "Please remove links from the text (to avoid spam). Use the link fields."), true);
     if (f.dataset.tipo === "productos" && (!datos.marca || !datos.modelo)) return aviso(L("Falta la marca o el modelo.", "Brand or model is missing."), true);
     if (+datos._r !== +f.dataset.suma) return aviso(L("La suma no es correcta.", "That sum isn't right."), true);
@@ -145,7 +180,16 @@
       if (!o) return aviso(L("Elige el producto de la lista. Si no está, añádelo primero en «Añadir producto».", "Pick the product from the list. If it's not there, add it first under \"Add a product\"."), true);
       datos.producto_b = o.id;
     }
-    ["web", "_r", "buscar_b"].forEach((k) => delete datos[k]);
+    if (f.dataset.tipo === "builds") {
+      if (!datos.piezas) return aviso(L("Añade al menos una pieza de la lista.", "Add at least one part from the list."), true);
+      for (const [k, max] of [["fps", 800], ["julios", 10]]) {
+        if (!datos[k]) continue;
+        const x = parseFloat(datos[k].replace(",", "."));
+        if (!(x > 0 && x <= max)) return aviso(k === "fps" ? L("Los FPS tienen que ser un número (ej.: 400).", "FPS must be a number (e.g. 400).") : L("Los julios tienen que ser un número (ej.: 1,5).", "Joules must be a number (e.g. 1.5)."), true);
+        datos[k] = String(x);
+      }
+    }
+    ["web", "_r", "buscar_b", "buscar_pieza"].forEach((k) => delete datos[k]);
     // El mismo envío dos veces (doble clic, recargar) no se manda otra vez
     const huella = f.dataset.tipo + JSON.stringify(datos);
     if (sessionStorage.getItem("ultimo-envio") === huella) return aviso(L("Esto ya lo has enviado. ¡Gracias!", "You've already sent this. Thanks!"));

@@ -320,3 +320,30 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
   .comp-fila { grid-template-columns: 96px repeat(var(--n), minmax(130px, 1fr)); min-width: calc(96px + var(--n) * 130px); }
   .voto { grid-template-columns: 1fr 1fr auto; }
 }
+
+/* ---------- builds de la comunidad ---------- */
+.fila .cuenta { flex: none; font-size: 15px; color: var(--s1); font-variant-numeric: tabular-nums; }
+.builds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; margin-top: 14px; }
+.build { background: var(--celda); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--sombra); display: grid; gap: 10px; align-content: start; font-size: 15px; }
+.build-cab { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.build-cab b { display: block; font-size: 17px; line-height: 1.25; }
+.build-cab .s { display: block; margin-top: 2px; }
+.build-pot { flex: none; background: var(--relleno); border-radius: 8px; padding: 3px 8px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.build-piezas { list-style: none; margin: 0; padding: 0; border-radius: 10px; overflow: hidden; background: var(--fondo); }
+.build-piezas li + li { border-top: .5px solid var(--sep); }
+.build-piezas a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: var(--texto); }
+.build-nota { margin: 0; color: var(--texto); }
+.build .videos { margin: 0; }
+.build-pie { display: flex; justify-content: flex-end; }
+.pill.util { background: var(--relleno); color: var(--texto); padding: 6px 14px; font-size: 14px; cursor: pointer; gap: 6px; }
+.pill.util::before { content: "▲"; font-size: 10px; color: var(--s1); }
+.pill.util.on { background: var(--naranja); color: #fff; cursor: default; }
+.pill.util.on::before { color: #fff; }
+.elegir-pieza { display: flex; gap: 8px; margin-top: 6px; }
+.elegir-pieza input { flex: 1; }
+.elegir-pieza .pill { flex: none; padding: 0 16px; }
+.chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:empty { display: none; }
+.chips li { display: inline-flex; align-items: center; gap: 4px; background: var(--relleno); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; }
+.chips button { all: unset; cursor: pointer; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--s1); font-size: 12px; }
+.chips button:hover { background: var(--sep); }

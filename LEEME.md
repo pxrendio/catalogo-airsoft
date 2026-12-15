@@ -61,3 +61,9 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 2. Si el dominio ya está en Cloudflare, los DNS se crean solos. Si no, Cloudflare te dice qué registro CNAME poner en tu registrador.
 3. `urlSitio` en `config.js` ya apunta a `https://reviewairsoft.com`.
 4. Da de alta el dominio en Google Search Console y envía `https://reviewairsoft.com/sitemap.xml`.
+
+## Builds de la comunidad
+- Cada réplica tiene la sección «Builds de la comunidad»: nombre, rol, piezas elegidas del catálogo, FPS/julios, foto o vídeo y nota.
+- Entran en la pestaña **builds** de la Hoja con «aprobado» sin marcar. La columna `piezas` son ids del catálogo separados por comas; el `id` lo pone el script (si metes una build a mano puedes dejarlo vacío).
+- Los «Me sirvió» van a la pestaña **utiles** sin aprobación (uno por navegador) y ordenan las builds.
+- «Piezas que más funcionan» se calcula solo con las builds aprobadas y además suma esas piezas a «Compatible con» en las dos fichas.

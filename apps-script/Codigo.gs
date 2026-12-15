@@ -2,7 +2,7 @@
  * CATÁLOGO AIRSOFT — "base de datos" en una Hoja de Google.
  *
  * Cómo funciona:
- *  - Cada envío de la web (producto, review, opinión, tienda, compatibilidad)
+ *  - Cada envío de la web (producto, review, opinión, tienda, compatibilidad, build)
  *    entra como una fila nueva con la casilla "aprobado" SIN marcar.
  *  - Tú marcas la casilla y en ~1 minuto sale publicado en la web.
  *  - Para borrar spam, borra la fila.
@@ -12,16 +12,18 @@
 
 const AVISAR_POR_EMAIL = true;   // te manda un correo (como mucho 1 cada 30 min) cuando hay envíos nuevos
 const MAX_ENVIOS_POR_MINUTO = 20; // freno anti-spam global
-const OBLIGATORIOS = { productos: ["marca", "modelo"], reviews: ["producto", "url"], opiniones: ["producto", "estrellas"], tiendas: ["nombre"], compatibilidades: ["producto_a", "producto_b"] };
-const ENLACES = ["url", "enlace_compra", "review"];
-const LARGO = { descripcion: 1000, texto: 1500 }; // el resto, 300 caracteres como mucho
+const OBLIGATORIOS = { productos: ["marca", "modelo"], reviews: ["producto", "url"], opiniones: ["producto", "estrellas"], tiendas: ["nombre"], compatibilidades: ["producto_a", "producto_b"], builds: ["producto", "nombre", "piezas"] };
+const ENLACES = ["url", "enlace_compra", "review", "media"];
+const LARGO = { descripcion: 1000, texto: 1500, nota: 600 }; // el resto, 300 caracteres como mucho
 
 const HOJAS = {
   productos: ["marca", "modelo", "categoria", "sistema", "material", "color", "plataformas", "descripcion", "vendedor", "enlace_compra", "precio", "review"],
   reviews: ["producto", "url", "autor"],
   opiniones: ["producto", "estrellas", "utilidad", "pros", "contras", "texto", "nombre", "nivel"],
   tiendas: ["producto", "nombre", "url", "precio", "codigo", "oferta", "caduca"],
-  compatibilidades: ["producto_a", "producto_b", "nota"]
+  compatibilidades: ["producto_a", "producto_b", "nota"],
+  // Builds: «piezas» son ids del catálogo separados por comas. El «id» lo pone este script (para los votos «me sirvió»).
+  builds: ["id", "producto", "nombre", "rol", "piezas", "fps", "julios", "media", "nota", "autor"]
 };
 
 /** Ejecuta esto desde el editor (botón ▶ con "configurar" elegido). Se puede repetir sin perder nada:
@@ -46,6 +48,10 @@ function configurar() {
   const votos = libro.getSheetByName("votos") || libro.insertSheet("votos");
   votos.getRange(1, 1, 1, 3).setValues([["fecha", "comparacion", "eleccion"]]).setFontWeight("bold").setBackground("#ffe8d6");
   votos.setFrozenRows(1);
+  // Votos «me sirvió» de las builds: tampoco necesitan aprobación
+  const utiles = libro.getSheetByName("utiles") || libro.insertSheet("utiles");
+  utiles.getRange(1, 1, 1, 2).setValues([["fecha", "build"]]).setFontWeight("bold").setBackground("#ffe8d6");
+  utiles.setFrozenRows(1);
   CacheService.getScriptCache().remove("datos");
   const sobrante = libro.getSheetByName("Hoja 1") || libro.getSheetByName("Sheet1");
   if (sobrante && libro.getSheets().length > 1) libro.deleteSheet(sobrante);
@@ -78,6 +84,12 @@ function doGet(e) {
       const k = String(f[0]), id = String(f[1]); if (!k || !id) return;
       salida.votos[k] = salida.votos[k] || {}; salida.votos[k][id] = (salida.votos[k][id] || 0) + 1;
     });
+    // Recuento de «me sirvió»: { idBuild: 7 }
+    salida.utiles = {};
+    const hu = libro.getSheetByName("utiles");
+    if (hu && hu.getLastRow() > 1) hu.getRange(2, 2, hu.getLastRow() - 1, 1).getValues().forEach(function (f) {
+      const id = String(f[0]); if (id) salida.utiles[id] = (salida.utiles[id] || 0) + 1;
+    });
     json = JSON.stringify(salida);
     try { cache.put("datos", json, 60); } catch (err) { /* demasiado grande para la caché: no pasa nada */ }
   }
@@ -94,6 +106,7 @@ function doPost(e) {
   if (bruto.length > 20000) return respuesta(false, "grande");
   try { cuerpo = JSON.parse(bruto); } catch (err) { return respuesta(false, "formato"); }
   if (cuerpo && cuerpo.tipo === "votos") return votar(cuerpo.datos || {}, respuesta);
+  if (cuerpo && cuerpo.tipo === "utiles") return meSirvio(cuerpo.datos || {}, respuesta);
   const columnas = cuerpo && Object.prototype.hasOwnProperty.call(HOJAS, cuerpo.tipo) ? HOJAS[cuerpo.tipo] : null;
   if (!columnas || !cuerpo.datos || typeof cuerpo.datos !== "object" || Array.isArray(cuerpo.datos)) return respuesta(false, "tipo");
   if (!(Number(cuerpo._t) >= 2500)) return respuesta(false, "rapido"); // un humano tarda más de 2,5 s en rellenar
@@ -124,11 +137,20 @@ function doPost(e) {
     const n = Math.round(Number(datos.estrellas)); if (!(n >= 1 && n <= 5)) return respuesta(false, "estrellas"); datos.estrellas = n;
     const u = Math.round(Number(datos.utilidad)); datos.utilidad = u >= 1 && u <= 5 ? u : "";
   }
+  if (cuerpo.tipo === "builds") {
+    datos.piezas = String(datos.piezas).replace(/\s/g, "").toLowerCase();
+    if (!/^[a-z0-9-]{2,120}(,[a-z0-9-]{2,120}){0,19}$/.test(datos.piezas)) return respuesta(false, "piezas");
+    const num = function (v, max) { if (v === "") return ""; const x = Number(String(v).replace(",", ".")); return x > 0 && x <= max ? x : null; };
+    datos.fps = num(datos.fps, 800); datos.julios = num(datos.julios, 10);
+    if (datos.fps === null || datos.julios === null) return respuesta(false, "numero");
+    datos.id = "";
+  }
   if (datos.marca) datos.marca = String(datos.marca).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
   // El mismo envío repetido en 10 minutos (doble clic, bots) se ignora
   const huella = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, cuerpo.tipo + JSON.stringify(datos)));
   if (cache.get("h" + huella)) return respuesta(true, "repetido");
   cache.put("h" + huella, "1", 600);
+  if (cuerpo.tipo === "builds") datos.id = Utilities.getUuid().replace(/-/g, "").slice(0, 10).toLowerCase();
   const fila = [false, new Date()].concat(columnas.map(function (c) { return datos[c]; }));
 
   const cerrojo = LockService.getScriptLock();
@@ -164,6 +186,24 @@ function votar(d, respuesta) {
     const hoja = libro.getSheetByName("votos") || libro.insertSheet("votos");
     if (hoja.getLastRow() === 0) hoja.appendRow(["fecha", "comparacion", "eleccion"]);
     hoja.getRange(hoja.getLastRow() + 1, 1, 1, 3).setValues([[new Date(), k, id]]);
+  } finally { cerrojo.releaseLock(); }
+  return respuesta(true);
+}
+
+/** Un «me sirvió» de una build. Solo acepta ids con la forma que pone este script. */
+function meSirvio(d, respuesta) {
+  const id = String(d.build || "");
+  if (!/^[a-z0-9]{8,12}$/.test(id)) return respuesta(false, "voto");
+  const cache = CacheService.getScriptCache();
+  const minuto = "u" + Math.floor(Date.now() / 60000), n = Number(cache.get(minuto) || 0);
+  if (n >= 60) return respuesta(false, "espera");
+  cache.put(minuto, String(n + 1), 120);
+  const cerrojo = LockService.getScriptLock(); cerrojo.waitLock(10000);
+  try {
+    const libro = SpreadsheetApp.getActiveSpreadsheet();
+    const hoja = libro.getSheetByName("utiles") || libro.insertSheet("utiles");
+    if (hoja.getLastRow() === 0) hoja.appendRow(["fecha", "build"]);
+    hoja.getRange(hoja.getLastRow() + 1, 1, 1, 2).setValues([[new Date(), id]]);
   } finally { cerrojo.releaseLock(); }
   return respuesta(true);
 }
