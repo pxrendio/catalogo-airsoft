@@ -61,7 +61,8 @@
     [F, "ARES", "Amoeba AM-013 / AR-SOC", "AEG", [...AEG_M4, "mlok"], "M4 de ARES con gearbox de diseño propio y guardamanos M-LOK."],
     [F, "Poseidon", "Avenger+ QRF", "AEG", [...AEG_M4, "mlok"], "M4 eléctrico de Poseidon."],
     [F, "Saigo Defense", "Bushido (línea M4)", "AEG", [...AEG_M4, "mlok"], "Línea M4 de Saigo Defense."],
-    [F, "Tipo 56 (marca por confirmar)", "Type 56 / 56-1 / 56-2", "AEG", AEG_AK, "Familia de la versión china del AK: culata fija (56), plegable inferior (56-1) y lateral (56-2)."],
+    [F, "Akriva", "T56", "GBB", ["gas-gbb"], "Réplica de gas (GBB) de la Type 56, la versión china del AK, con acero y madera. Trae recambios de serie. Review en Aprende Airsoft."],
+    [F, "WE", "MSK", "GBB", ["gas-gbb", "rail-picatinny"], "Réplica de gas de cerrojo abierto que copia la Masada de Magpul (2007)."],
     [F, "Specna Arms", "SA-E05 EDGE", "AEG", [...AEG_M4, "keymod"], "M4 de gama de entrada muy popular para empezar."],
     [F, "Specna Arms", "SA-C02 CORE", "AEG", AEG_M4, "M4 básico de la línea CORE."],
     [F, "Specna Arms", "SA-E20 EDGE 2.0", "AEG", [...AEG_M4, "mlok"], "M4 con guardamanos M-LOK y gearbox reforzado."],
@@ -142,6 +143,8 @@
     [P, "Action Army", "AAP-01C", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola", "hpa-pistola"], "Versión compacta de la AAP-01."],
     [P, "Poseidon", "Orion", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de Poseidon."],
     [P, "Novritsch", "SSP18", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola", "hpa-pistola"], "Pistola de Novritsch con ráfaga."],
+    [P, "Novritsch", "SSP28", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de gas con corredera partida y modo automático. Review en Aprende Airsoft."],
+    [P, "KJW", "KP-17", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Copia de la Glock 17 de KJW, de gas."],
     [P, "Novritsch", "SSP1", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola"], "Pistola tipo Glock de Novritsch."],
     [P, "Novritsch", "SSP5", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de Novritsch."],
     [P, "WE", "Glock 17 Gen 3", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Glock de WE."],
@@ -228,18 +231,20 @@
     [O, "Holosun", "HS403B (para airsoft, réplica legal)", "Óptica", ["rail-picatinny"], "Punto rojo compacto."],
     [O, "Aim-O", "Réplica EOTech 552", "Óptica", ["rail-picatinny"], "Holográfico tipo EOTech."],
     [O, "Aim-O", "Réplica Aimpoint T1 / T2", "Óptica", ["rail-picatinny"], "Punto rojo micro."],
+    [O, "Nutrek", "Red dot Zero 1x22", "Óptica", ["rail-picatinny"], "Punto rojo compacto, IPX7 y relleno de nitrógeno. Review en Aprende Airsoft."],
     [O, "Vector Optics", "Visor 1-4x24", "Óptica", ["rail-picatinny"], "Visor de aumentos variables para DMR."],
     [O, "Vector Optics", "Visor 3-9x40", "Óptica", ["rail-picatinny"], "Visor para francotirador."],
     [O, "Sightmark", "Magnificador 3x", "Óptica", ["rail-picatinny"], "Aumentos abatibles detrás del punto rojo."],
     [O, "Varios", "Miras metálicas plegables MBUS", "Óptica", ["rail-picatinny"], "Miras de respaldo."],
     // ---- Linternas, láser y visión nocturna ----
-    [T, "Goyojo", "GTD215 visor nocturno", "Visión nocturna", ["cabeza"], "Visor nocturno digital; review en Aprende Airsoft."],
+    [T, "Goyojo", "GTD215 visor térmico", "Visión térmica", ["cabeza"], "Visor térmico (no es de visión nocturna), con varias paletas y grabación. Review en Aprende Airsoft."],
     [T, "Element", "Linterna M300 / M600 réplica", "Linterna", ["rail-picatinny"], "Linterna para raíl."],
     [T, "WADSN", "PEQ-15 con láser", "Láser", ["rail-picatinny"], "Caja láser/linterna tipo PEQ."],
     [T, "Olight", "Linterna PL-Mini 2 para pistola", "Linterna", ["rail-picatinny"], "Linterna compacta para pistola."],
     [T, "Varios", "Pulsador remoto", "Accesorio", ["rail-picatinny"], "Interruptor para linterna o láser."],
     [T, "ACM", "Tracer de linterna UV", "Trazadora", [], "Linterna UV para recargar bolas trazadoras."],
     // ---- Protección ----
+    [PR, "Swiss Eye", "Gafas R-Tac", "Gafas", ["cabeza"], "Gafas de protección; mini review en Aprende Airsoft."],
     [PR, "Bollé", "Gafas X1000 / X810", "Gafas", ["cabeza"], "Gafas con certificación balística."],
     [PR, "Revision", "Gafas Sawfly", "Gafas", ["cabeza"], "Gafas de patilla certificadas."],
     [PR, "Dye", "Máscara i5", "Máscara", ["cabeza"], "Máscara completa ventilada."],
@@ -266,6 +271,7 @@
     [R, "Salomon", "Botas Quest 4D GTX Forces", "Calzado", ["jugador"], "Botas ligeras de montaña."],
     [R, "Magnum", "Botas Elite", "Calzado", ["jugador"], "Botas tácticas."],
     // ---- Comunicaciones ----
+    [CM, "Zohan", "Cascos EM022", "Cascos", ["jugador"], "Cascos electrónicos: amplifican la voz y cortan los disparos. Se usan con walkie."],
     [CM, "Baofeng", "UV-5R", "Radio", ["jugador"], "Walkie muy usado (revisa la normativa de frecuencias)."],
     [CM, "Z-Tactical", "Auriculares Comtac (réplica)", "Auriculares", ["jugador"], "Auriculares con micrófono."],
     [CM, "Varios", "PTT táctico", "PTT", ["jugador"], "Pulsador para hablar."],
@@ -318,7 +324,7 @@
 
   // Material y color: solo donde el dato es claro. El resto lo completa la comunidad desde la web.
   const EXTRA = {
-    "tipo-56-marca-por-confirmar-type-56-56-1-56-2": ["Acero, Madera", ""],
+    "akriva-t56": ["Acero, Madera", ""],
     "varios-uniforme-multicam": ["Tejido ripstop", "Multicam"],
     "varios-uniforme-multicam-black": ["Tejido ripstop", "Multicam Black"],
     "ejercito-de-tierra-uniforme-pixelado-arido-boscoso": ["Tejido", "Pixelado español"],
@@ -334,10 +340,60 @@
     return { id, categoria, marca, modelo, sistema, material, color, plataformas: plataformas || [], descripcion: descripcion || "", tiendas: [] };
   });
 
+  // Tiendas puestas a mano (enlaces de Aprende Airsoft)
+  const TIENDAS = {
+    "goyojo-gtd215-visor-termico": [{ nombre: "Goyojo (tienda oficial)", url: "https://goyojooptics.com/?ref=vbeternt", nota: "22 % de descuento de Navidad (enlace de afiliado)", caduca: "2027-01-01" }]
+  };
+  productos.forEach((p) => { if (TIENDAS[p.id]) p.tiendas.push(...TIENDAS[p.id]); });
+
   // Reviews base. Pega aquí tus vídeos: { producto: "id-del-producto", url: "https://youtu.be/...", autor: "Aprende Airsoft" }
   // El id del producto sale en la barra de direcciones al abrir su ficha (#/p/ESTE-ID).
   const reviews = [
-    // { producto: "g-g-sr25-s-e2-apc-m-lok", url: "https://youtu.be/XXXXXXXXXXX", autor: "Aprende Airsoft" },
+    // Vídeos de Aprende Airsoft (Shorts, TikTok, Instagram). Las reviews largas se añaden igual.
+    {producto: "g-g-sr25-s-e2-apc-m-lok", url: "https://www.youtube.com/shorts/-LQN9FnFUKE", autor: "Aprende Airsoft", fecha: "2026-12-13"},
+    {producto: "g-g-sr25-s-e2-apc-m-lok", url: "https://www.youtube.com/shorts/J8vPMfBTzqk", autor: "Aprende Airsoft", fecha: "2026-12-11"},
+    {producto: "g-g-sr25-s-e2-apc-m-lok", url: "https://www.youtube.com/shorts/WDzNd0sCALg", autor: "Aprende Airsoft", fecha: "2026-12-09"},
+    {producto: "g-g-sr25-s-e2-apc-m-lok", url: "https://www.youtube.com/shorts/t0sgNZrRBJ0", autor: "Aprende Airsoft", fecha: "2026-12-08"},
+    {producto: "g-g-sr25-s-e2-apc-m-lok", url: "https://www.youtube.com/shorts/yXZY0ipNkpw", autor: "Aprende Airsoft", fecha: "2026-12-07"},
+    {producto: "g-g-sr25-s-e2-apc-m-lok", url: "https://www.instagram.com/reel/Dg5eRfBNdI7/", autor: "Aprende Airsoft"},
+    {producto: "g-g-cargador-midcap-sr25", url: "https://www.youtube.com/shorts/-LQN9FnFUKE", autor: "Aprende Airsoft", fecha: "2026-12-13"},
+    {producto: "g-g-cargador-midcap-sr25", url: "https://www.instagram.com/reel/Dg5eRfBNdI7/", autor: "Aprende Airsoft"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/Vl9Ynn42Lww", autor: "Aprende Airsoft", fecha: "2026-12-10"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/4He0z4mn4jQ", autor: "Aprende Airsoft", fecha: "2026-12-13"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/MNFAUffpdZU", autor: "Aprende Airsoft", fecha: "2026-12-08"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/0IUa2AdAbmU", autor: "Aprende Airsoft", fecha: "2026-12-09"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/5WhPckZspBw", autor: "Aprende Airsoft", fecha: "2026-12-14"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/dqm4YIJvOxM", autor: "Aprende Airsoft", fecha: "2026-12-03"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/BmW_S6h2Sgo", autor: "Aprende Airsoft", fecha: "2026-12-06"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/ODDAPmBCKuM", autor: "Aprende Airsoft", fecha: "2026-12-12"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/shorts/ZLhS36O9Kxc", autor: "Aprende Airsoft", fecha: "2026-12-11"},
+    {producto: "akriva-t56", url: "https://www.tiktok.com/@airsoftsp/video/7718834681575148833", autor: "Aprende Airsoft"},
+    {producto: "akriva-t56", url: "https://www.instagram.com/reel/Dg5XdFQRuw4/", autor: "Aprende Airsoft"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.youtube.com/shorts/DArV0VOjCP0", autor: "Aprende Airsoft", fecha: "2026-12-11"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.youtube.com/shorts/LV7OH4-GxoQ", autor: "Aprende Airsoft", fecha: "2026-12-04"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.youtube.com/shorts/YXtILxi79Tk", autor: "Aprende Airsoft", fecha: "2026-12-09"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.youtube.com/shorts/UNP1Z147vgo", autor: "Aprende Airsoft", fecha: "2026-12-07"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.youtube.com/shorts/lhiCIBl9z_s", autor: "Aprende Airsoft", fecha: "2026-12-07"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.youtube.com/shorts/0lw1OaTGDBw", autor: "Aprende Airsoft", fecha: "2026-12-14"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.tiktok.com/@airsoftsp/video/7718107937813663015", autor: "Aprende Airsoft"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.instagram.com/reel/Dg0UpsJTP0A/", autor: "Aprende Airsoft"},
+    {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/BhB2yTBpV0c", autor: "Aprende Airsoft", fecha: "2026-12-11"},
+    {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/KFB7ULEH3l8", autor: "Aprende Airsoft", fecha: "2026-12-14"},
+    {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
+    {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
+    {producto: "ares-amoeba-am-013-ar-soc", url: "https://www.youtube.com/shorts/NnVvrPI7HrU", autor: "Aprende Airsoft", fecha: "2026-12-10"},
+    {producto: "swiss-eye-gafas-r-tac", url: "https://www.youtube.com/shorts/ZGMkHrL9oqM", autor: "Aprende Airsoft", fecha: "2026-12-08"},
+    {producto: "swiss-eye-gafas-r-tac", url: "https://www.instagram.com/reel/DgsmaFwiQcz/", autor: "Aprende Airsoft"},
+    {producto: "nutrek-red-dot-zero-1x22", url: "https://www.youtube.com/shorts/Gko3ExtbKH8", autor: "Aprende Airsoft", fecha: "2026-11-24"},
+    {producto: "nutrek-red-dot-zero-1x22", url: "https://www.instagram.com/reel/Df5mQAPGWkt/", autor: "Aprende Airsoft"},
+    {producto: "nutrek-red-dot-zero-1x22", url: "https://www.tiktok.com/@airsoftsp/video/7711870025061109031", autor: "Aprende Airsoft"},
+    {producto: "we-msk", url: "https://www.youtube.com/shorts/6oHQQL81s7o", autor: "Aprende Airsoft", fecha: "2026-11-24"},
+    {producto: "we-msk", url: "https://www.tiktok.com/@airsoftsp/video/7711870171035553057", autor: "Aprende Airsoft"},
+    {producto: "kjw-kp-17", url: "https://www.youtube.com/shorts/E9t1LghEzW8", autor: "Aprende Airsoft", fecha: "2026-11-24"},
+    {producto: "kjw-kp-17", url: "https://www.instagram.com/reel/Df7I1mFCt1J/", autor: "Aprende Airsoft"},
+    {producto: "kjw-kp-17", url: "https://www.tiktok.com/@airsoftsp/video/7711869852050279719", autor: "Aprende Airsoft"},
+    {producto: "zohan-cascos-em022", url: "https://www.youtube.com/shorts/fICzgELPIHs", autor: "Aprende Airsoft", fecha: "2026-11-24"},
+    {producto: "zohan-cascos-em022", url: "https://www.tiktok.com/@airsoftsp/video/7711869531030949159", autor: "Aprende Airsoft"},
   ];
 
   window.CATALOGO_BASE = { PLATAFORMAS, productos, reviews, opiniones: [], compatibilidades: [] };
