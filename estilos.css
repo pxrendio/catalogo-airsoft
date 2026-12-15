@@ -199,7 +199,11 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .video .emb-txt { position: absolute; left: 14px; right: 14px; bottom: 14px; font-size: 15px; font-weight: 600; line-height: 1.25; }
 /* Al cargarlos ocupan su tamaño real (Instagram necesita ~330 px de ancho y su cabecera/pie) */
 .videos > .ancho { grid-column: span 2; max-width: 400px; width: 100%; justify-self: center; }
-@media (max-width: 520px) { .videos > .ancho { grid-column: 1 / -1; } }
+@media (max-width: 520px) {
+  .videos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } /* en el móvil, dos verticales por fila */
+  .videos > .ancho { grid-column: 1 / -1; }
+  .video .play { width: 48px; height: 48px; font-size: 18px; }
+}
 .video.cargado.instagram, .video.cargado.tiktok { aspect-ratio: auto; max-height: none; container-type: inline-size; background: var(--celda); }
 .video.cargado.instagram iframe { height: calc(100cqw * 16 / 9 + 200px); }
 .video.cargado.tiktok iframe { height: calc(100cqw * 16 / 9 + 150px); }
