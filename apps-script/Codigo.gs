@@ -12,6 +12,9 @@
 
 const AVISAR_POR_EMAIL = true;   // te manda un correo (como mucho 1 cada 30 min) cuando hay envíos nuevos
 const MAX_ENVIOS_POR_MINUTO = 20; // freno anti-spam global
+const OBLIGATORIOS = { productos: ["marca", "modelo"], reviews: ["producto", "url"], opiniones: ["producto", "estrellas"], tiendas: ["nombre"], compatibilidades: ["producto_a", "producto_b"] };
+const ENLACES = ["url", "enlace_compra", "review"];
+const LARGO = { descripcion: 1000, texto: 1500 }; // el resto, 300 caracteres como mucho
 
 const HOJAS = {
   productos: ["marca", "modelo", "categoria", "sistema", "material", "color", "plataformas", "descripcion", "vendedor", "enlace_compra", "precio", "review"],
@@ -76,9 +79,12 @@ function doPost(e) {
     return ContentService.createTextOutput(JSON.stringify({ ok: ok, msg: msg || "" })).setMimeType(ContentService.MimeType.JSON);
   };
   let cuerpo;
-  try { cuerpo = JSON.parse(e.postData.contents); } catch (err) { return respuesta(false, "formato"); }
-  const columnas = HOJAS[cuerpo && cuerpo.tipo];
-  if (!columnas || typeof cuerpo.datos !== "object") return respuesta(false, "tipo");
+  const bruto = e && e.postData && e.postData.contents || "";
+  if (bruto.length > 20000) return respuesta(false, "grande");
+  try { cuerpo = JSON.parse(bruto); } catch (err) { return respuesta(false, "formato"); }
+  const columnas = cuerpo && Object.prototype.hasOwnProperty.call(HOJAS, cuerpo.tipo) ? HOJAS[cuerpo.tipo] : null;
+  if (!columnas || !cuerpo.datos || typeof cuerpo.datos !== "object" || Array.isArray(cuerpo.datos)) return respuesta(false, "tipo");
+  if (!(Number(cuerpo._t) >= 2500)) return respuesta(false, "rapido"); // un humano tarda más de 2,5 s en rellenar
 
   const cache = CacheService.getScriptCache();
   const minuto = "n" + Math.floor(Date.now() / 60000);
@@ -86,12 +92,32 @@ function doPost(e) {
   if (n >= MAX_ENVIOS_POR_MINUTO) return respuesta(false, "espera");
   cache.put(minuto, String(n + 1), 120);
 
-  const limpiar = function (v) {
-    let s = String(v == null ? "" : v).slice(0, 1500).trim();
-    if (/^[=+\-@]/.test(s)) s = "'" + s; // evita fórmulas inyectadas
+  // Limpieza en el servidor (aunque alguien se salte la web): sin HTML, sin caracteres invisibles, sin fórmulas, largo máximo
+  const limpiar = function (c, v) {
+    let s = String(v == null ? "" : v).replace(/<[^>]*>?/g, " ")
+      .replace(/[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]/g, "")
+      .replace(/[ \t]+/g, " ").trim().slice(0, LARGO[c] || 300);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // evita fórmulas inyectadas en la hoja
     return s;
   };
-  const fila = [false, new Date()].concat(columnas.map(function (c) { return limpiar(cuerpo.datos[c]); }));
+  const datos = {};
+  for (let i = 0; i < columnas.length; i++) {
+    const c = columnas[i], v = limpiar(c, cuerpo.datos[c]);
+    if (/javascript:|data:text|vbscript:/i.test(v)) return respuesta(false, "peligroso");
+    if (ENLACES.indexOf(c) >= 0 && v && !/^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(v)) return respuesta(false, "enlace");
+    datos[c] = v;
+  }
+  if ((OBLIGATORIOS[cuerpo.tipo] || []).some(function (c) { return !datos[c]; })) return respuesta(false, "faltan");
+  if (cuerpo.tipo === "opiniones") {
+    const n = Math.round(Number(datos.estrellas)); if (!(n >= 1 && n <= 5)) return respuesta(false, "estrellas"); datos.estrellas = n;
+    const u = Math.round(Number(datos.utilidad)); datos.utilidad = u >= 1 && u <= 5 ? u : "";
+  }
+  if (datos.marca) datos.marca = String(datos.marca).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  // El mismo envío repetido en 10 minutos (doble clic, bots) se ignora
+  const huella = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, cuerpo.tipo + JSON.stringify(datos)));
+  if (cache.get("h" + huella)) return respuesta(true, "repetido");
+  cache.put("h" + huella, "1", 600);
+  const fila = [false, new Date()].concat(columnas.map(function (c) { return datos[c]; }));
 
   const cerrojo = LockService.getScriptLock();
   cerrojo.waitLock(10000);

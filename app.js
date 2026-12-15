@@ -70,8 +70,25 @@
     const aviso = (t, error) => { msg.innerHTML = `<div class="aviso ${error ? "error" : ""}">${esc(t)}</div>`; };
     const datos = {};
     for (const [k, v] of new FormData(f).entries()) datos[k] = datos[k] ? datos[k] + "," + v : v;
-    if (datos.marca) datos.marca = window.CatalogoNucleo.marcaNorm(datos.marca); // así llega ya limpia a la Hoja
     if (datos.web) return; // trampa para bots
+    // Limpieza (errores humanos y cosas maliciosas): sin etiquetas HTML ni caracteres raros, enlaces válidos, marca en mayúsculas
+    const C = window.CatalogoNucleo, LARGOS = { descripcion: 1000, texto: 1500 };
+    Object.keys(datos).forEach((k) => { if (!["web", "_r"].includes(k)) datos[k] = C.texto(datos[k], LARGOS[k] || 300); });
+    if (datos.marca) datos.marca = C.marcaNorm(datos.marca);
+    if (datos.sistema) datos.sistema = C.sistemaNorm(datos.sistema);
+    if (datos.codigo) datos.codigo = datos.codigo.replace(/\s/g, "").toUpperCase();
+    for (const k of ["url", "enlace_compra", "review"]) {
+      if (!datos[k]) continue;
+      const u = C.enlace(datos[k]);
+      if (!u) return aviso(L("Ese enlace no es válido. Cópialo entero desde el navegador (https://…).", "That link isn't valid. Copy the full link from your browser (https://…)."), true);
+      datos[k] = u;
+    }
+    const esVideo = (u) => /(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch)\//i.test(u);
+    if ((f.dataset.tipo === "reviews" && datos.url && !esVideo(datos.url)) || (datos.review && !esVideo(datos.review)))
+      return aviso(L("La review tiene que ser un vídeo de YouTube, TikTok, Instagram o Facebook.", "The review must be a YouTube, TikTok, Instagram or Facebook video."), true);
+    const enlacesEnTexto = ((datos.texto || "") + " " + (datos.descripcion || "") + " " + (datos.pros || "") + " " + (datos.contras || "")).match(/https?:\/\/|www\./gi);
+    if (enlacesEnTexto && enlacesEnTexto.length > 1) return aviso(L("Quita los enlaces del texto (para evitar spam). Usa los campos de enlace.", "Please remove links from the text (to avoid spam). Use the link fields."), true);
+    if (f.dataset.tipo === "productos" && (!datos.marca || !datos.modelo)) return aviso(L("Falta la marca o el modelo.", "Brand or model is missing."), true);
     if (+datos._r !== +f.dataset.suma) return aviso(L("La suma no es correcta.", "That sum isn't right."), true);
     if (Date.now() - +f.dataset.t < 3000) return aviso(L("Demasiado rápido, inténtalo de nuevo.", "Too fast, please try again."), true);
     if (f.dataset.tipo === "opiniones" && !datos.estrellas) return aviso(L("Elige una puntuación de 1 a 5 estrellas.", "Pick a rating from 1 to 5 stars."), true);
@@ -81,13 +98,21 @@
       datos.producto_b = o.id;
     }
     ["web", "_r", "buscar_b"].forEach((k) => delete datos[k]);
+    // El mismo envío dos veces (doble clic, recargar) no se manda otra vez
+    const huella = f.dataset.tipo + JSON.stringify(datos);
+    if (sessionStorage.getItem("ultimo-envio") === huella) return aviso(L("Esto ya lo has enviado. ¡Gracias!", "You've already sent this. Thanks!"));
+    // Producto que ya existe (aunque esté escrito distinto): se suma a su ficha en vez de crear otro
+    let yaExiste = null;
+    if (f.dataset.tipo === "productos") yaExiste = N.datos.productos.find((p) => C.clave(p.marca + (p.modeloOrig || p.modelo)) === C.clave(datos.marca + datos.modelo));
     if (!CFG.urlHoja) return aviso(L("Los envíos se activarán muy pronto. ¡Gracias!", "Submissions will open very soon. Thanks!"), true);
     const boton = f.querySelector("button[type=submit]"); boton.disabled = true;
     try {
       await fetch(CFG.urlHoja, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ tipo: f.dataset.tipo, datos }) });
+        body: JSON.stringify({ tipo: f.dataset.tipo, datos, _t: Date.now() - +f.dataset.t }) });
+      sessionStorage.setItem("ultimo-envio", huella);
       f.reset(); f.querySelectorAll(".selector-estrellas button").forEach((x) => x.classList.remove("on"));
-      aviso(L("¡Recibido! Lo revisamos y saldrá publicado en breve.", "Got it! We'll review it and it will go live shortly."));
+      aviso(yaExiste ? L(`¡Recibido! «${yaExiste.nombre}» ya estaba en el catálogo: lo que has puesto se añadirá a su ficha cuando lo revisemos.`, `Got it! "${yaExiste.nombre}" was already in the catalogue: your info will be added to its page once reviewed.`)
+        : L("¡Recibido! Lo revisamos y saldrá publicado en breve.", "Got it! We'll review it and it will go live shortly."));
     } catch (err) { aviso(L("No se ha podido enviar. Prueba otra vez en un rato.", "Couldn't send it. Please try again in a while."), true); }
     boton.disabled = false;
   }

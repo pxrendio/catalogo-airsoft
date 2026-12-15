@@ -10,6 +10,22 @@
   const lista = (v) => Array.isArray(v) ? v : String(v || "").split(/[,;]/).map((x) => x.trim()).filter(Boolean);
   const urlSegura = (u) => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || "").trim()) ? String(u).trim() : "";
   const estrellas = (n) => { const r = Math.round(n); return "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r); };
+  // ---------- limpieza de todo lo que escribe la gente (errores humanos y cosas maliciosas) ----------
+  // Quita etiquetas HTML, caracteres invisibles/de control y espacios repetidos. Lo que queda se muestra SIEMPRE como texto (esc).
+  const texto = (s, max) => String(s == null ? "" : s).replace(/<[^>]*>?/g, " ").replace(/[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]/g, "")
+    .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim().slice(0, max || 300);
+  // Enlace: añade https:// si falta, solo http(s), sin espacios ni comillas, y sin usuario:contraseña
+  function enlace(u) {
+    let s = String(u || "").trim(); if (!s) return "";
+    if (!/^[a-z]+:/i.test(s)) s = "https://" + s.replace(/^\/+/, "");
+    try { const x = new URL(s); if (!/^https?:$/.test(x.protocol) || x.username || x.password || !/\./.test(x.hostname)) return ""; return x.href.slice(0, 500); } catch (e) { return ""; }
+  }
+  // Clave para detectar duplicados aunque cambien guiones, espacios, mayúsculas o acentos: «SSP-28» = «ssp 28» = «SSP28»
+  const clave = (s) => norm(s).replace(/[^a-z0-9]+/g, "");
+  const SIS_ALIAS = { aeg: "AEG", electrica: "AEG", electrico: "AEG", aep: "AEP", gbb: "GBB", gbbr: "GBB", gas: "Gas", "green gas": "Gas", co2: "CO2",
+    muelle: "Muelle", spring: "Muelle", resorte: "Muelle", hpa: "HPA", aire: "HPA" };
+  const sistemaNorm = (s) => { const t = texto(s, 30); return SIS_ALIAS[norm(t)] || t; };
+  const entre = (n, a, b) => { const x = Math.round(+n); return x >= a && x <= b ? x : 0; };
   // Marcas siempre en MAYÚSCULAS y sin acentos: «Tokyo marui», «TOKYO MARUI» y «Tokyo Marúi» son la misma
   const marcaNorm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
   const plural = (n, s, p) => n + " " + (n === 1 ? s : (p || s + "s"));
@@ -42,46 +58,72 @@
     const absIdioma = (r, en) => sitio + (en ? "en/" : "") + r;
     const recurso = (f) => base + f; // css/js, siempre en la raíz
     let D = null;
+    const CATEGORIAS = [...new Set(BASE.productos.map((p) => p.categoria))]; // la gente solo puede elegir una de estas
 
     // ---------- datos ----------
     function construir(remoto) {
       const productos = BASE.productos.map((p) => ({ ...p, marca: marcaNorm(p.marca), tiendas: [...(p.tiendas || [])], comunidad: false }));
-      const porId = {};
-      productos.forEach((p) => (porId[p.id] = p));
+      const porId = {}, porClave = {};
+      productos.forEach((p) => { porId[p.id] = p; porClave[clave(p.marca + p.modelo)] = p; });
       const r = remoto || {};
-      const revRemotas = [...(r.reviews || [])];
+      const filas = (k) => Array.isArray(r[k]) ? r[k].filter((x) => x && typeof x === "object") : [];
+      // Un producto citado por id: vale el id exacto o uno escrito con otros guiones/mayúsculas
+      const prod = (id) => porId[id] || porClave[clave(id)] || null;
+      const revRemotas = filas("reviews").map((v) => ({ producto: texto(v.producto, 120), url: v.url, autor: texto(v.autor, 80), fecha: v.fecha }));
       const ofertasGenerales = [];
 
-      (r.productos || []).forEach((x) => {
-        if (!x.marca && !x.modelo) return;
-        const id = slug(x.marca + " " + x.modelo);
-        if (urlSegura(x.review)) revRemotas.push({ producto: id, url: x.review, autor: x.vendedor || "" });
-        const tienda = urlSegura(x.enlace_compra) ? { nombre: x.vendedor || "Web del vendedor", url: x.enlace_compra, precio: x.precio } : null;
-        if (porId[id]) { // producto ya existente: suma tienda y completa datos que falten
-          const e = porId[id]; if (tienda) e.tiendas.push(tienda);
-          ["material", "color", "sistema", "descripcion"].forEach((k) => { if (!e[k] && x[k]) e[k] = String(x[k]); });
-          lista(x.plataformas).forEach((k) => { if (PLAT[k] && !e.plataformas.includes(k)) e.plataformas.push(k); });
+      filas("productos").forEach((x) => {
+        const marca = marcaNorm(texto(x.marca, 60)), modelo = texto(x.modelo, 100);
+        if (!marca || !modelo) return;
+        const existente = porClave[clave(marca + modelo)];
+        const id = existente ? existente.id : slug(marca + " " + modelo);
+        if (!id) return;
+        if (enlace(x.review)) revRemotas.push({ producto: id, url: enlace(x.review), autor: texto(x.vendedor, 80) });
+        const tienda = enlace(x.enlace_compra) ? { nombre: texto(x.vendedor, 80) || L("Web del vendedor", "Seller's site"), url: enlace(x.enlace_compra), precio: texto(x.precio, 20) } : null;
+        const limpio = { material: texto(x.material, 60), color: texto(x.color, 60), sistema: sistemaNorm(x.sistema), descripcion: texto(x.descripcion, 1000) };
+        if (existente) { // producto ya existente: suma tienda y completa datos que falten
+          if (tienda && !existente.tiendas.some((t) => t.url === tienda.url)) existente.tiendas.push(tienda);
+          Object.keys(limpio).forEach((k) => { if (!existente[k] && limpio[k]) existente[k] = limpio[k]; });
+          lista(x.plataformas).forEach((k) => { if (PLAT[k] && !existente.plataformas.includes(k)) existente.plataformas.push(k); });
           return;
         }
-        const p = { id, categoria: x.categoria || "Otros accesorios", marca: marcaNorm(x.marca), modelo: String(x.modelo || ""), sistema: String(x.sistema || ""), material: String(x.material || ""), color: String(x.color || ""),
-          plataformas: lista(x.plataformas).filter((k) => PLAT[k]), descripcion: String(x.descripcion || ""), tiendas: tienda ? [tienda] : [], comunidad: true };
-        productos.push(p); porId[id] = p;
+        const cat = texto(x.categoria, 60);
+        const p = { id, categoria: CATEGORIAS.includes(cat) ? cat : "Otros accesorios", marca, modelo, ...limpio,
+          plataformas: lista(x.plataformas).filter((k) => PLAT[k]), tiendas: tienda ? [tienda] : [], comunidad: true };
+        productos.push(p); porId[id] = p; porClave[clave(marca + modelo)] = p;
       });
-      (r.tiendas || []).forEach((t) => {
-        const p = t.producto ? porId[t.producto] : null;
-        if (t.caduca && new Date(t.caduca) < new Date()) return; // oferta caducada
-        const x = { nombre: t.nombre, url: urlSegura(t.url), precio: t.precio, codigo: t.codigo, nota: t.oferta, caduca: t.caduca };
+      filas("tiendas").forEach((t) => {
+        const p = t.producto ? prod(t.producto) : null;
+        const caduca = t.caduca && !isNaN(new Date(t.caduca)) ? String(t.caduca).slice(0, 10) : "";
+        if (caduca && new Date(caduca) < new Date(new Date().toISOString().slice(0, 10))) return; // oferta caducada
+        const x = { nombre: texto(t.nombre, 80), url: enlace(t.url), precio: texto(t.precio, 20), codigo: texto(t.codigo, 30).replace(/\s/g, ""), nota: texto(t.oferta, 120), caduca };
+        if (!x.nombre) return;
+        if (p && p.tiendas.some((y) => y.url && y.url === x.url && y.codigo === x.codigo)) return; // repetida
         if (p && x.url) p.tiendas.push(x);
         else if (!t.producto && (x.url || x.codigo)) ofertasGenerales.push(x);
       });
 
       productos.forEach((p) => { p.reviews = []; p.opiniones = []; p.compat = []; p.catSlug = slug(p.categoria); });
-      [...BASE.reviews, ...revRemotas].forEach((v) => { if (porId[v.producto] && urlSegura(v.url)) porId[v.producto].reviews.push(v); });
-      [...BASE.opiniones, ...(r.opiniones || [])].forEach((o) => { if (porId[o.producto] && +o.estrellas >= 1 && +o.estrellas <= 5) porId[o.producto].opiniones.push(o); });
-      [...BASE.compatibilidades, ...(r.compatibilidades || [])].forEach((c) => {
-        if (!porId[c.producto_a] || !porId[c.producto_b] || c.producto_a === c.producto_b) return;
-        porId[c.producto_a].compat.push({ id: c.producto_b, nota: c.nota });
-        porId[c.producto_b].compat.push({ id: c.producto_a, nota: c.nota });
+      // Reviews: solo vídeos de redes conocidas y sin repetir el mismo vídeo en la misma ficha
+      [...BASE.reviews, ...revRemotas].forEach((v) => {
+        const p = prod(v.producto), url = enlace(v.url); if (!p || !url) return;
+        const i = video(url); if (i.enlace) return;
+        const k = i.yt || i.src; if (p.reviews.some((w) => { const j = video(w.url); return (j.yt || j.src) === k; })) return;
+        p.reviews.push({ ...v, producto: p.id, url });
+      });
+      // Opiniones: estrellas 1–5 obligatorias, utilidad 0–5, textos limpios y sin la misma opinión repetida
+      [...BASE.opiniones, ...filas("opiniones")].forEach((o) => {
+        const p = prod(o.producto), estrellas = entre(o.estrellas, 1, 5); if (!p || !estrellas) return;
+        const x = { producto: p.id, estrellas, utilidad: entre(o.utilidad, 1, 5), pros: texto(o.pros, 300), contras: texto(o.contras, 300), texto: texto(o.texto, 1500),
+          nombre: texto(o.nombre, 40), nivel: texto(o.nivel, 30), fecha: o.fecha };
+        if (p.opiniones.some((y) => clave(y.nombre + y.pros + y.contras + y.texto) === clave(x.nombre + x.pros + x.contras + x.texto) && y.estrellas === x.estrellas)) return;
+        p.opiniones.push(x);
+      });
+      [...BASE.compatibilidades, ...filas("compatibilidades")].forEach((c) => {
+        const a = prod(c.producto_a), b = prod(c.producto_b);
+        if (!a || !b || a === b || a.compat.some((y) => y.id === b.id)) return;
+        const nota = texto(c.nota, 200);
+        a.compat.push({ id: b.id, nota }); b.compat.push({ id: a.id, nota });
       });
       productos.forEach((p) => {
         const n = p.opiniones.length, suma = p.opiniones.reduce((a, o) => a + +o.estrellas, 0);
@@ -573,7 +615,7 @@
     return { construir, pagina, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefOtro, absOtro, absIdioma, recurso, L, EN, CAT, V, slug, norm, esc, get datos() { return D; } };
   }
 
-  const api = { crear, esc, slug, norm, marcaNorm };
+  const api = { crear, esc, slug, norm, marcaNorm, texto, enlace, clave, sistemaNorm };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   raiz.CatalogoNucleo = api;
 })(typeof window !== "undefined" ? window : globalThis);

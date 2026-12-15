@@ -13,7 +13,7 @@ const SALIDA = path.join(DIR, "sitio");
 const VERSION = Date.now().toString(36); // cambia en cada publicación: el navegador nunca usa archivos viejos
 const leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 
-const ctx = { window: {}, console, URLSearchParams };
+const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
 for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
@@ -142,7 +142,13 @@ function escribir(rel, contenido) {
   D.productos.forEach((p) => escribir(path.join("p", p.id, "index.md"), N.markdown(p)));
   escribir("llms-full.txt", `# ${CFG.nombreWeb} — catálogo completo\n\n> Todas las fichas en texto plano para asistentes de IA. Cada ficha incluye categoría, sistema, plataforma, valoración de la comunidad, reviews en vídeo, dónde comprar y compatibilidades.\n\n` + D.productos.map((p) => N.markdown(p).replace(/^# /, "## ").replace(/\n## /g, "\n### ")).join("\n---\n\n"));
   escribir("api/catalogo.json", JSON.stringify({ fuente: N.absoluta(""), actualizado: hoy, licencia: "Datos de la comunidad; cita la fuente con enlace.", productos: N.datosAbiertos() }));
-  escribir("_headers", `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.js\n  Cache-Control: public, max-age=0, must-revalidate\n/*.css\n  Cache-Control: public, max-age=0, must-revalidate\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n`);
+  // Cabeceras de seguridad: solo se ejecuta el código de la propia web; vídeos solo de YouTube/TikTok/Instagram/Facebook;
+  // los datos solo van y vienen de tu Hoja de Google; nadie puede meter la web dentro de otra (clickjacking).
+  const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https://i.ytimg.com",
+    "frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://www.facebook.com",
+    "connect-src 'self' https://script.google.com https://script.googleusercontent.com", "font-src 'self'", "object-src 'none'",
+    "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "upgrade-insecure-requests"].join("; ");
+  escribir("_headers", `/*\n  Content-Security-Policy: ${CSP}\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.js\n  Cache-Control: public, max-age=0, must-revalidate\n/*.css\n  Cache-Control: public, max-age=0, must-revalidate\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n`);
 
   console.log(`Web generada en ./sitio: ${rutas.length} páginas en español y ${paginasEn} en inglés, ${enSitemap.length * 2} en el sitemap.`);
 

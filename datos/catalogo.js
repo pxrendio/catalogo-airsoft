@@ -289,6 +289,7 @@
     [HP, "Wolverine", "Inferno Gen 2", "HPA", ["hpa", "gearbox-v2", "m4-aeg"], "Motor HPA para M4."],
     [HP, "PolarStar", "Fusion Engine F2", "HPA", ["hpa", "gearbox-v2"], "Motor HPA."],
     [HP, "Gate", "Pulsar S", "HPA", ["hpa", "gearbox-v2"], "Motor HPA de Gate."],
+    [HP, "Begadi", "Regulador HPA Hurricane", "HPA", ["hpa"], "Regulador para sistemas HPA de Begadi. Review en Aprende Airsoft."],
     [HP, "Balystik", "Regulador HPR800C", "HPA", ["hpa", "hpa-pistola"], "Regulador de línea."],
     [HP, "Ninja", "Botella 13ci / 48ci", "HPA", ["hpa", "hpa-pistola"], "Botella de aire comprimido."],
     [HP, "Varios", "Adaptador HPA para cargador de pistola", "HPA", ["hpa-pistola", "glock-tm", "hicapa-tm"], "Válvula que permite usar una pistola de gas con aire. Aquí pueden subir los suyos los fabricantes pequeños."],
@@ -349,7 +350,12 @@
   // Reviews base. Pega aquí tus vídeos: { producto: "id-del-producto", url: "https://youtu.be/...", autor: "Aprende Airsoft" }
   // El id del producto sale en la barra de direcciones al abrir su ficha (#/p/ESTE-ID).
   const reviews = [
-    // Vídeos de Aprende Airsoft (Shorts, TikTok, Instagram). Las reviews largas se añaden igual.
+    // Vídeos de Aprende Airsoft. Solo los enlaces que pasa Saul.
+    {producto: "g-g-sr25-s-e2-apc-m-lok", url: "https://www.youtube.com/watch?v=MmKyLK8nxOQ", autor: "Aprende Airsoft"},
+    {producto: "akriva-t56", url: "https://www.youtube.com/watch?v=0sS0BE2PkP0", autor: "Aprende Airsoft"},
+    {producto: "goyojo-gtd215-visor-termico", url: "https://www.youtube.com/watch?v=bo2yftBpYGU", autor: "Aprende Airsoft"},
+    {producto: "begadi-regulador-hpa-hurricane", url: "https://www.youtube.com/watch?v=hKQw1p-i8AE", autor: "Aprende Airsoft"},
+    {producto: "novritsch-ssp28", url: "https://www.youtube.com/watch?v=np86DZn3yQI", autor: "Aprende Airsoft"},
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/BhB2yTBpV0c", autor: "Aprende Airsoft", fecha: "2026-12-11"},
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/KFB7ULEH3l8", autor: "Aprende Airsoft", fecha: "2026-12-14"},
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},

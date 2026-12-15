@@ -264,6 +264,7 @@
     "wolverine-inferno-gen-2": [null, "HPA engine for M4."],
     "polarstar-fusion-engine-f2": [null, "HPA engine."],
     "gate-pulsar-s": [null, "Gate HPA engine."],
+    "begadi-regulador-hpa-hurricane": ["Hurricane HPA regulator", "Begadi regulator for HPA systems. Reviewed by Aprende Airsoft."],
     "balystik-regulador-hpr800c": ["HPR800C regulator", "Inline regulator."],
     "ninja-botella-13ci-48ci": ["13ci / 48ci tank", "Compressed air tank."],
     "varios-adaptador-hpa-para-cargador-de-pistola": ["HPA adapter for pistol magazines", "Valve that lets a gas pistol run on air. Small makers can list theirs here."],
