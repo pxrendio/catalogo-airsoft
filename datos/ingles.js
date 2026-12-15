@@ -47,7 +47,7 @@
     "Acero": "Steel", "Madera": "Wood", "Polímero": "Polymer", "Metal": "Metal", "Aluminio": "Aluminium", "Tejido": "Fabric",
     "Tejido ripstop": "Ripstop fabric", "Biodegradable": "Biodegradable", "Pixelado español": "Spanish pixel camo",
     "Negro": "Black", "Blanco": "White", "Gris": "Grey", "Verde OD": "OD green", "Rojo": "Red",
-    "Varios": "Various", "Ejército de Tierra": "Spanish Army"
+    "VARIOS": "VARIOUS", "EJERCITO DE TIERRA": "SPANISH ARMY"
   };
   const P = {
     "g-g-sr25-s-e2-apc-m-lok": [null, "Electric replica from the SR25 family with M-LOK handguard and E2 electronics. Full review by Aprende Airsoft."],

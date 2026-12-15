@@ -70,6 +70,7 @@
     const aviso = (t, error) => { msg.innerHTML = `<div class="aviso ${error ? "error" : ""}">${esc(t)}</div>`; };
     const datos = {};
     for (const [k, v] of new FormData(f).entries()) datos[k] = datos[k] ? datos[k] + "," + v : v;
+    if (datos.marca) datos.marca = window.CatalogoNucleo.marcaNorm(datos.marca); // así llega ya limpia a la Hoja
     if (datos.web) return; // trampa para bots
     if (+datos._r !== +f.dataset.suma) return aviso(L("La suma no es correcta.", "That sum isn't right."), true);
     if (Date.now() - +f.dataset.t < 3000) return aviso(L("Demasiado rápido, inténtalo de nuevo.", "Too fast, please try again."), true);

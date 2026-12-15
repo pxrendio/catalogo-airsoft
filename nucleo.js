@@ -10,6 +10,8 @@
   const lista = (v) => Array.isArray(v) ? v : String(v || "").split(/[,;]/).map((x) => x.trim()).filter(Boolean);
   const urlSegura = (u) => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || "").trim()) ? String(u).trim() : "";
   const estrellas = (n) => { const r = Math.round(n); return "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r); };
+  // Marcas siempre en MAYÚSCULAS y sin acentos: «Tokyo marui», «TOKYO MARUI» y «Tokyo Marúi» son la misma
+  const marcaNorm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
   const plural = (n, s, p) => n + " " + (n === 1 ? s : (p || s + "s"));
 
   const SISTEMAS = {
@@ -43,7 +45,7 @@
 
     // ---------- datos ----------
     function construir(remoto) {
-      const productos = BASE.productos.map((p) => ({ ...p, tiendas: [...(p.tiendas || [])], comunidad: false }));
+      const productos = BASE.productos.map((p) => ({ ...p, marca: marcaNorm(p.marca), tiendas: [...(p.tiendas || [])], comunidad: false }));
       const porId = {};
       productos.forEach((p) => (porId[p.id] = p));
       const r = remoto || {};
@@ -61,7 +63,7 @@
           lista(x.plataformas).forEach((k) => { if (PLAT[k] && !e.plataformas.includes(k)) e.plataformas.push(k); });
           return;
         }
-        const p = { id, categoria: x.categoria || "Otros accesorios", marca: String(x.marca || ""), modelo: String(x.modelo || ""), sistema: String(x.sistema || ""), material: String(x.material || ""), color: String(x.color || ""),
+        const p = { id, categoria: x.categoria || "Otros accesorios", marca: marcaNorm(x.marca), modelo: String(x.modelo || ""), sistema: String(x.sistema || ""), material: String(x.material || ""), color: String(x.color || ""),
           plataformas: lista(x.plataformas).filter((k) => PLAT[k]), descripcion: String(x.descripcion || ""), tiendas: tienda ? [tienda] : [], comunidad: true };
         productos.push(p); porId[id] = p;
       });
@@ -92,11 +94,11 @@
           ...(X.VAL ? valores(p.material + "/" + p.color).map((v) => X.VAL[v]) : [])].filter(Boolean).join(" "));
         p.modeloOrig = p.modelo;
         if (EN && t) { if (t[0]) p.modelo = t[0]; if (t[1]) p.descripcion = t[1]; }
-        p.nombre = (V(p.marca) + " " + p.modelo).trim();
+        p.nombre = (p.marca === "VARIOS" ? p.modelo : V(p.marca) + " " + p.modelo).trim(); // «Varios» no es una marca: no se pone delante
       });
       const categorias = [...new Set(productos.map((p) => p.categoria))];
       const marcas = {};
-      productos.forEach((p) => { const s = slug(p.marca); if (s && p.marca !== "Varios") (marcas[s] = marcas[s] || { nombre: V(p.marca), n: 0 }).n++; });
+      productos.forEach((p) => { const s = slug(p.marca); if (s && p.marca !== "VARIOS") (marcas[s] = marcas[s] || { nombre: V(p.marca), n: 0 }).n++; });
       D = { productos, porId, categorias, marcas, ofertasGenerales };
       return D;
     }
@@ -433,7 +435,7 @@
         html: `<header class="titular"><p class="sobre">${L("Sin registro", "No sign-up")}</p><h1>${L("Añadir un producto", "Add a product")}</h1></header>
         <p class="lead">${L("Réplicas, piezas, adaptadores, ropa… lo que sea. Si eres fabricante o vendedor pequeño, pon el enlace a tu web y saldrá en «Dónde comprar». No hace falta registrarse.", "Replicas, parts, adapters, clothing… anything. If you're a maker or small seller, add your shop link and it will show under \"Where to find it\". No sign-up needed.")}</p>
         <form class="formulario hoja abierta" data-tipo="productos">
-          <div class="dos"><label>${L("Marca", "Brand")} <input name="marca" required maxlength="60"></label><label>${L("Modelo", "Model")} <input name="modelo" required maxlength="100"></label></div>
+          <div class="dos"><label>${L("Marca", "Brand")} <input name="marca" required maxlength="60" list="lista-marcas" autocomplete="off" style="text-transform:uppercase"><datalist id="lista-marcas">${Object.values(D.marcas).map((m) => `<option value="${esc(m.nombre)}">`).join("")}</datalist></label><label>${L("Modelo", "Model")} <input name="modelo" required maxlength="100"></label></div>
           <div class="dos"><label>${L("Categoría", "Category")} <select name="categoria">${D.categorias.map((c) => `<option value="${esc(c)}">${esc(CAT(c))}</option>`).join("")}</select></label>
           <label>${L("Sistema", "System")} <input name="sistema" list="lista-sistemas" maxlength="30" placeholder="${L("AEG, GBB, HPA, Muelle…", "AEG, GBB, HPA, Spring…")}"><datalist id="lista-sistemas">${sis.map((s) => `<option value="${esc(s)}">`).join("")}</datalist></label></div>
           <fieldset class="plats"><legend>${L("¿Con qué es compatible?", "What is it compatible with?")}</legend>
@@ -571,7 +573,7 @@
     return { construir, pagina, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefOtro, absOtro, absIdioma, recurso, L, EN, CAT, V, slug, norm, esc, get datos() { return D; } };
   }
 
-  const api = { crear, esc, slug, norm };
+  const api = { crear, esc, slug, norm, marcaNorm };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   raiz.CatalogoNucleo = api;
 })(typeof window !== "undefined" ? window : globalThis);
