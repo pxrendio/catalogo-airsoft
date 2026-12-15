@@ -91,7 +91,7 @@
           lista(x.plataformas).forEach((k) => { if (PLAT[k] && !existente.plataformas.includes(k)) existente.plataformas.push(k); });
           return;
         }
-        const cat = texto(x.categoria, 60);
+        const cat = ({ "Protección": "Guantes y protecciones" })[texto(x.categoria, 60)] || texto(x.categoria, 60);
         const p = { id, categoria: CATEGORIAS.includes(cat) ? cat : "Otros accesorios", marca, modelo, ...limpio,
           plataformas: lista(x.plataformas).filter((k) => PLAT[k]), tiendas: tienda ? [tienda] : [], comunidad: true };
         productos.push(p); porId[id] = p; porClave[clave(marca + modelo)] = p;
@@ -264,14 +264,19 @@
       botella: "M10 2h4v3c2.4.8 4 3 4 5.5V22H6V10.5C6 8 7.6 5.8 10 5z",
       llave: "M21 6.5a5 5 0 0 1-6.6 4.7L6 19.6a2 2 0 0 1-2.8-2.8l8.4-8.4A5 5 0 0 1 17.5 2l-3 3 .5 3 3 .5z",
       bocacha: "M3 9h4v6H3zm5-1h9v8H8zm10 2h3v4h-3zM10 10v4h1v-4zm3 0v4h1v-4z",
-      mas: "M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"
+      mas: "M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z",
+      gafas: "M2 8h20v4a4 4 0 0 1-4 4h-2.6l-2-2.6h-2.8l-2 2.6H6a4 4 0 0 1-4-4zm3 2v2a1.6 1.6 0 0 0 1.6 1.6H9l1-1.6H5zm9 0 1 1.6v.4h2.4A1.6 1.6 0 0 0 19 12v-2z",
+      casco: "M12 4a9 9 0 0 1 9 9v3h-4.5v-3h-2v5H3v-5a9 9 0 0 1 9-9z",
+      mochila: "M9 3h6v2h.5A3.5 3.5 0 0 1 19 8.5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8.5A3.5 3.5 0 0 1 8.5 5H9zm-1 9v2h8v-2z",
+      pistolera: "M6 3h12v3.5l-3 2.5v12H9V9L6 6.5zm3 3v1h6V6z"
     };
     const CAT_ICONO = {
       "Fusiles de asalto": ["rifle", "#FF6B00"], "Subfusiles": ["smg", "#FF9500"], "DMR y francotirador": ["dmr", "#A2845E"],
       "Pistolas": ["pistola", "#FF3B30"], "Escopetas": ["escopeta", "#AF52DE"], "Lanzagranadas y granadas": ["granada", "#5E7D3A"],
       "Cargadores": ["cargador", "#5856D6"], "Baterías y cargadores de batería": ["bateria", "#34C759"], "Hop-up y cañones internos": ["hopup", "#007AFF"],
       "Piezas internas": ["engranaje", "#8E8E93"], "Miras y ópticas": ["mira", "#FF2D55"], "Linternas, láser y visión nocturna": ["linterna", "#FFB800"],
-      "Protección": ["escudo", "#30B0C7"], "Chalecos, cinturones y portacargadores": ["chaleco", "#6B7B3A"], "Ropa y calzado": ["ropa", "#8C6E4A"],
+      "Guantes y protecciones": ["escudo", "#30B0C7"], "Gafas y máscaras": ["gafas", "#5AC8FA"], "Cascos": ["casco", "#4F5B3A"],
+      "Mochilas, fundas y maletines": ["mochila", "#7D6B57"], "Pistoleras": ["pistolera", "#C0392B"], "Chalecos, cinturones y portacargadores": ["chaleco", "#6B7B3A"], "Ropa y calzado": ["ropa", "#8C6E4A"],
       "Comunicaciones": ["radio", "#32ADE6"], "Bolas, gas y consumibles": ["bolas", "#00C7BE"], "HPA y adaptadores": ["botella", "#0A84FF"],
       "Herramientas y mantenimiento": ["llave", "#636366"], "Bocachas, silenciadores y trazadoras": ["bocacha", "#3A3A3C"], "Otros accesorios": ["mas", "#AC8E68"]
     };

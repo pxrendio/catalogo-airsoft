@@ -47,7 +47,8 @@
     C = "Cargadores", B = "Baterías y cargadores de batería",
     H = "Hop-up y cañones internos", I = "Piezas internas",
     O = "Miras y ópticas", T = "Linternas, láser y visión nocturna",
-    PR = "Protección", CH = "Chalecos, cinturones y portacargadores",
+    PR = "Guantes y protecciones", GM = "Gafas y máscaras", CA = "Cascos",
+    MF = "Mochilas, fundas y maletines", PI = "Pistoleras", CH = "Chalecos, cinturones y portacargadores",
     R = "Ropa y calzado", CM = "Comunicaciones", BG = "Bolas, gas y consumibles",
     HP = "HPA y adaptadores", HE = "Herramientas y mantenimiento",
     BO = "Bocachas, silenciadores y trazadoras", AC = "Otros accesorios";
@@ -243,17 +244,29 @@
     [T, "Olight", "Linterna PL-Mini 2 para pistola", "Linterna", ["rail-picatinny"], "Linterna compacta para pistola."],
     [T, "Varios", "Pulsador remoto", "Accesorio", ["rail-picatinny"], "Interruptor para linterna o láser."],
     [T, "ACM", "Tracer de linterna UV", "Trazadora", [], "Linterna UV para recargar bolas trazadoras."],
-    // ---- Protección ----
-    [PR, "Swiss Eye", "Gafas R-Tac", "Gafas", ["cabeza"], "Gafas de protección; mini review en Aprende Airsoft."],
-    [PR, "Bollé", "Gafas X1000 / X810", "Gafas", ["cabeza"], "Gafas con certificación balística."],
-    [PR, "Revision", "Gafas Sawfly", "Gafas", ["cabeza"], "Gafas de patilla certificadas."],
-    [PR, "Dye", "Máscara i5", "Máscara", ["cabeza"], "Máscara completa ventilada."],
-    [PR, "Novritsch", "Máscara completa", "Máscara", ["cabeza"], "Máscara completa."],
-    [PR, "Varios", "Morrera de rejilla", "Morrera", ["cabeza"], "Protección de la boca y los dientes."],
-    [PR, "Wiley X", "Gafas Saber Advanced", "Gafas", ["cabeza"], "Gafas de patilla de uso militar."],
-    [PR, "Ops-Core (réplica)", "Casco FAST", "Casco", ["cabeza"], "Casco con raíles y NVG mount."],
-    [PR, "Varios", "Rodilleras y coderas tácticas", "Protección", ["jugador"], "Para CQB y arrastrarse."],
+    // ---- Gafas y máscaras ----
+    [GM, "Swiss Eye", "Gafas R-Tac", "Gafas", ["cabeza"], "Gafas de protección; mini review en Aprende Airsoft."],
+    [GM, "Bollé", "Gafas X1000 / X810", "Gafas", ["cabeza"], "Gafas con certificación balística."],
+    [GM, "Revision", "Gafas Sawfly", "Gafas", ["cabeza"], "Gafas de patilla certificadas."],
+    [GM, "Wiley X", "Gafas Saber Advanced", "Gafas", ["cabeza"], "Gafas de patilla de uso militar."],
+    [GM, "Valken", "Gafas MI-7 Thermal", "Gafas", ["cabeza"], "Gafas cerradas con lente doble antivaho."],
+    [GM, "Dye", "Máscara i5", "Máscara", ["cabeza"], "Máscara completa ventilada."],
+    [GM, "Novritsch", "Máscara completa", "Máscara", ["cabeza"], "Máscara completa."],
+    [GM, "Varios", "Morrera de rejilla", "Morrera", ["cabeza"], "Protección de la boca y los dientes."],
+    // ---- Cascos ----
+    [CA, "Ops-Core (réplica)", "Casco FAST", "Casco", ["cabeza"], "Casco con raíles y NVG mount."],
+    [CA, "Emerson Gear", "Casco FAST MH", "Casco", ["cabeza"], "Réplica de casco FAST con raíles laterales y soporte NVG."],
+    // ---- Guantes y protecciones ----
     [PR, "Mechanix", "Guantes M-Pact", "Guantes", ["jugador"], "Guantes con protección en nudillos."],
+    [PR, "Varios", "Rodilleras y coderas tácticas", "Protección", ["jugador"], "Para CQB y arrastrarse."],
+    // ---- Pistoleras ----
+    [PI, "Safariland", "Pistolera 6378 ALS", "Pistolera", ["jugador", "glock-tm"], "Pistolera de polímero con retención ALS para Glock."],
+    [PI, "Varios", "Pistolera rígida de polímero", "Pistolera", ["jugador"], "Pistolera rígida de cinturón, desenfunde rápido."],
+    [PI, "Varios", "Pistolera de pierna", "Pistolera", ["jugador"], "Plataforma de muslo para llevar la pistola más baja."],
+    // ---- Mochilas, fundas y maletines ----
+    [MF, "Varios", "Maletín rígido para réplica larga", "Maletín", ["jugador"], "Maletín con espuma para transportar la réplica protegida."],
+    [MF, "Varios", "Funda acolchada para réplica larga", "Funda", ["jugador"], "Funda blanda con bolsillos para cargadores y batería."],
+    [MF, "Varios", "Mochila de asalto MOLLE", "Mochila", ["jugador"], "Mochila pequeña para la partida: agua, bolas y repuestos."],
     // ---- Chalecos ----
     [CH, "Crye (réplica)", "JPC 2.0", "Chaleco", ["jugador"], "Portaplacas ligero muy popular."],
     [CH, "Invader Gear", "Reaper QRB", "Chaleco", ["jugador"], "Portaplacas económico."],
