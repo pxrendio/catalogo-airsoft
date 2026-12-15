@@ -298,6 +298,7 @@
     [T, "Goyojo", "GTD215 visor térmico", "Visión térmica", ["cabeza"], "Visor térmico (no es de visión nocturna), con varias paletas y grabación. Review en Aprende Airsoft."],
     [T, "Element", "Linterna M300 / M600 réplica", "Linterna", ["rail-picatinny"], "Linterna para raíl."],
     [T, "WADSN", "PEQ-15 con láser", "Láser", ["rail-picatinny"], "Caja láser/linterna tipo PEQ."],
+    [T, "Brinyte", "XP22 Scorpion", "Linterna", ["rail-picatinny"], "Linterna táctica para raíl, modelo Scorpion de la serie XP22."],
     [T, "Brinyte", "XP22 Pro", "Linterna", ["rail-picatinny"], "Linterna táctica para raíl."],
     [T, "Brinyte", "T28 Artemis", "Linterna", [], "Linterna de mano con zoom y luz blanca, verde o roja."],
     [T, "Aimwin", "WL10 GL", "Linterna", ["rail-picatinny"], "Linterna compacta con láser verde para pistola o raíl Picatinny (900 lúmenes según el fabricante)."],
@@ -459,6 +460,7 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "brinyte-xp22-scorpion", url: "https://www.youtube.com/shorts/wY3PCcMPSCo", autor: "Airsoftsp"},
     {producto: "pts-unity-tactical-fast-mrds-mount", url: "https://www.youtube.com/shorts/EzKkxAODR6c", autor: "Airsoftsp"},
     {producto: "aimwin-wl10-gl", url: "https://www.youtube.com/shorts/tpf3xsBz8xI", autor: "Airsoftsp"},
     {producto: "poseidon-orion-2", url: "https://www.youtube.com/shorts/5jxafmjkMdw", autor: "Airsoftsp"},
