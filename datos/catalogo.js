@@ -304,6 +304,7 @@
     [GM, "Bollé", "Gafas X1000 / X810", "Gafas", ["cabeza"], "Gafas con certificación balística."],
     [GM, "Revision", "Gafas Sawfly", "Gafas", ["cabeza"], "Gafas de patilla certificadas."],
     [GM, "Wiley X", "Gafas Saber Advanced", "Gafas", ["cabeza"], "Gafas de patilla de uso militar."],
+    [GM, "Swiss Eye", "Gafas Nighthawk Pro", "Gafas", ["cabeza"], "Gafas tácticas de patilla, montura negra."],
     [GM, "Valken", "Gafas MI-7 Thermal", "Gafas", ["cabeza"], "Gafas cerradas con lente doble antivaho."],
     [GM, "Dye", "Máscara i5", "Máscara", ["cabeza"], "Máscara completa ventilada."],
     [GM, "Novritsch", "Máscara completa", "Máscara", ["cabeza"], "Máscara completa."],
@@ -427,6 +428,7 @@
 
   // Tiendas puestas a mano (enlaces de Aprende Airsoft)
   const TIENDAS = {
+    "swiss-eye-gafas-nighthawk-pro": [{ nombre: "Camo Casual", url: "https://www.camocasual.com/gafas/gafas-tacticas-militares-swiss-eye-negras-nighthawk-pro" }],
     "ares-revolver-apr-002-3-5": [{ nombre: "HobbyExpert", url: "https://www.hobbyexpert.es/replica-co2-revolver-ares-apr-002-3-5-plata" }],
     "ares-kit-hpa-m4-con-gearbox-v2-completa": [{ nombre: "HobbyExpert", url: "https://www.hobbyexpert.es/hpa-kit-m4-ares-complete-gearbox-v2-with-hpa-engine-negro" }],
     "goyojo-gtd215-visor-termico": [{ nombre: "Goyojo (tienda oficial)", url: "https://goyojooptics.com/?ref=vbeternt", nota: "22 % de descuento de Navidad (enlace de afiliado)", caduca: "2027-01-01" }]
@@ -447,6 +449,7 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "swiss-eye-gafas-nighthawk-pro", url: "https://www.youtube.com/shorts/Rz5hbbxfhqY", autor: "Airsoftsp"},
     {producto: "saigo-defense-bushido-jin", url: "https://www.youtube.com/shorts/_9HWKRpCClo", autor: "Airsoftsp"},
     {producto: "poseidon-csi-xg8", url: "https://www.youtube.com/shorts/trzV6iLSHX8", autor: "Airsoftsp"},
     {producto: "secutor-velites-ferrum", url: "https://www.youtube.com/shorts/URSqt8UO1qM", autor: "Airsoftsp"},
