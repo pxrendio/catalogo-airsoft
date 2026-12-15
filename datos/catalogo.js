@@ -353,6 +353,7 @@
     [BG, "Varios", "Cápsulas CO2 12 g", "Gas", [], "Para réplicas de CO2."],
     [BG, "ACM", "Bolas trazadoras", "Bolas", [], "Brillan con unidad trazadora."],
     // ---- HPA ----
+    [HP, "ARES", "Kit HPA M4 con gearbox V2 completa", "HPA", ["hpa", "gearbox-v2", "m4-aeg"], "Gearbox V2 completa con motor HPA ya montado para pasar un M4 eléctrico a aire. Color negro."],
     [HP, "Wolverine", "Inferno Gen 2", "HPA", ["hpa", "gearbox-v2", "m4-aeg"], "Motor HPA para M4."],
     [HP, "PolarStar", "Fusion Engine F2", "HPA", ["hpa", "gearbox-v2"], "Motor HPA."],
     [HP, "Gate", "Pulsar S", "HPA", ["hpa", "gearbox-v2"], "Motor HPA de Gate."],
@@ -425,6 +426,7 @@
 
   // Tiendas puestas a mano (enlaces de Aprende Airsoft)
   const TIENDAS = {
+    "ares-kit-hpa-m4-con-gearbox-v2-completa": [{ nombre: "HobbyExpert", url: "https://www.hobbyexpert.es/hpa-kit-m4-ares-complete-gearbox-v2-with-hpa-engine-negro" }],
     "goyojo-gtd215-visor-termico": [{ nombre: "Goyojo (tienda oficial)", url: "https://goyojooptics.com/?ref=vbeternt", nota: "22 % de descuento de Navidad (enlace de afiliado)", caduca: "2027-01-01" }]
   };
   productos.forEach((p) => { if (TIENDAS[p.id]) p.tiendas.push(...TIENDAS[p.id]); });
@@ -452,6 +454,7 @@
     {producto: "poseidon-avenger-qrf", url: "https://www.youtube.com/shorts/6S6gTacF2jg", autor: "Airsoftsp"},
     {producto: "brinyte-xp22-pro", url: "https://www.youtube.com/shorts/1gkFrWYm1VA", autor: "Airsoftsp"},
     {producto: "acetech-brighter-c", url: "https://www.youtube.com/shorts/ciWP9Zrd5dA", autor: "Airsoftsp"},
+    {producto: "ares-kit-hpa-m4-con-gearbox-v2-completa", url: "https://www.youtube.com/shorts/3MWfjpPZ8PY", autor: "Airsoftsp"},
   ];
 
   // Piezas compatibles comprobadas por Review Airsoft (salen con la marca «Comprobado»).
