@@ -42,13 +42,16 @@ svg { fill: currentColor; }
 .cabecera nav { margin-left: auto; display: flex; align-items: center; gap: 1.3rem; font-size: 15px; }
 .cabecera nav a { color: var(--texto); }
 .cabecera nav a.pill { color: #fff; }
+.cabecera nav a.idioma { font-size: 13px; font-weight: 600; letter-spacing: .02em; padding: 3px 8px; border-radius: 8px; background: var(--relleno, rgba(120,120,128,.16)); color: var(--texto); }
 .cabecera .busca { margin: 0; flex: 0 1 300px; }
 
 /* ---- barra de pestañas (móvil) ---- */
 .tabbar { display: none; }
 @media (max-width: 720px) {
   .cabecera nav, .cabecera .busca { display: none; }
-  .cabecera { justify-content: center; height: 46px; }
+  .cabecera { justify-content: center; height: 46px; position: relative; }
+  .cabecera nav { display: flex; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+  .cabecera nav a:not(.idioma) { display: none; }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     background: var(--vidrio); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid var(--sep); }

@@ -51,3 +51,13 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 - **Tus reviews:** pega el enlace en la ficha del producto como cualquiera (y apruébalo), o añádelo en `datos/catalogo.js` → `reviews`.
 - **Tienda patrocinada en todas las fichas:** `config.js` → `tiendasGlobales`.
 - **Ver la web en tu PC sin publicar:** `node generar.js --vista` y abre `vista-previa.html`.
+
+## Inglés y español
+- Español en `/`, inglés en `/en/` (mismas rutas). Cada página enlaza su versión en el otro idioma (botón ES/EN arriba, `hreflang` y sitemap con alternativas).
+- Las traducciones del catálogo base están en `datos/ingles.js`. Si añades un producto a `datos/catalogo.js`, pon su traducción ahí (si no, en inglés sale el texto en español).
+
+## Dominio propio (reviewairsoft.com)
+1. Cloudflare → Workers & Pages → tu proyecto → Custom domains → Set up a custom domain → `reviewairsoft.com` (y si quieres también `www.reviewairsoft.com`).
+2. Si el dominio ya está en Cloudflare, los DNS se crean solos. Si no, Cloudflare te dice qué registro CNAME poner en tu registrador.
+3. `urlSitio` en `config.js` ya apunta a `https://reviewairsoft.com`.
+4. Da de alta el dominio en Google Search Console y envía `https://reviewairsoft.com/sitemap.xml`.

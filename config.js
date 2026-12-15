@@ -2,13 +2,13 @@
 //  CONFIGURACIÓN DEL CATÁLOGO  (lo único que normalmente tocarás)
 // ===================================================================
 window.CONFIG = {
-  nombreWeb: "Catálogo Airsoft",
+  nombreWeb: "Review Airsoft",
   lema: "Todas las réplicas, accesorios y equipo con sus reviews en vídeo",
   canal: { nombre: "Aprende Airsoft", youtube: "https://www.youtube.com/@AprendeAirsoft" },
 
   // Dirección pública de la web (para Google: sitemap, enlaces canónicos…).
   // Cámbiala cuando tengas dominio propio, p. ej. "https://www.tudominio.com"
-  urlSitio: "https://catalogo-airsoft.pages.dev",
+  urlSitio: "https://reviewairsoft.com",
   rutaBase: "/",
 
   // URL de la "App web" de Google Apps Script (ver LEEME.md, paso 2).

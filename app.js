@@ -2,7 +2,12 @@
 (function () {
   "use strict";
   const CFG = window.CONFIG || {};
+  // Idioma: lo marca la página (<html lang>); en la 404 sale de la URL (/en/…)
+  const base = CFG.rutaBase || "/";
+  const enRuta = location.pathname.startsWith(base + "en/") || location.pathname === base + "en";
+  CFG.idioma = document.documentElement.lang === "en" || (document.body.dataset.ruta === "auto" && enRuta) ? "en" : "es";
   const N = window.CatalogoNucleo.crear(CFG, window.CATALOGO_BASE);
+  const L = N.L;
   const { esc, norm } = window.CatalogoNucleo;
   const main = document.getElementById("app");
   let orden = "valorados";
@@ -12,12 +17,12 @@
     if (CFG.modoHash) return location.hash.replace(/^#\/?/, "");
     const b = document.body.dataset.ruta;
     if (b != null && b !== "auto") return b + location.search;
-    return decodeURIComponent(location.pathname.slice((CFG.rutaBase || "/").length)) + location.search;
+    return decodeURIComponent(location.pathname.slice(base.length + (N.EN ? 3 : 0))) + location.search;
   }
 
   function pintar(forzar) {
     const pag = N.pagina(rutaActual(), orden);
-    if (!pag) { main.innerHTML = `<div class="vacio"><h1>No encontrado</h1>Esta página no existe (todavía).<br><br><a class="boton" href="${N.href("anadir/")}">Añadir producto</a></div>`; return; }
+    if (!pag) { main.innerHTML = `<div class="vacio"><h1>${L("No encontrado", "Not found")}</h1>${L("Esta página no existe (todavía).", "This page doesn't exist (yet).")}<br><br><a class="boton" href="${N.href("anadir/")}">${L("Añadir producto", "Add a product")}</a></div>`; return; }
     if (forzar || !document.body.dataset.prerender || location.search) { main.innerHTML = pag.html; document.title = pag.titulo; }
     document.body.dataset.prerender = "";
     activar();
@@ -30,7 +35,7 @@
     const completar = new URLSearchParams(location.search).get("completar");
     const fp = main.querySelector('form[data-tipo="productos"]');
     if (completar && fp && N.datos.porId[completar]) { const p = N.datos.porId[completar];
-      fp.marca.value = p.marca; fp.modelo.value = p.modelo; fp.categoria.value = p.categoria; fp.sistema.value = p.sistema;
+      fp.marca.value = p.marca; fp.modelo.value = p.modeloOrig || p.modelo; fp.categoria.value = p.categoria; fp.sistema.value = p.sistema;
       p.plataformas.forEach((k) => { const c = fp.querySelector(`input[value="${k}"]`); if (c) c.checked = true; }); fp.material.focus(); }
     const sel = document.getElementById("orden");
     if (sel) sel.onchange = (e) => { orden = e.target.value; pintar(true); };
@@ -49,7 +54,7 @@
       const a = 2 + Math.floor(Math.random() * 7), b = 1 + Math.floor(Math.random() * 5);
       f.dataset.suma = a + b; f.dataset.t = Date.now();
       const s = f.querySelector(".suma");
-      if (s) s.innerHTML = `<label>¿Cuánto es ${a} + ${b}? <span class="ayuda">(para frenar a los bots)</span><input name="_r" inputmode="numeric" required></label>`;
+      if (s) s.innerHTML = `<label>${L("¿Cuánto es", "What is")} ${a} + ${b}? <span class="ayuda">${L("(para frenar a los bots)", "(to stop bots)")}</span><input name="_r" inputmode="numeric" required></label>`;
       f.onsubmit = (e) => { e.preventDefault(); enviar(f); };
     });
     if (main.querySelector('input[list="lista-productos"]') && !document.getElementById("lista-productos")) {
@@ -65,23 +70,23 @@
     const datos = {};
     for (const [k, v] of new FormData(f).entries()) datos[k] = datos[k] ? datos[k] + "," + v : v;
     if (datos.web) return; // trampa para bots
-    if (+datos._r !== +f.dataset.suma) return aviso("La suma no es correcta.", true);
-    if (Date.now() - +f.dataset.t < 3000) return aviso("Demasiado rápido, inténtalo de nuevo.", true);
-    if (f.dataset.tipo === "opiniones" && !datos.estrellas) return aviso("Elige una puntuación de 1 a 5 estrellas.", true);
+    if (+datos._r !== +f.dataset.suma) return aviso(L("La suma no es correcta.", "That sum isn't right."), true);
+    if (Date.now() - +f.dataset.t < 3000) return aviso(L("Demasiado rápido, inténtalo de nuevo.", "Too fast, please try again."), true);
+    if (f.dataset.tipo === "opiniones" && !datos.estrellas) return aviso(L("Elige una puntuación de 1 a 5 estrellas.", "Pick a rating from 1 to 5 stars."), true);
     if (f.dataset.tipo === "compatibilidades") {
       const o = N.datos.productos.find((x) => norm(x.nombre) === norm(datos.buscar_b));
-      if (!o) return aviso("Elige el producto de la lista. Si no está, añádelo primero en «Añadir producto».", true);
+      if (!o) return aviso(L("Elige el producto de la lista. Si no está, añádelo primero en «Añadir producto».", "Pick the product from the list. If it's not there, add it first under \"Add a product\"."), true);
       datos.producto_b = o.id;
     }
     ["web", "_r", "buscar_b"].forEach((k) => delete datos[k]);
-    if (!CFG.urlHoja) return aviso("Los envíos se activarán muy pronto. ¡Gracias!", true);
+    if (!CFG.urlHoja) return aviso(L("Los envíos se activarán muy pronto. ¡Gracias!", "Submissions will open very soon. Thanks!"), true);
     const boton = f.querySelector("button[type=submit]"); boton.disabled = true;
     try {
       await fetch(CFG.urlHoja, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ tipo: f.dataset.tipo, datos }) });
       f.reset(); f.querySelectorAll(".selector-estrellas button").forEach((x) => x.classList.remove("on"));
-      aviso("¡Recibido! Lo revisamos y saldrá publicado en breve.");
-    } catch (err) { aviso("No se ha podido enviar. Prueba otra vez en un rato.", true); }
+      aviso(L("¡Recibido! Lo revisamos y saldrá publicado en breve.", "Got it! We'll review it and it will go live shortly."));
+    } catch (err) { aviso(L("No se ha podido enviar. Prueba otra vez en un rato.", "Couldn't send it. Please try again in a while."), true); }
     boton.disabled = false;
   }
 
