@@ -145,6 +145,16 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .nube a { background: var(--celda); padding: 6px 12px; border-radius: 999px; font-size: 15px; box-shadow: var(--sombra); }
 
 /* ---- filtros ---- */
+.filtros-form .busca { margin-bottom: 10px; }
+.facetas { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; }
+.facetas::-webkit-scrollbar { display: none; }
+.faceta { position: relative; flex: none; display: flex; align-items: center; gap: 4px; background: var(--celda); border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: 500; box-shadow: var(--sombra); }
+.faceta::after { content: "⌄"; color: var(--s1); margin-top: -6px; }
+.faceta select { position: absolute; inset: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.faceta.on { background: var(--naranja); color: #fff; }
+.faceta.on::after { color: #fff; }
+.faceta.on span::after { content: " ✓"; }
+.limpiar { display: inline-block; font-size: 15px; margin: 8px 0 0; }
 .barra-filtros { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--s1); font-size: 15px; margin: 6px 0 10px; }
 .orden select { font: inherit; color: var(--azul); background: transparent; border: 0; font-size: 15px; }
 .segmento { display: flex; background: var(--relleno); border-radius: 9px; padding: 2px; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 4px 0 8px; }

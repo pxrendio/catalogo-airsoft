@@ -43,8 +43,13 @@
         const id = slug(x.marca + " " + x.modelo);
         if (urlSegura(x.review)) revRemotas.push({ producto: id, url: x.review, autor: x.vendedor || "" });
         const tienda = urlSegura(x.enlace_compra) ? { nombre: x.vendedor || "Web del vendedor", url: x.enlace_compra, precio: x.precio } : null;
-        if (porId[id]) { if (tienda) porId[id].tiendas.push(tienda); return; }
-        const p = { id, categoria: x.categoria || "Otros accesorios", marca: String(x.marca || ""), modelo: String(x.modelo || ""), sistema: String(x.sistema || ""),
+        if (porId[id]) { // producto ya existente: suma tienda y completa datos que falten
+          const e = porId[id]; if (tienda) e.tiendas.push(tienda);
+          ["material", "color", "sistema", "descripcion"].forEach((k) => { if (!e[k] && x[k]) e[k] = String(x[k]); });
+          lista(x.plataformas).forEach((k) => { if (PLAT[k] && !e.plataformas.includes(k)) e.plataformas.push(k); });
+          return;
+        }
+        const p = { id, categoria: x.categoria || "Otros accesorios", marca: String(x.marca || ""), modelo: String(x.modelo || ""), sistema: String(x.sistema || ""), material: String(x.material || ""), color: String(x.color || ""),
           plataformas: lista(x.plataformas).filter((k) => PLAT[k]), descripcion: String(x.descripcion || ""), tiendas: tienda ? [tienda] : [], comunidad: true };
         productos.push(p); porId[id] = p;
       });
@@ -69,7 +74,7 @@
         p.media = n ? suma / n : 0;
         p.puntuacion = (3 * 3.5 + suma) / (3 + n); // media bayesiana: dos opiniones de 5 no ganan a cincuenta de 4,8
         p.nombre = (p.marca + " " + p.modelo).trim();
-        p.texto = norm([p.marca, p.modelo, p.categoria, p.sistema, p.descripcion, ...p.plataformas.map((x) => PLAT[x] || x)].join(" "));
+        p.texto = norm([p.marca, p.modelo, p.categoria, p.sistema, p.material, p.color, p.descripcion, ...p.plataformas.map((x) => PLAT[x] || x)].join(" "));
       });
       const categorias = [...new Set(productos.map((p) => p.categoria))];
       const marcas = {};
@@ -196,13 +201,38 @@
 
     // ---------- páginas ----------
     // Cada página devuelve { titulo, descripcion, html, jsonld[], ruta, indexar }
+    // ---------- búsqueda con filtros (marca, tipo, sistema, material, color) ----------
+    const FACETAS = [["marca", "Marca", (p) => p.marca], ["tipo", "Tipo de producto", (p) => p.categoria], ["sistema", "Sistema", (p) => p.sistema],
+      ["material", "Material", (p) => p.material], ["color", "Color", (p) => p.color]];
+    const valores = (txt) => String(txt || "").split(/\s*[\/,]\s*/).map((x) => x.trim()).filter(Boolean);
+    function filtrar(f) {
+      let r = f.q ? buscar(f.q) : D.productos;
+      FACETAS.forEach(([k, , get]) => { if (f[k]) r = r.filter((p) => valores(get(p)).some((v) => slug(v) === f[k])); });
+      return r;
+    }
+    function pagBuscar(f, orden) {
+      const res = ordenar(filtrar(f), orden);
+      const activos = FACETAS.filter(([k]) => f[k]);
+      const opciones = (k, get) => { // valores posibles con el resto de filtros aplicados
+        const otros = { ...f, [k]: "" }; const cuenta = {};
+        filtrar(otros).forEach((p) => valores(get(p)).forEach((v) => { const s = slug(v); (cuenta[s] = cuenta[s] || [v, 0])[1]++; }));
+        return Object.entries(cuenta).sort((a, b) => a[1][0].localeCompare(b[1][0]));
+      };
+      const titulo = f.q ? `«${f.q}»` : activos.length ? activos.map(([k, , get]) => (opciones(k, get).find(([s]) => s === f[k]) || [, [f[k]]])[1][0]).join(" · ") : "Todo el catálogo";
+      return { ruta: "", titulo: `${titulo} · Buscar en ${nombreWeb}`, descripcion: "", indexar: false,
+        html: `<header class="titular"><p class="sobre">Buscar</p><h1>${esc(titulo)}</h1></header>
+          <form class="filtros-form" action="${href("")}" method="get" role="search">
+            <div class="busca">${lupa}<input name="q" type="search" value="${esc(f.q || "")}" placeholder="Réplicas, piezas, equipo…" aria-label="Buscar"></div>
+            <div class="facetas">${FACETAS.map(([k, nombre, get]) => { const ops = opciones(k, get); return ops.length ? `<label class="faceta ${f[k] ? "on" : ""}"><span>${nombre}</span>
+              <select name="${k}"><option value="">${f[k] ? "Quitar filtro" : "Todos"}</option>${ops.map(([s, [v, n]]) => `<option value="${esc(s)}" ${f[k] === s ? "selected" : ""}>${esc(v)} (${n})</option>`).join("")}</select></label>` : ""; }).join("")}</div>
+            <noscript><button class="pill">Aplicar</button></noscript>
+          </form>
+          ${activos.length || f.q ? `<a class="limpiar" href="${href("")}?buscar=1">Quitar todos los filtros</a>` : ""}
+          <div class="barra-filtros"><span>${plural(res.length, "resultado")}</span>${ordenSelect(orden)}</div>${rejilla(res, 150)}
+          ${res.length > 150 ? `<p class="nota">Mostrando 150. Afina con los filtros.</p>` : ""}` };
+    }
+
     function pagInicio(q, orden) {
-      if (q) {
-        const res = ordenar(buscar(q), orden);
-        return { ruta: "", titulo: `«${q}» en el catálogo · ${nombreWeb}`, descripcion: "", indexar: false,
-          html: `<header class="titular"><h1>Buscar</h1></header>${buscador(q)}
-            <div class="barra-filtros"><span>${plural(res.length, "resultado")}</span>${ordenSelect(orden)}</div>${rejilla(res, 120)}` };
-      }
       const mejores = ordenar(D.productos).slice(0, 9);
       const conReview = ordenar(D.productos.filter((p) => p.reviews.length), "reviews").slice(0, 12);
       const replicas = ordenar(D.productos.filter(esReplica)).slice(0, 12);
@@ -224,11 +254,11 @@
       };
     }
 
-    function pagLista({ ruta, h1, titulo, descripcion, intro, arr, orden, filtrosHtml, mig, extra, cat }) {
+    function pagLista({ ruta, h1, titulo, descripcion, intro, arr, orden, filtrosHtml, mig, extra, cat, filtro }) {
       const res = ordenar(arr, orden);
       return { ruta, titulo, descripcion, indexar: arr.length > 0,
         html: `${migas(mig)}<header class="titular con-ico">${cat ? icono(cat, "l") : ""}<h1>${esc(h1)}</h1></header><p class="lead">${esc(intro)}</p>
-          ${filtrosHtml || ""}<div class="barra-filtros"><span>${plural(res.length, "producto")}</span>${ordenSelect(orden)}</div>
+          ${filtrosHtml || ""}<div class="barra-filtros"><span>${plural(res.length, "producto")}</span><span>${filtro ? `<a href="${href("")}?${filtro}">Filtrar por marca, material, color…</a> · ` : ""}${ordenSelect(orden)}</span></div>
           ${rejilla(res)}${extra || ""}`,
         jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: res.length,
           itemListElement: res.slice(0, 50).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
@@ -248,7 +278,7 @@
       const anyo = new Date().getFullYear();
       const sisLinks = sistemasDe(todos);
       return pagLista({
-        ruta: "c/" + catSlug + "/" + (sisSlug ? sisSlug + "/" : ""), orden, arr, cat,
+        ruta: "c/" + catSlug + "/" + (sisSlug ? sisSlug + "/" : ""), orden, arr, cat, filtro: "tipo=" + catSlug + (sisSlug ? "&sistema=" + sisSlug : ""),
         h1: h1 + " según la comunidad",
         titulo: `${h1} (${anyo}): opiniones y reviews | ${nombreWeb}`,
         descripcion: `Ranking de ${arr.length} ${catMin}${sis ? " " + sis : ""} de airsoft según las opiniones de los jugadores. Reviews en vídeo, puntos fuertes y flojos, dónde comprar y compatibilidades. ${destacan(arr)}`,
@@ -261,7 +291,7 @@
     function pagMarca(s, orden) {
       const m = D.marcas[s]; if (!m) return null;
       const arr = D.productos.filter((p) => slug(p.marca) === s);
-      return pagLista({ ruta: "marca/" + s + "/", orden, arr, mig: [["Marcas", null], [m.nombre, null]],
+      return pagLista({ ruta: "marca/" + s + "/", orden, arr, filtro: "marca=" + s, mig: [["Marcas", null], [m.nombre, null]],
         h1: `${m.nombre}: réplicas y accesorios de airsoft`,
         titulo: `${m.nombre} airsoft: opiniones, reviews y catálogo | ${nombreWeb}`,
         descripcion: `Todos los productos de ${m.nombre} para airsoft con opiniones de jugadores, reviews en vídeo y compatibilidades. ${destacan(arr)}`,
@@ -353,6 +383,8 @@
             <div><dt>Modelo</dt><dd>${esc(p.modelo)}</dd></div>
             <div><dt>Categoría</dt><dd><a href="${href("c/" + p.catSlug + "/")}">${esc(p.categoria)}</a></dd></div>
             ${p.sistema ? `<div><dt>Sistema</dt><dd>${esc(p.sistema)}</dd></div>` : ""}
+            <div><dt>Material</dt><dd>${p.material ? `<a href="${href("")}?material=${slug(valores(p.material)[0])}">${esc(p.material)}</a>` : `<a href="${href("anadir/")}?completar=${esc(p.id)}" class="s">Añadir dato</a>`}</dd></div>
+            <div><dt>Color</dt><dd>${p.color ? valores(p.color).map((c) => `<a href="${href("")}?color=${slug(c)}">${esc(c)}</a>`).join(", ") : `<a href="${href("anadir/")}?completar=${esc(p.id)}" class="s">Añadir dato</a>`}</dd></div>
             ${p.plataformas.length ? `<div><dt>Plataforma</dt><dd>${p.plataformas.map((x) => `<a href="${href("compatibles/" + x + "/")}">${esc(PLAT[x] || x)}</a>`).join("<br>")}</dd></div>` : ""}
           </dl><p class="nota">Compatibilidades orientativas: comprueba medidas y versiones antes de comprar.</p>`)}
           ${faq(preguntas)}`
@@ -371,6 +403,8 @@
           <label>Sistema <input name="sistema" list="lista-sistemas" maxlength="30" placeholder="AEG, GBB, HPA, Muelle…"><datalist id="lista-sistemas">${sis.map((s) => `<option value="${esc(s)}">`).join("")}</datalist></label></div>
           <fieldset class="plats"><legend>¿Con qué es compatible?</legend>
             ${Object.entries(PLAT).map(([k, v]) => `<label><input type="checkbox" name="plataformas" value="${esc(k)}"> ${esc(v)}</label>`).join("")}</fieldset>
+          <div class="dos"><label>Material <input name="material" list="lista-materiales" maxlength="60" placeholder="Metal, polímero, acero, madera…"><datalist id="lista-materiales">${[...new Set(D.productos.flatMap((p) => valores(p.material)))].concat(["Metal", "Aluminio", "Polímero", "Nylon", "Madera", "Cordura"]).filter((v, i, a) => a.indexOf(v) === i).map((v) => `<option value="${esc(v)}">`).join("")}</datalist></label>
+          <label>Color <input name="color" list="lista-colores" maxlength="60" placeholder="Negro, tan, OD, Multicam…"><datalist id="lista-colores">${["Negro", "Tan", "Coyote", "Verde OD", "Gris", "Multicam", "Multicam Black", "Madera", "Rojo"].map((v) => `<option value="${esc(v)}">`).join("")}</datalist></label></div>
           <label>Descripción <textarea name="descripcion" maxlength="1000"></textarea></label>
           <div class="dos"><label>Tienda o vendedor <input name="vendedor" maxlength="80" placeholder="Opcional"></label>
           <label>Enlace de compra <input name="enlace_compra" type="url" placeholder="https://"></label></div>
@@ -449,9 +483,10 @@
     // ---------- enrutado ----------
     function pagina(ruta, orden) {
       const [camino, query] = String(ruta || "").split("?");
-      const q = new URLSearchParams(query || "").get("q");
+      const par = new URLSearchParams(query || "");
+      const f = { q: par.get("q") || "" }; FACETAS.forEach(([k]) => (f[k] = slug(par.get(k) || "")));
       const t = camino.split("/").filter(Boolean);
-      if (!t.length) return pagInicio(q, orden);
+      if (!t.length) return (par.has("buscar") || FACETAS.some(([k]) => f[k]) || f.q) ? pagBuscar(f, orden) : pagInicio(null, orden);
       if (t[0] === "p") return pagProducto(t[1]);
       if (t[0] === "c") return pagCategoria(t[1], t[2], orden);
       if (t[0] === "marca") return pagMarca(t[1], orden);
@@ -481,6 +516,7 @@
       const tiendas = [...(CFG.tiendasGlobales || []), ...p.tiendas];
       const L = [`# ${p.nombre}`, "", `> ${p.descripcion || p.nombre} Ficha del catálogo de airsoft en español ${nombreWeb}.`, "",
         `- Marca: ${p.marca}`, `- Categoría: ${p.categoria}`, ...(p.sistema ? [`- Sistema: ${p.sistema}${SISTEMAS[p.sistema] ? " (" + SISTEMAS[p.sistema] + ")" : ""}`] : []),
+        ...(p.material ? [`- Material: ${p.material}`] : []), ...(p.color ? [`- Color: ${p.color}`] : []),
         ...(p.plataformas.length ? [`- Plataforma: ${p.plataformas.map((x) => PLAT[x]).join("; ")}`] : []),
         `- Valoración de la comunidad: ${p.opiniones.length ? `${p.media.toFixed(1)}/5 (${plural(p.opiniones.length, "opinión", "opiniones")})` : "sin opiniones todavía"}`,
         `- URL: ${absoluta("p/" + p.id + "/")}`, ""];
@@ -493,7 +529,7 @@
       L.push("Compatibilidades orientativas, propuestas y moderadas por la comunidad: comprobar medidas y versiones antes de comprar.");
       return L.join("\n") + "\n";
     }
-    const datosAbiertos = () => D.productos.map((p) => ({ id: p.id, nombre: p.nombre, marca: p.marca, modelo: p.modelo, categoria: p.categoria, sistema: p.sistema,
+    const datosAbiertos = () => D.productos.map((p) => ({ id: p.id, nombre: p.nombre, marca: p.marca, modelo: p.modelo, categoria: p.categoria, sistema: p.sistema, material: p.material, color: p.color,
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 

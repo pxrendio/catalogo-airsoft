@@ -14,7 +14,7 @@ const AVISAR_POR_EMAIL = true;   // te manda un correo (como mucho 1 cada 30 min
 const MAX_ENVIOS_POR_MINUTO = 20; // freno anti-spam global
 
 const HOJAS = {
-  productos: ["marca", "modelo", "categoria", "sistema", "plataformas", "descripcion", "vendedor", "enlace_compra", "precio", "review"],
+  productos: ["marca", "modelo", "categoria", "sistema", "material", "color", "plataformas", "descripcion", "vendedor", "enlace_compra", "precio", "review"],
   reviews: ["producto", "url", "autor"],
   opiniones: ["producto", "estrellas", "utilidad", "pros", "contras", "texto", "nombre", "nivel"],
   tiendas: ["producto", "nombre", "url", "precio", "codigo", "oferta", "caduca"],

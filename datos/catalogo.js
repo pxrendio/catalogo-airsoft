@@ -316,10 +316,22 @@
   const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-  const productos = FILAS.map(([categoria, marca, modelo, sistema, plataformas, descripcion]) => ({
-    id: slug(marca + " " + modelo), categoria, marca, modelo, sistema,
-    plataformas: plataformas || [], descripcion: descripcion || "", tiendas: []
-  }));
+  // Material y color: solo donde el dato es claro. El resto lo completa la comunidad desde la web.
+  const EXTRA = {
+    "varios-uniforme-multicam": ["Tejido ripstop", "Multicam"],
+    "varios-uniforme-multicam-black": ["Tejido ripstop", "Multicam Black"],
+    "ejercito-de-tierra-uniforme-pixelado-arido-boscoso": ["Tejido", "Pixelado español"],
+    "e-l-akm-essential": ["Acero", ""], "e-l-ak-74mn": ["Acero", ""], "lct-ak-74m": ["Acero", ""], "lct-lck-12": ["Acero", ""],
+    "tokyo-marui-glock-17-gen-4": ["Polímero", "Negro"], "tokyo-marui-glock-19": ["Polímero", "Negro"],
+    "magpul-pmag-m3-midcap": ["Polímero", ""], "bls-bolas-0-28-g-bio": ["Biodegradable", "Blanco"], "bioval-bolas-0-30-g-bio": ["Biodegradable", ""],
+    "g-g-bolas-0-25-g-bio": ["Biodegradable", ""]
+  };
+
+  const productos = FILAS.map(([categoria, marca, modelo, sistema, plataformas, descripcion]) => {
+    const id = slug(marca + " " + modelo);
+    const [material, color] = EXTRA[id] || ["", ""];
+    return { id, categoria, marca, modelo, sistema, material, color, plataformas: plataformas || [], descripcion: descripcion || "", tiendas: [] };
+  });
 
   // Reviews base. Pega aquí tus vídeos: { producto: "id-del-producto", url: "https://youtu.be/...", autor: "Aprende Airsoft" }
   // El id del producto sale en la barra de direcciones al abrir su ficha (#/p/ESTE-ID).

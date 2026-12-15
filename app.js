@@ -24,6 +24,14 @@
   }
 
   function activar() {
+    // Filtros: se aplican al cambiar cualquier desplegable
+    main.querySelectorAll(".filtros-form select").forEach((s) => s.onchange = () => s.form.submit());
+    // "Añadir dato" desde una ficha: rellena marca y modelo
+    const completar = new URLSearchParams(location.search).get("completar");
+    const fp = main.querySelector('form[data-tipo="productos"]');
+    if (completar && fp && N.datos.porId[completar]) { const p = N.datos.porId[completar];
+      fp.marca.value = p.marca; fp.modelo.value = p.modelo; fp.categoria.value = p.categoria; fp.sistema.value = p.sistema;
+      p.plataformas.forEach((k) => { const c = fp.querySelector(`input[value="${k}"]`); if (c) c.checked = true; }); fp.material.focus(); }
     const sel = document.getElementById("orden");
     if (sel) sel.onchange = (e) => { orden = e.target.value; pintar(true); };
     // Vídeos de YouTube: se cargan al pulsar (la página va mucho más rápida)
