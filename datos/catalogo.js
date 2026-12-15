@@ -61,6 +61,7 @@
     [F, "G&G", "SR25 S E2 APC M-LOK", "AEG", ["aeg", "sr25-gg", "hopup-aeg", "rail-picatinny", "mlok"], "Réplica eléctrica de la familia SR25 con guardamanos M-LOK y electrónica E2. Review completa en Aprende Airsoft."],
     [F, "ARES", "Amoeba AM-013 / AR-SOC", "AEG", [...AEG_M4, "mlok"], "M4 de ARES con gearbox de diseño propio y guardamanos M-LOK."],
     [F, "Poseidon", "Avenger+ QRF", "AEG", [...AEG_M4, "mlok"], "M4 eléctrico de Poseidon."],
+    [F, "Saigo Defense", "Bushido Jin", "AEG", [...AEG_M4, "mlok"], "M4 eléctrico de la serie Bushido; se vende con batería LiPo y cargador."],
     [F, "Saigo Defense", "Bushido (línea M4)", "AEG", [...AEG_M4, "mlok"], "Línea M4 de Saigo Defense."],
     [F, "Akriva", "T56", "GBB", ["gas-gbb"], "Réplica de gas (GBB) de la Type 56, la versión china del AK, con acero y madera. Trae recambios de serie. Review en Aprende Airsoft."],
     [F, "WE", "MSK", "GBB", ["gas-gbb", "rail-picatinny"], "Réplica de gas de cerrojo abierto que copia la Masada de Magpul (2007)."],
@@ -161,6 +162,7 @@
     [D, "Novritsch", "SSG11", "Muelle", ["rail-picatinny"], "Francotirador de la línea SSG de Novritsch."],
     [D, "Novritsch", "SSG96", "Muelle", ["rail-picatinny"], "Francotirador tipo L96 de Novritsch."],
     [D, "Tokyo Marui", "VSR-10 Pro Sniper", "Muelle", ["vsr10", "hopup-vsr"], "El original en el que se basan los VSR."],
+    [D, "ARES", "MSR-WR", "Muelle", ["rail-picatinny"], "Francotirador de cerrojo y muelle que se desmonta sin herramientas; viene con maletín."],
     [D, "Action Army", "VSR-10 T10", "Muelle", ["vsr10", "hopup-vsr", "rail-picatinny"], "VSR mejorado de Action Army."],
     [D, "Silverback", "SRS A2/M2", "Muelle", ["rail-picatinny"], "Bullpup de cerrojo."],
     [D, "Silverback", "TAC-41", "Muelle", ["rail-picatinny"], "Cerrojo tipo .308."],
@@ -180,6 +182,7 @@
     [P, "Tokyo Marui", "USP", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "USP de gas."],
     [P, "Action Army", "AAP-01 Assassin", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola", "hpa-pistola"], "Pistola en ráfaga muy personalizable; usa cargadores tipo Glock TM."],
     [P, "Action Army", "AAP-01C", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola", "hpa-pistola"], "Versión compacta de la AAP-01."],
+    [P, "Poseidon", "CSI XG8", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de gas hecha con CSI, con corredera partida y selector de tiro."],
     [P, "Poseidon", "Orion", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de Poseidon."],
     [P, "Novritsch", "SSP18", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola", "hpa-pistola"], "Pistola de Novritsch con ráfaga."],
     [P, "Novritsch", "SSP28", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de gas con corredera partida y modo automático. Review en Aprende Airsoft."],
@@ -219,7 +222,7 @@
     [E, "Cyma", "CM.355 M870", "Muelle", ["escopeta-3"], "Escopeta de muelle de 3 bolas."],
     [E, "Golden Eagle", "M870 de gas", "Gas", ["gas-gbb"], "Escopeta de gas con cartuchos."],
     [E, "Double Bell", "M870 de muelle", "Muelle", ["escopeta-3"], "Escopeta de 3 bolas económica."],
-    [E, "Secutor", "Velites S-II", "Gas", ["gas-gbb"], "Escopeta de gas compacta."],
+    [E, "Secutor", "Velites Ferrum", "Muelle", ["escopeta-3"], "Escopeta de muelle de 3 bolas, metálica, en varias versiones (S-II, S-VI, S-IX…)."],
     [E, "Novritsch", "SSX870", "Muelle", ["escopeta-3"], "Escopeta de muelle de Novritsch."],
     // ---- Lanzagranadas ----
     [L, "Tokyo Marui", "M203", "Gas", ["lanzagranadas-40", "m4-aeg"], "Lanzagranadas bajo cañón para M4."],
@@ -290,6 +293,8 @@
     [T, "Goyojo", "GTD215 visor térmico", "Visión térmica", ["cabeza"], "Visor térmico (no es de visión nocturna), con varias paletas y grabación. Review en Aprende Airsoft."],
     [T, "Element", "Linterna M300 / M600 réplica", "Linterna", ["rail-picatinny"], "Linterna para raíl."],
     [T, "WADSN", "PEQ-15 con láser", "Láser", ["rail-picatinny"], "Caja láser/linterna tipo PEQ."],
+    [T, "Brinyte", "XP22 Pro", "Linterna", ["rail-picatinny"], "Linterna táctica para raíl."],
+    [T, "Brinyte", "T28 Artemis", "Linterna", [], "Linterna de mano con zoom y luz blanca, verde o roja."],
     [T, "Olight", "Linterna PL-Mini 2 para pistola", "Linterna", ["rail-picatinny"], "Linterna compacta para pistola."],
     [T, "Varios", "Pulsador remoto", "Accesorio", ["rail-picatinny"], "Interruptor para linterna o láser."],
     [T, "ACM", "Tracer de linterna UV", "Trazadora", [], "Linterna UV para recargar bolas trazadoras."],
@@ -437,6 +442,16 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/KFB7ULEH3l8", autor: "Aprende Airsoft", fecha: "2026-12-14"},
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
+    // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "saigo-defense-bushido-jin", url: "https://www.youtube.com/shorts/_9HWKRpCClo", autor: "Airsoftsp"},
+    {producto: "poseidon-csi-xg8", url: "https://www.youtube.com/shorts/trzV6iLSHX8", autor: "Airsoftsp"},
+    {producto: "secutor-velites-ferrum", url: "https://www.youtube.com/shorts/URSqt8UO1qM", autor: "Airsoftsp"},
+    {producto: "ares-msr-wr", url: "https://www.youtube.com/shorts/I_uSzdOylmA", autor: "Airsoftsp"},
+    {producto: "brinyte-t28-artemis", url: "https://www.youtube.com/shorts/p1Dhws26Xw0", autor: "Airsoftsp"},
+    {producto: "golden-eagle-m870-de-gas", url: "https://www.youtube.com/shorts/pDN_N9JGCAM", autor: "Airsoftsp"},
+    {producto: "poseidon-avenger-qrf", url: "https://www.youtube.com/shorts/6S6gTacF2jg", autor: "Airsoftsp"},
+    {producto: "brinyte-xp22-pro", url: "https://www.youtube.com/shorts/1gkFrWYm1VA", autor: "Airsoftsp"},
+    {producto: "acetech-brighter-c", url: "https://www.youtube.com/shorts/ciWP9Zrd5dA", autor: "Airsoftsp"},
   ];
 
   // Piezas compatibles comprobadas por Review Airsoft (salen con la marca «Comprobado»).
