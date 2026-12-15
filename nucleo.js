@@ -107,7 +107,7 @@
         else if (!t.producto && (x.url || x.codigo)) ofertasGenerales.push(x);
       });
 
-      productos.forEach((p) => { p.reviews = []; p.opiniones = []; p.compat = []; p.builds = []; p.piezasTop = []; p.catSlug = slug(p.categoria); });
+      productos.forEach((p) => { p.reviews = []; p.opiniones = []; p.compat = []; p.refs = []; p.builds = []; p.piezasTop = []; p.catSlug = slug(p.categoria); });
       // Reviews: solo vídeos de redes conocidas y sin repetir el mismo vídeo en la misma ficha
       [...BASE.reviews, ...revRemotas].forEach((v) => {
         const p = prod(v.producto), url = enlace(v.url); if (!p || !url) return;
@@ -123,11 +123,21 @@
         if (p.opiniones.some((y) => clave(y.nombre + y.pros + y.contras + y.texto) === clave(x.nombre + x.pros + x.contras + x.texto) && y.estrellas === x.estrellas)) return;
         p.opiniones.push(x);
       });
-      [...BASE.compatibilidades, ...filas("compatibilidades")].forEach((c) => {
-        const a = prod(c.producto_a), b = prod(c.producto_b);
-        if (!a || !b || a === b || a.compat.some((y) => y.id === b.id)) return;
-        const nota = texto(c.nota, 200);
-        a.compat.push({ id: b.id, nota }); b.compat.push({ id: a.id, nota });
+      // Compatibilidades: con una pieza del catálogo (enlace entre fichas) o con una pieza que aún no está (nombre + marca),
+      // y en los dos casos con su REFERENCIA del fabricante y cómo encaja. «verificado» = comprobado por Review Airsoft (lo marca Saul en la Hoja).
+      const ENCAJES = ["directo", "ajustes", "adaptador"];
+      [...BASE.compatibilidades.map((c) => ({ ...c, verificado: c.verificado !== false })), ...filas("compatibilidades")].forEach((c) => {
+        const a = prod(c.producto_a), b = c.producto_b ? prod(c.producto_b) : null;
+        if (!a || a === b) return;
+        const nota = texto(c.nota, 200), referencia = texto(c.referencia, 60), encaje = ENCAJES.includes(c.encaje) ? c.encaje : "";
+        const verificado = c.verificado === true || /^(true|si|sí|x|1|ok)$/i.test(String(c.verificado || "").trim());
+        const nombre = b ? "" : texto(c.pieza_nombre, 100), marca = b ? "" : marcaNorm(texto(c.pieza_marca, 60));
+        if (!b && !nombre) return;
+        const k = b ? b.id : clave(marca + nombre);
+        const ya = a.refs.find((r) => r.k === k && clave(r.referencia) === clave(referencia));
+        if (ya) { ya.verificado = ya.verificado || verificado; return; } // repetida: solo puede ganar el sello
+        if (referencia || !b || verificado) a.refs.push({ k, id: b ? b.id : "", nombre, marca, referencia, encaje, nota, verificado });
+        if (b && !a.compat.some((y) => y.id === b.id)) { a.compat.push({ id: b.id, nota }); b.compat.push({ id: a.id, nota }); }
       });
       // Builds de la comunidad: piezas sacadas del catálogo (ids que existen), FPS/julios con sentido y votos «me sirvió»
       const utiles = {};
@@ -164,7 +174,8 @@
         const t = X.P && X.P[p.id];
         const enTxt = t ? [t[0], t[1]] : [];
         const extraEn = X.CAT ? [X.CAT[p.categoria], V(p.sistema), ...p.plataformas.map((x) => X.PLAT && X.PLAT[x])] : [];
-        p.texto = norm([p.marca, p.modelo, p.categoria, p.sistema, p.material, p.color, p.descripcion, ...p.plataformas.map((x) => PLAT[x] || x), ...enTxt, ...extraEn,
+        p.refsK = p.refs.map((x) => clave(x.referencia)).filter(Boolean).join("|");
+        p.texto = norm([...p.refs.map((x) => x.referencia + " " + x.nombre + " " + x.marca), p.marca, p.modelo, p.categoria, p.sistema, p.material, p.color, p.descripcion, ...p.plataformas.map((x) => PLAT[x] || x), ...enTxt, ...extraEn,
           ...(X.VAL ? valores(p.material + "/" + p.color).map((v) => X.VAL[v]) : [])].filter(Boolean).join(" "));
         p.modeloOrig = p.modelo;
         if (EN && t) { if (t[0]) p.modelo = t[0]; if (t[1]) p.descripcion = t[1]; }
@@ -200,6 +211,7 @@
     };
     function puntos(p, q) {
       const qn = norm(q).trim(), w = qn.split(/[^a-z0-9]+/).filter(Boolean); if (!w.length) return 0;
+      const qk = clave(q); if (qk.length >= 4 && p.refsK && p.refsK.includes(qk)) return 70; // referencia de una pieza compatible («ML-MR70» = «mlmr70»)
       const nom = norm(p.nombre + " " + p.marca + " " + (p.modeloOrig || "")), trozos = nom.split(/[^a-z0-9]+/).filter(Boolean);
       const compacto = nom.replace(/[^a-z0-9]/g, "");
       let total = nom.startsWith(qn) || norm(p.modelo).startsWith(qn) ? 60 : 0;
@@ -598,7 +610,9 @@
             ${p.builds.length ? `<div class="builds">${p.builds.slice(0, 20).map((b) => htmlBuild(b, p)).join("")}</div>` : `<p class="vacio-peq">${L("Aún no hay builds de esta réplica. ¿Cómo la tienes montada tú?", "No builds for this replica yet. How is yours set up?")}</p>`}
             <details class="hoja"><summary>${L("Compartir mi build", "Share my build")}</summary>${formBuild(p)}</details>`) : ""}
 
-          ${seccion(L("Compatible con ", "Compatible with ") + esc(p.nombre), `${Object.keys(grupos).length ? Object.entries(grupos).map(([cat, m]) => `<h3 class="sub">${icono(cat, "s")} ${esc(CAT(cat))}</h3>${carrusel([...m.values()].slice(0, 12).map((x) => x.o))}`).join("") : `<p class="vacio-peq">${L("Aún no hay piezas compatibles registradas.", "No compatible parts listed yet.")}</p>`}
+          ${seccion(L("Compatible con ", "Compatible with ") + esc(p.nombre), `${p.refs.length ? `<h3 class="sub">${L("Piezas con referencia", "Parts with reference")}</h3>
+            <div class="lista refs">${p.refs.slice().sort((x, y) => y.verificado - x.verificado).map(htmlRef).join("")}</div>` : ""}
+            ${Object.keys(grupos).length ? Object.entries(grupos).map(([cat, m]) => `<h3 class="sub">${icono(cat, "s")} ${esc(CAT(cat))}</h3>${carrusel([...m.values()].slice(0, 12).map((x) => x.o))}`).join("") : `<p class="vacio-peq">${L("Aún no hay piezas compatibles registradas.", "No compatible parts listed yet.")}</p>`}
             <details class="hoja"><summary>${L("Proponer una pieza compatible", "Suggest a compatible part")}</summary>${formCompat(p)}</details>`)}
 
           ${parecidos(p).length ? seccion(L("Alternativas", "Alternatives"), carrusel(parecidos(p))) : ""}
@@ -679,6 +693,15 @@
         ${o.texto ? `<p>${esc(o.texto)}</p>` : ""}${+o.utilidad ? `<p class="s">${L("Utilidad en partida", "Usefulness in game")}: ${esc(o.utilidad)}/5</p>` : ""}</article>`;
     }
 
+    const ENCAJE_TXT = { directo: L("Entra directa", "Drop-in"), ajustes: L("Con ajustes", "Needs fitting"), adaptador: L("Con adaptador", "Needs adapter") };
+    function htmlRef(r) {
+      const o = r.id ? D.porId[r.id] : null;
+      const nombre = o ? o.nombre : ((r.marca && r.marca !== "VARIOS" ? V(r.marca) + " " : "") + r.nombre);
+      const titulo = o ? `<a class="t" href="${href("p/" + o.id + "/")}">${esc(nombre)}</a>` : `<span class="t">${esc(nombre)}</span>`;
+      return `<div class="fila ref">${o ? icono(o.categoria) : icono("Otros accesorios")}<span class="fila-txt">${titulo}
+        <span class="s">${r.referencia ? `${L("Ref.", "Ref.")} <span class="codigo">${esc(r.referencia)}</span>` : ""}${r.encaje ? ` · ${esc(ENCAJE_TXT[r.encaje])}` : ""}${r.nota ? ` · ${esc(r.nota)}` : ""}</span></span>
+        ${r.verificado ? `<span class="sello" title="${L("Comprobado por el equipo de " + nombreWeb, "Checked by the " + nombreWeb + " team")}">✓ ${L("Comprobado", "Checked")}</span>` : `<span class="s">${L("Comunidad", "Community")}</span>`}</div>`;
+    }
     const rolTxt = (r) => EN ? ROLES_EN[r] || r : r;
     const decimal = (n) => EN ? String(n) : String(n).replace(".", ",");
     function htmlBuild(b, p) {
@@ -734,9 +757,12 @@
         <label>${L("Nombre o alias", "Name or nickname")} <input name="autor" maxlength="40" placeholder="${L("Opcional", "Optional")}"></label>
         ${antiBots()}${pieForm}</form>`;
     const formCompat = (p) => `<form class="formulario" data-tipo="compatibilidades"><input type="hidden" name="producto_a" value="${esc(p.id)}">
-        <label>${L("Producto compatible", "Compatible product")} <span class="ayuda">${L("Escribe y elige de la lista. Si no está, añádelo primero.", "Type and pick from the list. If it's not there, add it first.")}</span>
-        <input name="buscar_b" list="lista-productos" required placeholder="${L("Ej.: Maple Leaf goma", "E.g. Maple Leaf rubber")}" autocomplete="off"></label>
-        <label>${L("Nota", "Note")} <input name="nota" maxlength="200" placeholder="${L("Ej.: entra sin modificar / hay que lijar", "E.g. drop-in fit / needs sanding")}"></label>${antiBots()}${pieForm}</form>`;
+        <label>${L("Pieza", "Part")} <span class="ayuda">${L("Escríbela y elígela de la lista. Si no está, escribe su nombre igualmente y pon la marca.", "Type and pick it from the list. If it isn't there, type its name anyway and add the brand.")}</span>
+        <input name="buscar_b" list="lista-productos" required maxlength="100" placeholder="${L("Ej.: Maple Leaf goma MR 70°", "E.g. Maple Leaf MR 70° rubber")}" autocomplete="off"></label>
+        <div class="dos"><label>${L("Marca de la pieza", "Part brand")} <span class="ayuda">${L("Solo si no estaba en la lista", "Only if it wasn't in the list")}</span><input name="pieza_marca" maxlength="60" autocomplete="off" style="text-transform:uppercase"></label>
+        <label>${L("Referencia", "Reference")} <span class="ayuda">${L("Código del fabricante o de la tienda", "Maker's or shop's part number")}</span><input name="referencia" maxlength="60" placeholder="${L("Ej.: ML-MR70", "E.g. ML-MR70")}"></label></div>
+        <label>${L("¿Cómo encaja?", "How does it fit?")} <select name="encaje"><option value="">—</option><option value="directo">${ENCAJE_TXT.directo}</option><option value="ajustes">${ENCAJE_TXT.ajustes}</option><option value="adaptador">${ENCAJE_TXT.adaptador}</option></select></label>
+        <label>${L("Nota", "Note")} <input name="nota" maxlength="200" placeholder="${L("Ej.: hay que lijar un poco el nub / va con el adaptador X", "E.g. sand the nub a bit / works with adapter X")}"></label>${antiBots()}${pieForm}</form>`;
 
     // ---------- comparador ----------
     // Pares con sentido (misma categoría y sistema o plataforma compartida): solo de productos con review u opiniones,

@@ -229,8 +229,12 @@
     if (f.dataset.tipo === "opiniones" && !datos.estrellas) return aviso(L("Elige una puntuación de 1 a 5 estrellas.", "Pick a rating from 1 to 5 stars."), true);
     if (f.dataset.tipo === "compatibilidades") {
       const o = N.datos.productos.find((x) => norm(x.nombre) === norm(datos.buscar_b));
-      if (!o) return aviso(L("Elige el producto de la lista. Si no está, añádelo primero en «Añadir producto».", "Pick the product from the list. If it's not there, add it first under \"Add a product\"."), true);
-      datos.producto_b = o.id;
+      if (o) { datos.producto_b = o.id; delete datos.pieza_marca; }
+      else { // pieza que aún no está en el catálogo: vale con nombre, marca y (mejor) referencia
+        if (!datos.pieza_marca) return aviso(L("Esa pieza no está en la lista: pon su marca (y si puedes, la referencia).", "That part isn't in the list: add its brand (and the reference if you can)."), true);
+        datos.pieza_nombre = datos.buscar_b; datos.pieza_marca = C.marcaNorm(datos.pieza_marca);
+      }
+      if (datos.referencia) datos.referencia = datos.referencia.replace(/\s+/g, " ").toUpperCase();
     }
     if (f.dataset.tipo === "builds") {
       if (!datos.piezas) return aviso(L("Añade al menos una pieza de la lista.", "Add at least one part from the list."), true);

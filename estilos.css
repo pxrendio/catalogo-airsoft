@@ -412,3 +412,10 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .abanico.izq.abierto a { transform: translateY(-50%) rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) translateX(-100%) scale(1); }
 .abanico.izq .fan-t { left: auto; right: 10px; }
 @media (max-width: 720px) { .abanico.izq a, .abanico.izq.abierto a { transform: none; } .abanico.izq:not(.abierto) a { transform: translateY(8px) scale(.9); } }
+
+/* ---------- piezas con referencia ---------- */
+.refs { margin-bottom: 14px; }
+.fila.ref .t { color: var(--texto); }
+.fila.ref a.t { color: var(--azul); }
+.fila.ref .codigo { font-size: 13px; }
+.sello { flex: none; font-size: 12px; font-weight: 700; color: #fff; background: var(--verde); border-radius: 999px; padding: 3px 9px; }

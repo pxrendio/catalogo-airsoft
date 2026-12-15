@@ -439,5 +439,10 @@
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
   ];
 
-  window.CATALOGO_BASE = { PLATAFORMAS, productos, reviews, opiniones: [], compatibilidades: [] };
+  // Piezas compatibles comprobadas por Review Airsoft (salen con la marca «Comprobado»).
+  // { producto_a: "id-de-la-replica", producto_b: "id-de-la-pieza" (si está en el catálogo), pieza_nombre: "…", pieza_marca: "…",
+  //   referencia: "código del fabricante", encaje: "directo" | "ajustes" | "adaptador", nota: "…", verificado: true }
+  const REFERENCIAS = [];
+
+  window.CATALOGO_BASE = { PLATAFORMAS, productos, reviews, opiniones: [], compatibilidades: REFERENCIAS };
 })();

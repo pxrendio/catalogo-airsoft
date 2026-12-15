@@ -12,7 +12,7 @@
 
 const AVISAR_POR_EMAIL = true;   // te manda un correo (como mucho 1 cada 30 min) cuando hay envíos nuevos
 const MAX_ENVIOS_POR_MINUTO = 20; // freno anti-spam global
-const OBLIGATORIOS = { productos: ["marca", "modelo"], reviews: ["producto", "url"], opiniones: ["producto", "estrellas"], tiendas: ["nombre"], compatibilidades: ["producto_a", "producto_b"], builds: ["producto", "nombre", "piezas"] };
+const OBLIGATORIOS = { productos: ["marca", "modelo"], reviews: ["producto", "url"], opiniones: ["producto", "estrellas"], tiendas: ["nombre"], compatibilidades: ["producto_a"], builds: ["producto", "nombre", "piezas"] };
 const ENLACES = ["url", "enlace_compra", "review", "media"];
 const LARGO = { descripcion: 1000, texto: 1500, nota: 600 }; // el resto, 300 caracteres como mucho
 
@@ -21,7 +21,9 @@ const HOJAS = {
   reviews: ["producto", "url", "autor"],
   opiniones: ["producto", "estrellas", "utilidad", "pros", "contras", "texto", "nombre", "nivel"],
   tiendas: ["producto", "nombre", "url", "precio", "codigo", "oferta", "caduca"],
-  compatibilidades: ["producto_a", "producto_b", "nota"],
+  // Compatibilidades: con una pieza del catálogo (producto_b) o con una que no está (pieza_nombre + pieza_marca).
+  // «verificado»: márcalo tú (TRUE) cuando lo hayas comprobado; sale con el sello «Comprobado». Lo que envía la gente entra siempre sin marcar.
+  compatibilidades: ["producto_a", "producto_b", "pieza_nombre", "pieza_marca", "referencia", "encaje", "nota", "verificado"],
   // Builds: «piezas» son ids del catálogo separados por comas. El «id» lo pone este script (para los votos «me sirvió»).
   builds: ["id", "producto", "nombre", "rol", "piezas", "fps", "julios", "media", "nota", "autor"]
 };
@@ -136,6 +138,12 @@ function doPost(e) {
   if (cuerpo.tipo === "opiniones") {
     const n = Math.round(Number(datos.estrellas)); if (!(n >= 1 && n <= 5)) return respuesta(false, "estrellas"); datos.estrellas = n;
     const u = Math.round(Number(datos.utilidad)); datos.utilidad = u >= 1 && u <= 5 ? u : "";
+  }
+  if (cuerpo.tipo === "compatibilidades") {
+    if (!datos.producto_b && !(datos.pieza_nombre && datos.pieza_marca)) return respuesta(false, "faltan");
+    if (["", "directo", "ajustes", "adaptador"].indexOf(datos.encaje) < 0) datos.encaje = "";
+    if (datos.pieza_marca) datos.pieza_marca = String(datos.pieza_marca).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+    datos.verificado = ""; // solo tú puedes dar el sello, desde la Hoja
   }
   if (cuerpo.tipo === "builds") {
     datos.piezas = String(datos.piezas).replace(/\s/g, "").toLowerCase();
