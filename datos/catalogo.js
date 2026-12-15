@@ -365,6 +365,8 @@
     [HP, "Varios", "Adaptador HPA para cargador de pistola", "HPA", ["hpa-pistola", "glock-tm", "hicapa-tm"], "Válvula que permite usar una pistola de gas con aire. Aquí pueden subir los suyos los fabricantes pequeños."],
     [HP, "Varios", "Línea macro con conector rápido", "HPA", ["hpa", "hpa-pistola"], "Manguera HPA."],
     // ---- Bocachas ----
+    [BO, "PTS", "Griffin Taper Mount Flash Hider", "Bocacha", [], "Bocacha negra con montaje cónico Griffin para acoplar el silenciador M4SD-K de PTS."],
+    [BO, "PTS", "Silenciador M4SD-K", "Silenciador", [], "Silenciador corto de PTS que va sobre la bocacha Griffin Taper Mount."],
     [BO, "Acetech", "Lighter BT", "Trazadora", ["rosca-14ccw"], "Trazadora con crono integrado."],
     [BO, "Acetech", "Brighter C", "Trazadora", ["rosca-14ccw"], "Trazadora compacta."],
     [BO, "Xcortech", "XT301 MK3", "Trazadora", ["rosca-14ccw"], "Trazadora con crono."],
@@ -449,6 +451,8 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "pts-silenciador-m4sd-k", url: "https://www.youtube.com/shorts/76lJggenU2g", autor: "Airsoftsp"},
+    {producto: "pts-griffin-taper-mount-flash-hider", url: "https://www.youtube.com/shorts/76lJggenU2g", autor: "Airsoftsp"},
     {producto: "swiss-eye-gafas-nighthawk-pro", url: "https://www.youtube.com/shorts/Rz5hbbxfhqY", autor: "Airsoftsp"},
     {producto: "saigo-defense-bushido-jin", url: "https://www.youtube.com/shorts/_9HWKRpCClo", autor: "Airsoftsp"},
     {producto: "poseidon-csi-xg8", url: "https://www.youtube.com/shorts/trzV6iLSHX8", autor: "Airsoftsp"},

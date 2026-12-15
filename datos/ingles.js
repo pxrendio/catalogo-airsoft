@@ -214,6 +214,8 @@
     "ares-kit-hpa-m4-con-gearbox-v2-completa": ["M4 HPA kit with complete V2 gearbox", "Complete V2 gearbox with an HPA engine already fitted, to convert an electric M4 to air. Black."],
     "ares-revolver-apr-002-3-5": ["APR-002 3.5\" revolver", "CO2 revolver with a 3.5-inch barrel, silver finish."],
     "swiss-eye-gafas-nighthawk-pro": ["Nighthawk Pro glasses", "Tactical shooting glasses, black frame."],
+    "pts-griffin-taper-mount-flash-hider": [null, "Black flash hider with Griffin taper mount, for PTS's M4SD-K suppressor."],
+    "pts-silenciador-m4sd-k": ["M4SD-K suppressor", "Short PTS suppressor that fits over the Griffin Taper Mount flash hider."],
     "brinyte-xp22-pro": [null, "Tactical rail-mounted weapon light."],
     "brinyte-t28-artemis": [null, "Zoomable handheld flashlight with white, green or red light."],
     "novritsch-ssx870": [null, "Novritsch spring shotgun."],
