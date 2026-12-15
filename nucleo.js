@@ -233,6 +233,8 @@
       const red = slug(i.red);
       const caja = (i.vertical ? "vertical" : "horizontal") + " " + red;
       // Todo se carga al pulsar: la página va rápida y las fichas quedan limpias (sin barras ni recortes de Instagram/TikTok)
+      // Instagram: el reel va incrustado directamente, recortando la cabecera («Ver perfil»), las bandas negras y el pie del embed
+      if (i.red === "Instagram") return `<div><div class="video vertical instagram recorte"><iframe src="${esc(i.src)}" loading="lazy" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(alt)}"></iframe></div>${pie}</div>`;
       const dentro = i.yt
         ? `<button class="yt" data-src="https://www.youtube-nocookie.com/embed/${esc(i.yt)}?autoplay=1" aria-label="${L("Reproducir", "Play")} ${esc(alt)}"><img src="https://i.ytimg.com/vi/${esc(i.yt)}/hqdefault.jpg" alt="${esc(alt)}" loading="lazy" width="480" height="360"><span class="play">▶</span></button>`
         : `<button class="yt emb" data-src="${esc(i.src)}" aria-label="${L("Reproducir", "Play")} ${esc(alt)}"><span class="emb-red">${esc(i.red)}</span><span class="play">▶</span><span class="emb-txt">${esc(p.nombre)}</span></button>`;

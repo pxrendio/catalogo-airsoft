@@ -347,3 +347,8 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .chips li { display: inline-flex; align-items: center; gap: 4px; background: var(--relleno); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; }
 .chips button { all: unset; cursor: pointer; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--s1); font-size: 12px; }
 .chips button:hover { background: var(--sep); }
+
+/* Instagram incrustado sin adornos: el embed pone el reel (9:16) dentro de un marco 4:5 con 54 px de cabecera.
+   Ensanchamos el iframe 1/0,703 y lo subimos 54 px para que solo se vea el vídeo; el resto queda fuera del recorte. */
+.video.recorte { position: relative; aspect-ratio: 9 / 16; max-height: none; --cab-ig: 54px; }
+.video.recorte iframe { position: absolute; border: 0; top: calc(-1 * var(--cab-ig)); left: -21.1%; width: 142.2%; height: calc(100% + var(--cab-ig) + 400px); }
