@@ -14,7 +14,7 @@ window.CONFIG = {
   // URL de la "App web" de Google Apps Script (ver LEEME.md, paso 2).
   // Mientras esté vacía, la web funciona con el catálogo base y los
   // formularios avisan de que aún no se pueden enviar propuestas.
-  urlHoja: "",
+  urlHoja: "https://script.google.com/macros/s/AKfycbx0gtoKCA8t_pI3ruhLw_blzTc5DJz44KjI-g0p33wrbDuYWKv7KORe0LXy0nAXWWiB/exec",
 
   // Tiendas que salen en "Dónde comprar" de TODAS las fichas.
   // {q} se sustituye por el nombre del producto (para enlaces de búsqueda).
