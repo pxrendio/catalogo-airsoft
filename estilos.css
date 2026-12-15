@@ -134,7 +134,7 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 
 /* ---- carruseles ---- */
 .carrusel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 23%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
-  margin: 0 -16px; padding: 2px 16px 8px; scrollbar-width: none; }
+  margin: 0 -16px; padding: 2px 16px 8px; scroll-padding-inline: 16px; scrollbar-width: none; }
 .carrusel::-webkit-scrollbar, .tiles::-webkit-scrollbar, .tira::-webkit-scrollbar { display: none; }
 @media (max-width: 720px) { .carrusel { grid-auto-columns: 62%; } }
 .tarjeta { scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; color: var(--texto); }
@@ -473,3 +473,16 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .lista .chev { color: var(--s2, #C7C7CC); font-size: 20px; margin-left: 4px; }
 .lista.grupo-cats { margin: 8px 0 24px; }
 .mas-enlaces { text-align: center; color: var(--s1); font-size: 15px; margin: 28px 0 8px; }
+
+/* carruseles en PC: flechas y arrastrar */
+.carrusel-caja { position: relative; }
+.carrusel { cursor: grab; }
+.carrusel.arrastrando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.carrusel.arrastrando a { pointer-events: none; }
+.flecha { position: absolute; top: calc(50% - 22px); width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer; z-index: 2;
+  display: grid; place-items: center; padding: 0; background: var(--celda); color: var(--texto); box-shadow: 0 2px 10px rgba(0,0,0,.35), inset 0 0 0 .5px var(--sep); }
+.flecha svg { width: 22px; height: 22px; }
+.flecha.izq { left: -8px; } .flecha.der { right: -8px; }
+.flecha:hover { background: var(--naranja); color: #fff; }
+.flecha[hidden] { display: none; }
+@media (max-width: 720px) { .flecha { display: none; } .carrusel { cursor: auto; } }

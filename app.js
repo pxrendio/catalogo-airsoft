@@ -62,6 +62,7 @@
     activarBuilds();
     activarSoldado();
     activarTest();
+    activarCarruseles();
     document.querySelectorAll('.busca input[name="q"]').forEach(activarBusqueda);
     if (main.querySelector('input[list="lista-productos"]') && !document.getElementById("lista-productos")) {
       const dl = document.createElement("datalist"); dl.id = "lista-productos";
@@ -137,6 +138,30 @@
   }
 
   // ---------- test de réplica ideal: una pregunta cada vez; al elegir, pasa sola a la siguiente ----------
+  // ---------- carruseles: flechas y arrastrar con el ratón en PC ----------
+  function activarCarruseles() {
+    main.querySelectorAll(".carrusel").forEach((c) => {
+      if (c.dataset.vivo) return; c.dataset.vivo = "1";
+      const caja = document.createElement("div"); caja.className = "carrusel-caja";
+      c.parentNode.insertBefore(caja, c); caja.appendChild(c);
+      const boton = (lado, txt) => { const b = document.createElement("button"); b.type = "button"; b.className = "flecha " + lado; b.setAttribute("aria-label", txt);
+        b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${lado === "izq" ? "M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z" : "M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"}"/></svg>`;
+        b.onclick = () => c.scrollBy({ left: (lado === "izq" ? -1 : 1) * c.clientWidth * 0.9, behavior: "smooth" }); caja.appendChild(b); return b; };
+      const izq = boton("izq", L("Anteriores", "Previous")), der = boton("der", L("Siguientes", "Next"));
+      const ver = () => { izq.hidden = c.scrollLeft < 20; der.hidden = c.scrollLeft + c.clientWidth >= c.scrollWidth - 8; };
+      c.addEventListener("scroll", ver, { passive: true }); addEventListener("resize", ver); ver();
+      let x0 = 0, s0 = 0, movido = false, abajo = false;
+      c.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button) return; abajo = true; movido = false; x0 = e.clientX; s0 = c.scrollLeft; });
+      addEventListener("pointermove", (e) => { if (!abajo) return; const d = e.clientX - x0;
+        if (!movido && Math.abs(d) > 5) { movido = true; c.classList.add("arrastrando"); }
+        if (movido) { c.scrollLeft = s0 - d; e.preventDefault(); } });
+      addEventListener("pointerup", () => { if (!abajo) return; abajo = false;
+        if (movido) { c.classList.remove("arrastrando"); setTimeout(() => (movido = false), 0); } });
+      c.addEventListener("click", (e) => { if (movido) { e.preventDefault(); e.stopPropagation(); } }, true);
+      c.addEventListener("dragstart", (e) => e.preventDefault());
+    });
+  }
+
   function activarTest() {
     const f = main.querySelector("form.test"); if (!f) return;
     const ps = [...f.querySelectorAll(".test-p")], barra = f.querySelector(".test-barra i"), paso = f.querySelector(".test-paso"), atras = f.querySelector(".test-atras");
