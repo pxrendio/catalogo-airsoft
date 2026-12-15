@@ -233,6 +233,7 @@
     [L, "Enola Gaye", "Granada de humo", "Pirotecnia", [], "Humo de colores (consulta la normativa del campo)."],
     // ---- Cargadores ----
     [C, "PTS", "EPM1", "AEG", ["m4-aeg"], "Cargador de polímero de PTS (Enhanced Polymer Magazine) para M4 eléctrico."],
+    [C, "PTS", "Sidearm Magazine", "Cargador", [], "Cargador Sidearm Magazine de PTS."],
     [C, "Magpul", "PMAG M3 midcap", "AEG", ["m4-aeg"], "Cargador midcap para M4 AEG."],
     [C, "G&G", "Cargador midcap M4 120 bolas", "AEG", ["m4-aeg"], "Midcap para M4."],
     [C, "G&G", "Cargador midcap SR25", "AEG", ["sr25-gg"], "Cargador para la serie SR25 de G&G."],
@@ -454,6 +455,8 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "pts-sidearm-magazine", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},
+    {producto: "pts-culata-eps-enhanced-polymer-stock", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},
     {producto: "pts-culata-eps-enhanced-polymer-stock", url: "https://www.youtube.com/shorts/MTCwGfvMSPk", autor: "Airsoftsp"},
     {producto: "pts-epm1", url: "https://www.youtube.com/shorts/FmhgSXTTS2E", autor: "Airsoftsp"},
     {producto: "smp-mask", url: "https://www.youtube.com/shorts/2xNPtnzSLmo", autor: "Airsoftsp"},
