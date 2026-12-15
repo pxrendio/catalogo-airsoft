@@ -318,6 +318,7 @@
 
   // Material y color: solo donde el dato es claro. El resto lo completa la comunidad desde la web.
   const EXTRA = {
+    "tipo-56-marca-por-confirmar-type-56-56-1-56-2": ["Acero, Madera", ""],
     "varios-uniforme-multicam": ["Tejido ripstop", "Multicam"],
     "varios-uniforme-multicam-black": ["Tejido ripstop", "Multicam Black"],
     "ejercito-de-tierra-uniforme-pixelado-arido-boscoso": ["Tejido", "Pixelado español"],
