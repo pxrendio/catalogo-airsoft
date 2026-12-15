@@ -10,6 +10,7 @@ const vm = require("vm");
 
 const DIR = __dirname;
 const SALIDA = path.join(DIR, "sitio");
+const VERSION = Date.now().toString(36); // cambia en cada publicación: el navegador nunca usa archivos viejos
 const leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 
 const ctx = { window: {}, console, URLSearchParams };
@@ -35,8 +36,8 @@ function documento(N, pag, opciones) {
   const canon = N.absoluta(pag.ruta);
   const scripts = o.enLinea
     ? ["config.js", "datos/catalogo.js", "nucleo.js", "app.js"].map((f) => `<script>${(f === "config.js" ? leer(f) + "\nwindow.CONFIG.modoHash=true;" : leer(f)).replace(/<\/script/gi, "<\\/script")}</script>`).join("\n")
-    : ["config.js", "datos/catalogo.js", "nucleo.js", "app.js"].map((f) => `<script src="${N.href("") + f}" defer></script>`).join("\n");
-  const css = o.enLinea ? `<style>${leer("estilos.css")}</style>` : `<link rel="stylesheet" href="${N.href("estilos.css")}">`;
+    : ["config.js", "datos/catalogo.js", "nucleo.js", "app.js"].map((f) => `<script src="${N.href("") + f}?v=${VERSION}" defer></script>`).join("\n");
+  const css = o.enLinea ? `<style>${leer("estilos.css")}</style>` : `<link rel="stylesheet" href="${N.href("estilos.css")}?v=${VERSION}">`;
   const h = N.href;
   return `<!DOCTYPE html>
 <html lang="es">
@@ -124,7 +125,7 @@ function escribir(rel, contenido) {
   D.productos.forEach((p) => escribir(path.join("p", p.id, "index.md"), N.markdown(p)));
   escribir("llms-full.txt", `# ${CFG.nombreWeb} — catálogo completo\n\n> Todas las fichas en texto plano para asistentes de IA. Cada ficha incluye categoría, sistema, plataforma, valoración de la comunidad, reviews en vídeo, dónde comprar y compatibilidades.\n\n` + D.productos.map((p) => N.markdown(p).replace(/^# /, "## ").replace(/\n## /g, "\n### ")).join("\n---\n\n"));
   escribir("api/catalogo.json", JSON.stringify({ fuente: N.absoluta(""), actualizado: hoy, licencia: "Datos de la comunidad; cita la fuente con enlace.", productos: N.datosAbiertos() }));
-  escribir("_headers", `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.js\n  Cache-Control: public, max-age=3600\n/*.css\n  Cache-Control: public, max-age=3600\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n`);
+  escribir("_headers", `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.js\n  Cache-Control: public, max-age=0, must-revalidate\n/*.css\n  Cache-Control: public, max-age=0, must-revalidate\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n`);
 
   console.log(`Web generada en ./sitio: ${rutas.length} páginas, ${enSitemap.length} en el sitemap.`);
 
