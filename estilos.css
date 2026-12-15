@@ -419,3 +419,18 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .fila.ref a.t { color: var(--azul); }
 .fila.ref .codigo { font-size: 13px; }
 .sello { flex: none; font-size: 12px; font-weight: 700; color: #fff; background: var(--verde); border-radius: 999px; padding: 3px 9px; }
+
+/* ---------- filtros por tipo y arreglos ---------- */
+.chips-tipo { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; }
+.chips-tipo button { all: unset; cursor: pointer; flex: none; padding: 6px 12px; border-radius: 999px; background: var(--relleno); font-size: 14px; font-weight: 600; color: var(--texto); }
+.chips-tipo button span { color: var(--s1); font-weight: 500; margin-left: 2px; }
+.chips-tipo button.on { background: var(--texto); color: var(--fondo); }
+.chips-tipo button.on span { color: inherit; opacity: .7; }
+.guias { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; }
+.tipo-g { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; margin-bottom: 4px; background: var(--relleno); color: var(--s1); }
+.tipo-g.fallo { background: rgba(255,59,48,.12); color: var(--rojo); }
+.tipo-g.modificacion { background: rgba(255,107,0,.12); color: var(--naranja); }
+.tipo-g.mantenimiento { background: rgba(0,122,255,.12); color: var(--azul); }
+.k-mini { display: block; font-size: 12px; font-weight: 600; color: var(--s1); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.build-piezas .otra { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+[data-t][hidden] { display: none !important; }

@@ -12,20 +12,22 @@
 
 const AVISAR_POR_EMAIL = true;   // te manda un correo (como mucho 1 cada 30 min) cuando hay envíos nuevos
 const MAX_ENVIOS_POR_MINUTO = 20; // freno anti-spam global
-const OBLIGATORIOS = { productos: ["marca", "modelo"], reviews: ["producto", "url"], opiniones: ["producto", "estrellas"], tiendas: ["nombre"], compatibilidades: ["producto_a"], builds: ["producto", "nombre", "piezas"] };
-const ENLACES = ["url", "enlace_compra", "review", "media"];
-const LARGO = { descripcion: 1000, texto: 1500, nota: 600 }; // el resto, 300 caracteres como mucho
+const OBLIGATORIOS = { productos: ["marca", "modelo"], reviews: ["producto", "url"], opiniones: ["producto", "estrellas"], tiendas: ["nombre"], compatibilidades: ["producto_a"], builds: ["producto", "nombre", "piezas"], guias: ["producto", "titulo"] };
+const ENLACES = ["url", "enlace_compra", "review", "media", "video"];
+const LARGO = { descripcion: 1000, texto: 1500, nota: 600, problema: 800, solucion: 1500, piezas_ref: 1500 }; // el resto, 300 caracteres como mucho
 
 const HOJAS = {
   productos: ["marca", "modelo", "categoria", "sistema", "material", "color", "plataformas", "descripcion", "vendedor", "enlace_compra", "precio", "review"],
-  reviews: ["producto", "url", "autor"],
+  reviews: ["producto", "url", "autor", "tipo"],
   opiniones: ["producto", "estrellas", "utilidad", "pros", "contras", "texto", "nombre", "nivel"],
   tiendas: ["producto", "nombre", "url", "precio", "codigo", "oferta", "caduca"],
   // Compatibilidades: con una pieza del catálogo (producto_b) o con una que no está (pieza_nombre + pieza_marca).
   // «verificado»: márcalo tú (TRUE) cuando lo hayas comprobado; sale con el sello «Comprobado». Lo que envía la gente entra siempre sin marcar.
   compatibilidades: ["producto_a", "producto_b", "pieza_nombre", "pieza_marca", "referencia", "encaje", "nota", "verificado"],
   // Builds: «piezas» son ids del catálogo separados por comas. El «id» lo pone este script (para los votos «me sirvió»).
-  builds: ["id", "producto", "nombre", "rol", "piezas", "fps", "julios", "media", "nota", "autor"]
+  builds: ["id", "producto", "nombre", "rol", "piezas", "fps", "julios", "media", "nota", "autor"],
+  // Fallos, arreglos y modificaciones (tipo foro). tipo: fallo | modificacion | mantenimiento. «piezas_ref»: otras piezas con su referencia, una por línea.
+  guias: ["id", "producto", "tipo", "titulo", "problema", "solucion", "video", "piezas", "piezas_ref", "autor"]
 };
 
 /** Ejecuta esto desde el editor (botón ▶ con "configurar" elegido). Se puede repetir sin perder nada:
@@ -145,6 +147,13 @@ function doPost(e) {
     if (datos.pieza_marca) datos.pieza_marca = String(datos.pieza_marca).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
     datos.verificado = ""; // solo tú puedes dar el sello, desde la Hoja
   }
+  if (cuerpo.tipo === "reviews" && ["", "review", "prueba", "despiece", "modificacion", "partida"].indexOf(datos.tipo) < 0) datos.tipo = "";
+  if (cuerpo.tipo === "guias") {
+    if (["fallo", "modificacion", "mantenimiento"].indexOf(datos.tipo) < 0) datos.tipo = "modificacion";
+    datos.piezas = String(datos.piezas).replace(/\s/g, "").toLowerCase();
+    if (datos.piezas && !/^[a-z0-9-]{2,120}(,[a-z0-9-]{2,120}){0,19}$/.test(datos.piezas)) return respuesta(false, "piezas");
+    datos.id = "";
+  }
   if (cuerpo.tipo === "builds") {
     datos.piezas = String(datos.piezas).replace(/\s/g, "").toLowerCase();
     if (!/^[a-z0-9-]{2,120}(,[a-z0-9-]{2,120}){0,19}$/.test(datos.piezas)) return respuesta(false, "piezas");
@@ -158,7 +167,7 @@ function doPost(e) {
   const huella = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, cuerpo.tipo + JSON.stringify(datos)));
   if (cache.get("h" + huella)) return respuesta(true, "repetido");
   cache.put("h" + huella, "1", 600);
-  if (cuerpo.tipo === "builds") datos.id = Utilities.getUuid().replace(/-/g, "").slice(0, 10).toLowerCase();
+  if (cuerpo.tipo === "builds" || cuerpo.tipo === "guias") datos.id = Utilities.getUuid().replace(/-/g, "").slice(0, 10).toLowerCase();
   const fila = [false, new Date()].concat(columnas.map(function (c) { return datos[c]; }));
 
   const cerrojo = LockService.getScriptLock();

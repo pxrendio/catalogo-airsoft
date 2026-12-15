@@ -31,6 +31,8 @@
   const plural = (n, s, p) => n + " " + (n === 1 ? s : (p || s + "s"));
   // Huella corta (FNV-1a) para dar id a una build metida a mano en la Hoja sin id
   const huella = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return "h" + (h >>> 0).toString(36).padStart(9, "0"); };
+  const TIPOS_VIDEO = ["review", "prueba", "despiece", "modificacion", "partida"];
+  const TIPOS_GUIA = ["fallo", "modificacion", "mantenimiento"];
   const ROLES = ["CQB", "Asalto", "DMR", "Francotirador", "Apoyo", "Milsim", "Speedsoft", "Todo terreno"];
   const ROLES_EN = { Asalto: "Assault", Francotirador: "Sniper", Apoyo: "Support", "Todo terreno": "All-round" };
 
@@ -73,7 +75,7 @@
       const filas = (k) => Array.isArray(r[k]) ? r[k].filter((x) => x && typeof x === "object") : [];
       // Un producto citado por id: vale el id exacto o uno escrito con otros guiones/mayúsculas
       const prod = (id) => porId[id] || porClave[clave(id)] || null;
-      const revRemotas = filas("reviews").map((v) => ({ producto: texto(v.producto, 120), url: v.url, autor: texto(v.autor, 80), fecha: v.fecha }));
+      const revRemotas = filas("reviews").map((v) => ({ producto: texto(v.producto, 120), url: v.url, autor: texto(v.autor, 80), fecha: v.fecha, tipo: TIPOS_VIDEO.includes(v.tipo) ? v.tipo : "" }));
       const ofertasGenerales = [];
 
       filas("productos").forEach((x) => {
@@ -155,6 +157,20 @@
         p.builds.push({ id, firma, nombre, rol: ROLES.includes(rol) ? rol : "", piezas, fps: numero(b.fps, 800), julios: numero(b.julios, 10),
           media: enlace(b.media), nota: texto(b.nota, 600), autor, fecha: b.fecha, utiles: utiles[id] || 0 });
       });
+      // Arreglos y modificaciones (tipo foro): fallo + solución, o modificación, con vídeo y las piezas usadas con su referencia
+      productos.forEach((p) => { p.guias = []; });
+      filas("guias").forEach((g) => {
+        const p = prod(g.producto); if (!p) return;
+        const titulo = texto(g.titulo, 120); if (!titulo) return;
+        const id = /^[a-z0-9]{8,12}$/.test(String(g.id || "")) ? String(g.id) : huella(p.id + titulo + texto(g.autor, 40));
+        if (p.guias.some((x) => x.id === id)) return;
+        const piezas = [...new Set(lista(g.piezas).map(prod).filter((o) => o && o !== p).map((o) => o.id))].slice(0, 20);
+        const otras = String(g.piezas_ref || "").split(/\n|;/).map((x) => texto(x, 140)).filter(Boolean).slice(0, 20);
+        const v = enlace(g.video);
+        p.guias.push({ id, tipo: TIPOS_GUIA.includes(g.tipo) ? g.tipo : "modificacion", titulo, problema: texto(g.problema, 800), solucion: texto(g.solucion, 1500),
+          video: v && !video(v).enlace ? v : "", piezas, otras, autor: texto(g.autor, 40), fecha: g.fecha, utiles: utiles[id] || 0 });
+      });
+      productos.forEach((p) => p.guias.sort((a, b) => b.utiles - a.utiles || String(b.fecha || "").localeCompare(String(a.fecha || ""))));
       // «Piezas que más funcionan»: cuántas builds usan cada pieza (y cuántos «me sirvió» suman). Refuerza las compatibilidades.
       productos.forEach((p) => {
         if (!p.builds.length) return;
@@ -265,7 +281,7 @@
     const pesoVideo = (v) => { const i = video(v.url); return i.enlace ? 4 : !i.vertical ? 0 : i.yt ? 1 : 2; };
     function htmlVideo(v, p) {
       const i = video(v.url);
-      const pie = `<p class="video-pie">${esc(i.red)}${v.autor ? " · " + esc(v.autor) : ""}</p>`;
+      const pie = `<p class="video-pie">${v.tipo && TIPO_VIDEO_TXT[v.tipo] ? `<b>${esc(TIPO_VIDEO_TXT[v.tipo])}</b> · ` : ""}${esc(i.red)}${v.autor ? " · " + esc(v.autor) : ""}</p>`;
       const alt = L("Review de ", "Review of ") + p.nombre + (v.autor ? L(" por ", " by ") + v.autor : "");
       if (i.enlace) return `<div><a class="enlace-video" href="${esc(v.url)}" target="_blank" rel="noopener nofollow">▶ ${esc(alt)}</a></div>`;
       const red = slug(i.red);
@@ -276,7 +292,7 @@
       const dentro = i.yt
         ? `<button class="yt" data-src="https://www.youtube-nocookie.com/embed/${esc(i.yt)}?autoplay=1" aria-label="${L("Reproducir", "Play")} ${esc(alt)}"><img src="https://i.ytimg.com/vi/${esc(i.yt)}/hqdefault.jpg" alt="${esc(alt)}" loading="lazy" width="480" height="360"><span class="play">▶</span></button>`
         : `<button class="yt emb" data-src="${esc(i.src)}" aria-label="${L("Reproducir", "Play")} ${esc(alt)}"><span class="emb-red">${esc(i.red)}</span><span class="play">▶</span><span class="emb-txt">${esc(p.nombre)}</span></button>`;
-      return `<div style="${i.vertical ? "" : "grid-column:1/-1"}"><div class="video ${caja}">${dentro}</div>${pie}</div>`;
+      return `<div data-t="${esc(v.tipo || "review")}" style="${i.vertical ? "" : "grid-column:1/-1"}"><div class="video ${caja}">${dentro}</div>${pie}</div>`;
     }
 
     // ---------- piezas ----------
@@ -544,6 +560,7 @@
       ] : [
         [`¿Qué opinan los jugadores de ${p.nombre}?`, n ? `Tiene una media de ${p.media.toFixed(1)} sobre 5 con ${plural(n, "opinión", "opiniones")}.${prosTop.length ? " Lo más valorado: " + prosTop.join("; ") + "." : ""}` : `Todavía no tiene opiniones. Si la has usado, puedes dejar la tuya sin registrarte.`],
         [`¿Con qué es compatible ${p.nombre}?`, listaCompat.length ? `Según su plataforma (${plats}), es compatible con ${listaCompat.join(", ")}, entre otros. Comprueba siempre medidas y versiones.` : `Aún no hay compatibilidades registradas. Puedes proponer una desde esta ficha.`],
+        ...(p.guias.some((g) => g.tipo === "fallo") ? [[`¿Qué fallos tiene ${p.nombre} y cómo se arreglan?`, p.guias.filter((g) => g.tipo === "fallo").slice(0, 3).map((g) => g.titulo + (g.solucion ? ": " + g.solucion.slice(0, 160) : "")).join(" · ")]] : []),
         ...(p.piezasTop.length ? [[`¿Qué mejoras le van bien a ${p.nombre}?`, `Según ${plural(p.builds.length, "build")} de la comunidad, las piezas que mejor funcionan son: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + plural(x.n, "build") + ")").join(", ")}.`]] : []),
         ...(tiendas.length ? [[`¿Dónde comprar ${p.nombre}?`, `Puedes buscarla en ${tiendas.map((t) => t.nombre + (t.codigo ? " (código " + t.codigo + ")" : "")).join(", ")}.`]] : []),
         ...(p.ficha && (p.ficha.fps || p.ficha.julios) ? [[`¿Cuántos FPS tiene ${p.nombre}?`, `Dato de referencia: ${filasFicha(p.ficha)[0][1]}. Puede variar según la versión y el país.`]] : []),
@@ -593,7 +610,7 @@
           </div>
           ${p.descripcion ? `<p class="lead">${esc(p.descripcion)}</p>` : ""}
 
-          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `<div class="videos">${largos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
+          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `${chipsTipo(largos.map((v) => v.tipo || "review"), TIPO_VIDEO_TXT)}<div class="videos filtrable">${largos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
             <details class="hoja"><summary>${L("Añadir un vídeo", "Add a video")}</summary>${formReview(p)}</details>`)}
 
           ${cortos.length ? seccion("<span id=\"cortos\"></span>" + L("Vídeos cortos", "Short videos"), `<p class="nota">${L(`Partidas, sonido, trucos y más con ${esc(p.nombre)} en Shorts, TikTok e Instagram.`, `Gameplay, sound, tips and more with the ${esc(p.nombre)} on Shorts, TikTok and Instagram.`)}</p>
@@ -603,6 +620,12 @@
               <div class="barras">${dist.map(([s, c]) => `<div class="barra"><span>${"★".repeat(s)}</span><div><i style="width:${n ? (c / n) * 100 : 0}%"></i></div></div>`).join("")}<span class="s">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Sin valoraciones todavía", "No ratings yet")}</span></div></div>
             ${n ? `<div class="carrusel resenas">${p.opiniones.slice().reverse().map(htmlOpinion).join("")}</div>` : ""}
             <details class="hoja" id="opinar" ${n ? "" : "open"}><summary>${L("Escribir una reseña", "Write a review")}</summary>${formOpinion(p)}</details>`)}
+
+          ${esReplica(p) || p.guias.length ? seccion("<span id=\"arreglos\"></span>" + L("Fallos, arreglos y modificaciones", "Issues, fixes and mods"), `
+            <p class="nota">${L("Problemas conocidos y cómo se solucionan, mejoras y despieces, con el vídeo y las referencias de las piezas usadas.", "Known issues and how to fix them, upgrades and teardowns, with the video and the part numbers used.")}</p>
+            ${p.guias.length ? `${chipsTipo(p.guias.map((g) => g.tipo), TIPO_GUIA_TXT)}<div class="guias filtrable">${p.guias.slice(0, 30).map((g) => htmlGuia(g, p)).join("")}</div>`
+              : `<p class="vacio-peq">${L("Aún no hay nada. ¿Le has arreglado o cambiado algo? Cuéntalo y ayudarás a otros.", "Nothing yet. Fixed or changed something on it? Share it and help others.")}</p>`}
+            <details class="hoja"><summary>${L("Compartir un arreglo o una modificación", "Share a fix or a mod")}</summary>${formGuia(p)}</details>`) : ""}
 
           ${esReplica(p) || p.builds.length ? seccion("<span id=\"builds\"></span>" + L("Builds de la comunidad", "Community builds"), `
             ${p.piezasTop.length ? `<h3 class="sub">${L("Piezas que más funcionan", "Parts that work best")}</h3><div class="lista">${p.piezasTop.slice(0, 8).map(({ id, n }) => { const o = D.porId[id];
@@ -702,6 +725,33 @@
         <span class="s">${r.referencia ? `${L("Ref.", "Ref.")} <span class="codigo">${esc(r.referencia)}</span>` : ""}${r.encaje ? ` · ${esc(ENCAJE_TXT[r.encaje])}` : ""}${r.nota ? ` · ${esc(r.nota)}` : ""}</span></span>
         ${r.verificado ? `<span class="sello" title="${L("Comprobado por el equipo de " + nombreWeb, "Checked by the " + nombreWeb + " team")}">✓ ${L("Comprobado", "Checked")}</span>` : `<span class="s">${L("Comunidad", "Community")}</span>`}</div>`;
     }
+    const TIPO_VIDEO_TXT = { review: "Review", prueba: L("Prueba de tiro", "Shooting test"), despiece: L("Despiece", "Teardown"), modificacion: L("Modificación", "Mod"), partida: L("Partida", "Gameplay") };
+    const TIPO_GUIA_TXT = { fallo: L("Fallo y solución", "Issue and fix"), modificacion: L("Modificación", "Mod"), mantenimiento: L("Mantenimiento", "Maintenance") };
+    // Chips para filtrar por tipo (solo si hay más de un tipo); el filtrado lo hace app.js
+    const chipsTipo = (tipos, txt) => { const n = {}; tipos.forEach((t) => n[t] = (n[t] || 0) + 1); const ks = Object.keys(n);
+      return ks.length < 2 ? "" : `<div class="chips-tipo" role="tablist"><button type="button" class="on" data-filtro="">${L("Todo", "All")} <span>${tipos.length}</span></button>${ks.map((k) => `<button type="button" data-filtro="${esc(k)}">${esc(txt[k] || k)} <span>${n[k]}</span></button>`).join("")}</div>`; };
+    function htmlGuia(g, p) {
+      const ps = g.piezas.map((id) => D.porId[id]).filter(Boolean);
+      const sub = [g.autor && L("por ", "by ") + g.autor, g.fecha && String(g.fecha).slice(0, 10)].filter(Boolean).map(esc).join(" · ");
+      return `<article class="build guia" data-t="${esc(g.tipo)}" id="arreglo-${esc(g.id)}">
+        <div class="build-cab"><div><span class="tipo-g ${esc(g.tipo)}">${esc(TIPO_GUIA_TXT[g.tipo])}</span><b>${esc(g.titulo)}</b>${sub ? `<span class="s">${sub}</span>` : ""}</div></div>
+        ${g.problema ? `<p class="build-nota"><b>${L("Problema", "Problem")}:</b> ${esc(g.problema)}</p>` : ""}
+        ${g.solucion ? `<p class="build-nota"><b>${g.tipo === "fallo" ? L("Solución", "Fix") : L("Qué se hizo", "What was done")}:</b> ${esc(g.solucion)}</p>` : ""}
+        ${g.video ? `<div class="videos">${htmlVideo({ url: g.video, autor: g.autor }, p)}</div>` : ""}
+        ${ps.length || g.otras.length ? `<div><span class="k-mini">${L("Piezas usadas", "Parts used")}</span><ul class="build-piezas">${ps.map((o) => `<li><a href="${href("p/" + o.id + "/")}">${icono(o.categoria, "s")}<span>${esc(o.nombre)}</span></a></li>`).join("")}${g.otras.map((x) => `<li><span class="otra">${icono("Otros accesorios", "s")}<span>${esc(x)}</span></span></li>`).join("")}</ul></div>` : ""}
+        <div class="build-pie"><button type="button" class="pill gris util" data-util="${esc(g.id)}">${L("Me sirvió", "Helpful")} <span class="n">${g.utiles || ""}</span></button></div>
+      </article>`;
+    }
+    const formGuia = (p) => `<form class="formulario" data-tipo="guias"><input type="hidden" name="producto" value="${esc(p.id)}"><input type="hidden" name="piezas">
+        <div class="dos"><label>${L("Qué es", "Type")} <select name="tipo">${Object.entries(TIPO_GUIA_TXT).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
+        <label>${L("Título", "Title")} <input name="titulo" required maxlength="120" placeholder="${L("Ej.: Cambio de cañón a 6,01 mm", "E.g. 6.01 mm barrel swap")}"></label></div>
+        <label>${L("Problema (si lo había)", "Problem (if any)")} <textarea name="problema" maxlength="800" placeholder="${L("Ej.: hacía doble alimentación con bolas de 0,30", "E.g. double-feeding with 0.30 g BBs")}"></textarea></label>
+        <label>${L("Qué hiciste / la solución", "What you did / the fix")} <textarea name="solucion" maxlength="1500"></textarea></label>
+        <label>${L("Vídeo", "Video")} <span class="ayuda">${L("YouTube, Shorts, TikTok o Instagram", "YouTube, Shorts, TikTok or Instagram")}</span><input name="video" type="url" placeholder="https://"></label>
+        <div class="campo">${L("Piezas del catálogo que usaste", "Catalogue parts you used")} <div class="elegir-pieza"><input name="buscar_pieza" list="lista-productos" autocomplete="off" aria-label="${L("Buscar pieza", "Search part")}"><button type="button" class="pill gris anadir-pieza">${L("Añadir", "Add")}</button></div><ul class="chips"></ul></div>
+        <label>${L("Otras piezas con su referencia", "Other parts with reference")} <span class="ayuda">${L("Una por línea: marca, pieza y referencia", "One per line: brand, part and part number")}</span><textarea name="piezas_ref" maxlength="1500" placeholder="${L("Ej.: PROMETHEUS cañón EG 6,03 455 mm · ref. PR-EG-455", "E.g. PROMETHEUS EG barrel 6.03 455 mm · ref. PR-EG-455")}"></textarea></label>
+        <label>${L("Nombre o alias", "Name or nickname")} <input name="autor" maxlength="40" placeholder="${L("Opcional", "Optional")}"></label>
+        ${antiBots()}${pieForm}</form>`;
     const rolTxt = (r) => EN ? ROLES_EN[r] || r : r;
     const decimal = (n) => EN ? String(n) : String(n).replace(".", ",");
     function htmlBuild(b, p) {
@@ -726,7 +776,8 @@
     const selEstrellas = (campo) => `<div class="selector-estrellas" data-campo="${campo}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" aria-label="${i} ${L("estrellas", "stars")}">★</button>`).join("")}</div><input type="hidden" name="${campo}">`;
     const formReview = (p) => `<form class="formulario" data-tipo="reviews"><input type="hidden" name="producto" value="${esc(p.id)}">
         <label>${L("Enlace al vídeo", "Video link")} <span class="ayuda">${L("Horizontal (YouTube): sale como review completa. Vertical (Shorts, TikTok, Instagram): sale en «Vídeos cortos», vale cualquier contenido con el producto.", "Horizontal (YouTube): shown as a full review. Vertical (Shorts, TikTok, Instagram): shown under \"Short videos\", any content with the product.")}</span><input name="url" type="url" required placeholder="https://"></label>
-        <label>${L("Autor o canal", "Author or channel")} <input name="autor" maxlength="80"></label>${antiBots()}${pieForm}</form>`;
+        <div class="dos"><label>${L("Tipo de vídeo", "Video type")} <select name="tipo">${Object.entries(TIPO_VIDEO_TXT).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
+        <label>${L("Autor o canal", "Author or channel")} <input name="autor" maxlength="80"></label></div>${antiBots()}${pieForm}</form>`;
     const formOpinion = (p) => `<form class="formulario" data-tipo="opiniones"><input type="hidden" name="producto" value="${esc(p.id)}">
         <div class="campo">${L("Puntuación", "Rating")} ${selEstrellas("estrellas")}</div>
         <label>${L("Puntos fuertes", "Pros")} <input name="pros" maxlength="300" placeholder="${L("Lo mejor que tiene", "What's best about it")}"></label>
@@ -902,6 +953,8 @@
       if (p.reviews.length) L.push("## Reviews en vídeo", ...p.reviews.map((v) => `- ${video(v.url).red}${v.autor ? " · " + v.autor : ""}: ${v.url}`), "");
       if (p.opiniones.length) L.push("## Opiniones de jugadores", ...p.opiniones.slice(-20).map((o) => `- ${o.estrellas}/5${o.nivel ? " (" + o.nivel + ")" : ""}${o.pros ? ". A favor: " + o.pros : ""}${o.contras ? ". En contra: " + o.contras : ""}${o.texto ? ". " + o.texto : ""}`), "");
       if (tiendas.length) L.push("## Dónde comprar", ...tiendas.map((t) => `- ${t.nombre}${t.precio ? " · " + t.precio : ""}${t.codigo ? " · código " + t.codigo : ""}${t.nota ? " · " + t.nota : ""}${urlSegura(t.url) ? ": " + t.url : ""}`), "");
+      if (p.guias.length) L.push("## Fallos, arreglos y modificaciones", ...p.guias.slice(0, 20).map((g) => `- [${g.tipo}] ${g.titulo}${g.problema ? ". Problema: " + g.problema : ""}${g.solucion ? ". Solución: " + g.solucion : ""}${g.piezas.length || g.otras.length ? ". Piezas: " + [...g.piezas.map((id) => D.porId[id].nombre), ...g.otras].join("; ") : ""}${g.video ? ". Vídeo: " + g.video : ""}`), "");
+      if (p.refs.length) L.push("## Piezas compatibles con referencia", ...p.refs.map((r) => `- ${r.id ? D.porId[r.id].nombre : r.marca + " " + r.nombre}${r.referencia ? " · ref. " + r.referencia : ""}${r.encaje ? " · " + r.encaje : ""}${r.verificado ? " · comprobado por " + nombreWeb : ""}`), "");
       if (p.piezasTop.length) L.push("## Piezas que más funcionan (según las builds de la comunidad)", ...p.piezasTop.slice(0, 10).map(({ id, n }) => `- ${D.porId[id].nombre}: en ${plural(n, "build")} · ${absoluta("p/" + id + "/")}`), "");
       if (p.builds.length) L.push("## Builds de la comunidad", ...p.builds.slice(0, 20).map((b) => `- ${b.nombre}${b.rol ? " (" + b.rol + ")" : ""}${b.fps ? " · " + b.fps + " FPS" : ""}${b.julios ? " · " + b.julios + " J" : ""}${b.utiles ? " · " + plural(b.utiles, "voto «me sirvió»", "votos «me sirvió»") : ""}: ${b.piezas.map((id) => D.porId[id].nombre).join(", ")}${b.nota ? ". " + b.nota : ""}`), "");
       const comp = Object.entries(g);

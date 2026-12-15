@@ -71,7 +71,7 @@
 
   // ---------- builds: elegir piezas del catálogo y votar «me sirvió» ----------
   function activarBuilds() {
-    main.querySelectorAll('form[data-tipo="builds"]').forEach((f) => {
+    main.querySelectorAll('form[data-tipo="builds"], form[data-tipo="guias"]').forEach((f) => {
       const ids = [], ul = f.querySelector(".chips"), inp = f.buscar_pieza, msg = f.querySelector(".msg");
       const pintarChips = () => {
         f.piezas.value = ids.join(",");
@@ -89,6 +89,14 @@
       inp.onchange = () => anadir(false);
       inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); anadir(true); } };
       f.addEventListener("reset", () => setTimeout(() => { ids.length = 0; pintarChips(); }));
+    });
+    // Chips «Todo / Review / Prueba de tiro…»: filtran la lista que va justo después
+    main.querySelectorAll(".chips-tipo").forEach((c) => {
+      const lista = c.nextElementSibling;
+      c.querySelectorAll("button").forEach((b) => b.onclick = () => {
+        c.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+        lista.querySelectorAll(":scope > [data-t]").forEach((x) => { x.hidden = !!b.dataset.filtro && x.dataset.t !== b.dataset.filtro; });
+      });
     });
     main.querySelectorAll("[data-util]").forEach((b) => {
       const k = "util-" + b.dataset.util;
@@ -207,12 +215,12 @@
     for (const [k, v] of new FormData(f).entries()) datos[k] = datos[k] ? datos[k] + "," + v : v;
     if (datos.web) return; // trampa para bots
     // Limpieza (errores humanos y cosas maliciosas): sin etiquetas HTML ni caracteres raros, enlaces válidos, marca en mayúsculas
-    const C = window.CatalogoNucleo, LARGOS = { descripcion: 1000, texto: 1500, nota: 600 };
+    const C = window.CatalogoNucleo, LARGOS = { descripcion: 1000, texto: 1500, nota: 600, problema: 800, solucion: 1500, piezas_ref: 1500 };
     Object.keys(datos).forEach((k) => { if (!["web", "_r"].includes(k)) datos[k] = C.texto(datos[k], LARGOS[k] || 300); });
     if (datos.marca) datos.marca = C.marcaNorm(datos.marca);
     if (datos.sistema) datos.sistema = C.sistemaNorm(datos.sistema);
     if (datos.codigo) datos.codigo = datos.codigo.replace(/\s/g, "").toUpperCase();
-    for (const k of ["url", "enlace_compra", "review", "media"]) {
+    for (const k of ["url", "enlace_compra", "review", "media", "video"]) {
       if (!datos[k]) continue;
       const u = C.enlace(datos[k]);
       if (!u) return aviso(L("Ese enlace no es válido. Cópialo entero desde el navegador (https://…).", "That link isn't valid. Copy the full link from your browser (https://…)."), true);
@@ -221,7 +229,7 @@
     const esVideo = (u) => /(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch)\//i.test(u);
     if ((f.dataset.tipo === "reviews" && datos.url && !esVideo(datos.url)) || (datos.review && !esVideo(datos.review)))
       return aviso(L("La review tiene que ser un vídeo de YouTube, TikTok, Instagram o Facebook.", "The review must be a YouTube, TikTok, Instagram or Facebook video."), true);
-    const enlacesEnTexto = ((datos.texto || "") + " " + (datos.descripcion || "") + " " + (datos.pros || "") + " " + (datos.contras || "") + " " + (datos.nota || "")).match(/https?:\/\/|www\./gi);
+    const enlacesEnTexto = ((datos.texto || "") + " " + (datos.descripcion || "") + " " + (datos.pros || "") + " " + (datos.contras || "") + " " + (datos.nota || "") + " " + (datos.problema || "") + " " + (datos.solucion || "") + " " + (datos.piezas_ref || "")).match(/https?:\/\/|www\./gi);
     if (enlacesEnTexto && enlacesEnTexto.length > 1) return aviso(L("Quita los enlaces del texto (para evitar spam). Usa los campos de enlace.", "Please remove links from the text (to avoid spam). Use the link fields."), true);
     if (f.dataset.tipo === "productos" && (!datos.marca || !datos.modelo)) return aviso(L("Falta la marca o el modelo.", "Brand or model is missing."), true);
     if (+datos._r !== +f.dataset.suma) return aviso(L("La suma no es correcta.", "That sum isn't right."), true);
@@ -236,6 +244,7 @@
       }
       if (datos.referencia) datos.referencia = datos.referencia.replace(/\s+/g, " ").toUpperCase();
     }
+    if (f.dataset.tipo === "guias" && datos.video && !esVideo(datos.video)) return aviso(L("El vídeo tiene que ser de YouTube, TikTok, Instagram o Facebook.", "The video must be from YouTube, TikTok, Instagram or Facebook."), true);
     if (f.dataset.tipo === "builds") {
       if (!datos.piezas) return aviso(L("Añade al menos una pieza de la lista.", "Add at least one part from the list."), true);
       for (const [k, max] of [["fps", 800], ["julios", 10]]) {
