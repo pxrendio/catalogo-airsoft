@@ -245,7 +245,7 @@
         ${p.reviews.length ? `<span class="chip-video" title="${L("Tiene review en vídeo", "Has a video review")}">▶</span>` : ""}<span class="pill">${L("Ver", "View")}</span></a>`;
     }
     function ficha(p) { // tarjeta grande para carruseles
-      const v = p.reviews.map((r) => video(r.url)).find((i) => i.yt);
+      const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((r) => video(r.url)).find((i) => i.yt); // portada: la review larga si la hay
       return `<a class="tarjeta" href="${href("p/" + p.id + "/")}">
         <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${v ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" loading="lazy" width="320" height="180">` : icono(p.categoria, "xl")}</span>
         <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))}</span>${nota(p)}</a>`;
