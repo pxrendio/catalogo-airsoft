@@ -184,7 +184,6 @@
     [P, "Action Army", "AAP-01C", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola", "hpa-pistola"], "Versión compacta de la AAP-01."],
     [P, "Poseidon", "CSI XG8", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de gas hecha con CSI, con corredera partida y selector de tiro."],
     [P, "Poseidon", "Orion 2", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Segunda versión de la pistola de gas Orion de Poseidon."],
-    [P, "Poseidon", "Orion 2", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Segunda versión de la pistola de gas Orion de Poseidon."],
     [P, "Poseidon", "Orion", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de Poseidon."],
     [P, "Novritsch", "SSP18", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola", "hpa-pistola"], "Pistola de Novritsch con ráfaga."],
     [P, "Novritsch", "SSP28", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de gas con corredera partida y modo automático. Review en Aprende Airsoft."],
@@ -457,7 +456,6 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
-    {producto: "poseidon-orion-2", url: "https://www.youtube.com/shorts/5jxafmjkMdw", autor: "Airsoftsp"},
     {producto: "poseidon-orion-2", url: "https://www.youtube.com/shorts/5jxafmjkMdw", autor: "Airsoftsp"},
     {producto: "pts-sidearm-magazine", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},
     {producto: "pts-culata-eps-enhanced-polymer-stock", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},
