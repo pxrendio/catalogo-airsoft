@@ -232,6 +232,7 @@
     [L, "Airsoft Innovations", "Tornado", "Gas", [], "Granada de mano de lluvia de bolas."],
     [L, "Enola Gaye", "Granada de humo", "Pirotecnia", [], "Humo de colores (consulta la normativa del campo)."],
     // ---- Cargadores ----
+    [C, "PTS", "EPM1", "AEG", ["m4-aeg"], "Cargador de polímero de PTS (Enhanced Polymer Magazine) para M4 eléctrico."],
     [C, "Magpul", "PMAG M3 midcap", "AEG", ["m4-aeg"], "Cargador midcap para M4 AEG."],
     [C, "G&G", "Cargador midcap M4 120 bolas", "AEG", ["m4-aeg"], "Midcap para M4."],
     [C, "G&G", "Cargador midcap SR25", "AEG", ["sr25-gg"], "Cargador para la serie SR25 de G&G."],
@@ -382,6 +383,7 @@
     [HE, "Varios", "Maletín rígido", "Transporte", [], "Para transportar réplicas largas."],
     [HE, "Varios", "Funda blanda para réplica larga", "Transporte", [], "Bolsa acolchada."],
     // ---- Otros accesorios ----
+    [AC, "PTS", "Culata EPS (Enhanced Polymer Stock)", "Culata", ["buffer-tube"], "Culata de polímero de PTS para tubo tipo M4."],
     [AC, "Magpul", "Culata CTR / MOE", "Culata", ["buffer-tube"], "Culata ajustable para M4."],
     [AC, "Magpul", "Empuñadura MOE", "Empuñadura", ["m4-aeg"], "Pistolete para M4."],
     [AC, "Magpul", "Empuñadura vertical RVG (M-LOK)", "Empuñadura", ["mlok"], "Empuñadura frontal."],
@@ -452,6 +454,8 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "pts-culata-eps-enhanced-polymer-stock", url: "https://www.youtube.com/shorts/MTCwGfvMSPk", autor: "Airsoftsp"},
+    {producto: "pts-epm1", url: "https://www.youtube.com/shorts/FmhgSXTTS2E", autor: "Airsoftsp"},
     {producto: "smp-mask", url: "https://www.youtube.com/shorts/2xNPtnzSLmo", autor: "Airsoftsp"},
     {producto: "pts-silenciador-m4sd-k", url: "https://www.youtube.com/shorts/76lJggenU2g", autor: "Airsoftsp"},
     {producto: "pts-griffin-taper-mount-flash-hider", url: "https://www.youtube.com/shorts/76lJggenU2g", autor: "Airsoftsp"},
