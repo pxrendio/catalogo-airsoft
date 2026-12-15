@@ -21,17 +21,25 @@ const HOJAS = {
   compatibilidades: ["producto_a", "producto_b", "nota"]
 };
 
-/** Ejecuta esto UNA vez desde el editor (botón ▶ con "configurar" elegido). */
+/** Ejecuta esto desde el editor (botón ▶ con "configurar" elegido). Se puede repetir sin perder nada:
+ *  crea las pestañas que falten y compacta los envíos para que queden arriba, uno por fila. */
 function configurar() {
   const libro = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(HOJAS).forEach(function (nombre) {
     let hoja = libro.getSheetByName(nombre) || libro.insertSheet(nombre);
     const cabecera = ["aprobado", "fecha"].concat(HOJAS[nombre]);
-    hoja.getRange(1, 1, 1, cabecera.length).setValues([cabecera]).setFontWeight("bold").setBackground("#e8efdf");
+    // Guardar los envíos que ya haya (filas con fecha), estén donde estén
+    const filas = hoja.getLastRow() > 1 ? hoja.getRange(2, 1, hoja.getLastRow() - 1, cabecera.length).getValues().filter(function (f) { return f[1] !== ""; }) : [];
+    hoja.getRange(2, 1, hoja.getMaxRows() - 1, hoja.getMaxColumns()).clearContent().clearDataValidations();
+    hoja.getRange(1, 1, 1, cabecera.length).setValues([cabecera]).setFontWeight("bold").setBackground("#ffe8d6");
     hoja.setFrozenRows(1);
-    hoja.getRange(2, 1, hoja.getMaxRows() - 1, 1).insertCheckboxes();
     hoja.setColumnWidth(1, 80);
+    if (filas.length) {
+      hoja.getRange(2, 1, filas.length, cabecera.length).setValues(filas);
+      hoja.getRange(2, 1, filas.length, 1).insertCheckboxes();
+    }
   });
+  CacheService.getScriptCache().remove("datos");
   const sobrante = libro.getSheetByName("Hoja 1") || libro.getSheetByName("Sheet1");
   if (sobrante && libro.getSheets().length > 1) libro.deleteSheet(sobrante);
 }
@@ -89,8 +97,9 @@ function doPost(e) {
   cerrojo.waitLock(10000);
   try {
     const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(cuerpo.tipo);
-    hoja.appendRow(fila);
-    hoja.getRange(hoja.getLastRow(), 1).insertCheckboxes();
+    const n = hoja.getLastRow() + 1;
+    hoja.getRange(n, 1, 1, fila.length).setValues([fila]);
+    hoja.getRange(n, 1).insertCheckboxes();
   } finally { cerrojo.releaseLock(); }
 
   if (AVISAR_POR_EMAIL && !cache.get("avisado")) {
