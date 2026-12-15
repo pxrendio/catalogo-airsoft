@@ -58,11 +58,59 @@
       if (s) s.innerHTML = `<label>${L("¿Cuánto es", "What is")} ${a} + ${b}? <span class="ayuda">${L("(para frenar a los bots)", "(to stop bots)")}</span><input name="_r" inputmode="numeric" required></label>`;
       f.onsubmit = (e) => { e.preventDefault(); enviar(f); };
     });
+    activarComparador();
     if (main.querySelector('input[list="lista-productos"]') && !document.getElementById("lista-productos")) {
       const dl = document.createElement("datalist"); dl.id = "lista-productos";
       dl.innerHTML = N.datos.productos.map((o) => `<option value="${esc(o.nombre)}">`).join("");
       document.body.appendChild(dl);
     }
+  }
+
+  // ---------- comparador: hasta 3 productos guardados en este navegador ----------
+  const leerComp = () => { try { return (JSON.parse(localStorage.getItem("comparar") || "[]") || []).filter((id) => N.datos.porId[id]).slice(0, 3); } catch (e) { return []; } };
+  const guardarComp = (l) => { localStorage.setItem("comparar", JSON.stringify(l.slice(0, 3))); pintarBarraComp(); };
+  const urlComp = (l) => N.href("comparar/") + "?ids=" + l.map(encodeURIComponent).join(",");
+  function pintarBarraComp() {
+    let b = document.getElementById("barra-comparar"); const l = leerComp();
+    const enComparar = /comparar\/?$/.test(location.pathname) || /^#\/comparar/.test(location.hash);
+    if (!l.length || enComparar) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("div"); b.id = "barra-comparar"; b.className = "barra-comparar"; document.body.appendChild(b); }
+    b.innerHTML = `<span class="s">${l.map((id) => esc(N.datos.porId[id].modelo)).join(" · ")}</span>` +
+      (l.length > 1 ? `<a class="pill" href="${urlComp(l)}">${L("Comparar", "Compare")} (${l.length})</a>` : `<span class="s">${L("Elige otro para comparar", "Pick another to compare")}</span>`) +
+      `<button type="button" class="cerrar" aria-label="${L("Vaciar", "Clear")}">✕</button>`;
+    b.querySelector(".cerrar").onclick = () => guardarComp([]);
+    document.querySelectorAll(".btn-comparar").forEach((x) => x.classList.toggle("on", l.includes(x.dataset.comparar)));
+  }
+  function activarComparador() {
+    main.querySelectorAll(".btn-comparar").forEach((x) => x.onclick = () => {
+      let l = leerComp(); const id = x.dataset.comparar;
+      l = l.includes(id) ? l.filter((y) => y !== id) : [...l.filter((y) => y !== id), id].slice(-3);
+      guardarComp(l);
+    });
+    const enPagina = () => new URLSearchParams(CFG.modoHash ? location.hash.split("?")[1] || "" : location.search).get("ids");
+    main.querySelectorAll("[data-quitar]").forEach((x) => x.onclick = () => {
+      const l = String(enPagina() || "").split(",").filter((y) => y && y !== x.dataset.quitar); guardarComp(l); location.href = urlComp(l);
+    });
+    const fa = main.querySelector("form.anadir-comp");
+    if (fa) fa.onsubmit = (e) => { e.preventDefault();
+      const o = N.datos.productos.find((p) => norm(p.nombre) === norm(fa.anadir_comp.value)); if (!o) return;
+      const l = [...String(enPagina() || leerComp().join(",")).split(",").filter(Boolean), o.id].filter((v, i, a) => a.indexOf(v) === i).slice(-3);
+      guardarComp(l); location.href = urlComp(l); };
+    if (fa) fa.anadir_comp.onchange = () => fa.requestSubmit();
+    // Voto «¿Cuál elegirías?»: uno por comparación en este navegador
+    main.querySelectorAll(".votar").forEach((s) => {
+      const k = s.dataset.comparacion, ya = localStorage.getItem("voto-" + k);
+      if (ya) s.classList.add("votado");
+      s.querySelectorAll("[data-votar]").forEach((b) => { if (b.dataset.votar === ya) b.classList.add("mio");
+        b.onclick = async () => {
+          if (localStorage.getItem("voto-" + k)) return;
+          localStorage.setItem("voto-" + k, b.dataset.votar); s.classList.add("votado"); b.classList.add("mio");
+          s.querySelector("p.s").textContent = L("¡Gracias por votar! El resultado se actualiza en un minuto.", "Thanks for voting! Results update within a minute.");
+          if (CFG.urlHoja) try { await fetch(CFG.urlHoja, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ tipo: "votos", datos: { comparacion: k, eleccion: b.dataset.votar }, _t: 9999 }) }); } catch (e) {}
+        }; });
+    });
+    pintarBarraComp();
   }
 
   async function enviar(f) {

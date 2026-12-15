@@ -42,6 +42,10 @@ function configurar() {
       hoja.getRange(2, 1, filas.length, 1).insertCheckboxes();
     }
   });
+  // Votos del comparador: no necesitan aprobación (solo se cuentan)
+  const votos = libro.getSheetByName("votos") || libro.insertSheet("votos");
+  votos.getRange(1, 1, 1, 3).setValues([["fecha", "comparacion", "eleccion"]]).setFontWeight("bold").setBackground("#ffe8d6");
+  votos.setFrozenRows(1);
   CacheService.getScriptCache().remove("datos");
   const sobrante = libro.getSheetByName("Hoja 1") || libro.getSheetByName("Sheet1");
   if (sobrante && libro.getSheets().length > 1) libro.deleteSheet(sobrante);
@@ -67,6 +71,13 @@ function doGet(e) {
         salida[nombre].push(o);
       });
     });
+    // Recuento de votos del comparador: { "a-vs-b": { a: 3, b: 5 } }
+    salida.votos = {};
+    const hv = libro.getSheetByName("votos");
+    if (hv && hv.getLastRow() > 1) hv.getRange(2, 2, hv.getLastRow() - 1, 2).getValues().forEach(function (f) {
+      const k = String(f[0]), id = String(f[1]); if (!k || !id) return;
+      salida.votos[k] = salida.votos[k] || {}; salida.votos[k][id] = (salida.votos[k][id] || 0) + 1;
+    });
     json = JSON.stringify(salida);
     try { cache.put("datos", json, 60); } catch (err) { /* demasiado grande para la caché: no pasa nada */ }
   }
@@ -82,6 +93,7 @@ function doPost(e) {
   const bruto = e && e.postData && e.postData.contents || "";
   if (bruto.length > 20000) return respuesta(false, "grande");
   try { cuerpo = JSON.parse(bruto); } catch (err) { return respuesta(false, "formato"); }
+  if (cuerpo && cuerpo.tipo === "votos") return votar(cuerpo.datos || {}, respuesta);
   const columnas = cuerpo && Object.prototype.hasOwnProperty.call(HOJAS, cuerpo.tipo) ? HOJAS[cuerpo.tipo] : null;
   if (!columnas || !cuerpo.datos || typeof cuerpo.datos !== "object" || Array.isArray(cuerpo.datos)) return respuesta(false, "tipo");
   if (!(Number(cuerpo._t) >= 2500)) return respuesta(false, "rapido"); // un humano tarda más de 2,5 s en rellenar
@@ -135,6 +147,24 @@ function doPost(e) {
         "Abre la hoja y marca la casilla «aprobado» de lo que quieras publicar:\n" + SpreadsheetApp.getActiveSpreadsheet().getUrl());
     } catch (err) {}
   }
+  return respuesta(true);
+}
+
+/** Un voto del comparador. Solo acepta comparaciones con forma «id-vs-id» y una elección que sea uno de esos ids. */
+function votar(d, respuesta) {
+  const k = String(d.comparacion || ""), id = String(d.eleccion || "");
+  if (k.length > 300 || !/^[a-z0-9-]+-vs-[a-z0-9-]+(-vs-[a-z0-9-]+)?$/.test(k) || k.split("-vs-").indexOf(id) < 0) return respuesta(false, "voto");
+  const cache = CacheService.getScriptCache();
+  const minuto = "v" + Math.floor(Date.now() / 60000), n = Number(cache.get(minuto) || 0);
+  if (n >= 60) return respuesta(false, "espera"); // freno: 60 votos por minuto en total
+  cache.put(minuto, String(n + 1), 120);
+  const cerrojo = LockService.getScriptLock(); cerrojo.waitLock(10000);
+  try {
+    const libro = SpreadsheetApp.getActiveSpreadsheet();
+    const hoja = libro.getSheetByName("votos") || libro.insertSheet("votos");
+    if (hoja.getLastRow() === 0) hoja.appendRow(["fecha", "comparacion", "eleccion"]);
+    hoja.getRange(hoja.getLastRow() + 1, 1, 1, 3).setValues([[new Date(), k, id]]);
+  } finally { cerrojo.releaseLock(); }
   return respuesta(true);
 }
 

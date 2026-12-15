@@ -282,3 +282,41 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .discreto { font-size: 15px; color: var(--s1); }
 .discreto a { color: var(--s1); text-decoration: underline; text-decoration-color: var(--s2); text-underline-offset: 3px; }
 .discreto .codigo { font-size: 14px; color: var(--s1); }
+
+/* ---------- Comparador ---------- */
+.btn-comparar { font: inherit; border: 0; cursor: pointer; }
+.btn-comparar.on { background: var(--naranja); color: #fff; }
+.btn-comparar.on::before { content: "✓ "; }
+.vs { color: var(--naranja); font-weight: 700; font-size: .7em; padding: 0 .15em; }
+.comp { background: var(--celda); border-radius: var(--r); overflow-x: auto; margin: 10px 0 20px; -webkit-overflow-scrolling: touch; }
+.comp-fila { display: grid; grid-template-columns: minmax(110px, 160px) repeat(var(--n), minmax(150px, 1fr)); border-bottom: .5px solid var(--sep); min-width: calc(110px + var(--n) * 150px); }
+.comp-fila:last-child { border-bottom: 0; }
+.comp-et { padding: 12px 14px; font-size: 13px; font-weight: 600; color: var(--s1); position: sticky; left: 0; background: var(--celda); z-index: 1; }
+.comp-c { padding: 12px 14px; font-size: 15px; border-left: .5px solid var(--sep); }
+.comp-c.gana { background: color-mix(in srgb, var(--naranja) 10%, transparent); }
+.comp-c.gana::after { content: " ✓"; color: var(--naranja); font-weight: 700; }
+.comp-c .pros { color: #248a3d; } .comp-c .contras { color: #d70015; }
+.comp-top .comp-cab { padding: 14px; border-left: .5px solid var(--sep); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.comp-cab .t { font-weight: 700; font-size: 16px; color: var(--texto); }
+.comp-cab .video { width: 100%; max-width: 320px; }
+.comp-cab .video.vertical { max-height: 260px; aspect-ratio: 9 / 16; width: auto; height: 260px; }
+.quitar-comp { font: inherit; font-size: 13px; border: 0; cursor: pointer; padding: 4px 12px; }
+.votos { display: grid; gap: 8px; }
+.voto { all: unset; cursor: pointer; display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: center; background: var(--celda); border-radius: var(--r); padding: 12px 14px; }
+.voto .t { font-weight: 600; }
+.barra-voto { height: 8px; border-radius: 4px; background: var(--relleno, rgba(120,120,128,.16)); overflow: hidden; }
+.barra-voto i { display: block; height: 100%; background: var(--naranja); }
+.votar.votado .voto { cursor: default; }
+.voto.mio { outline: 2px solid var(--naranja); }
+.anadir-comp { max-width: 520px; }
+.barra-comparar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 12px;
+  background: var(--vidrio); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border: .5px solid var(--sep); border-radius: 999px; padding: 8px 8px 8px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.15); max-width: calc(100vw - 24px); }
+.barra-comparar .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+.barra-comparar .pill { background: var(--naranja); color: #fff; }
+.barra-comparar .cerrar { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--s1); }
+@media (max-width: 720px) {
+  .barra-comparar { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .comp-fila { grid-template-columns: 96px repeat(var(--n), minmax(130px, 1fr)); min-width: calc(96px + var(--n) * 130px); }
+  .voto { grid-template-columns: 1fr 1fr auto; }
+}

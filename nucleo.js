@@ -141,7 +141,13 @@
       const categorias = [...new Set(productos.map((p) => p.categoria))];
       const marcas = {};
       productos.forEach((p) => { const s = slug(p.marca); if (s && p.marca !== "VARIOS") (marcas[s] = marcas[s] || { nombre: V(p.marca), n: 0 }).n++; });
-      D = { productos, porId, categorias, marcas, ofertasGenerales };
+      // Votos «¿Cuál elegirías?»: { "a-vs-b": { a: 3, b: 5 } } (la Hoja los cuenta; aquí solo se validan)
+      const votos = {};
+      if (r.votos && typeof r.votos === "object") Object.keys(r.votos).slice(0, 5000).forEach((k) => {
+        const ids = k.split("-vs-"); if (!ids.every((id) => porId[id])) return;
+        votos[k] = {}; ids.forEach((id) => { const n = Math.floor(+r.votos[k][id]); if (n > 0 && n < 1e7) votos[k][id] = n; });
+      });
+      D = { productos, porId, categorias, marcas, ofertasGenerales, votos };
       return D;
     }
 
@@ -431,7 +437,8 @@
           <header class="app-cab">${icono(p.categoria, "xxl")}
             <div class="app-info"><h1>${esc(p.nombre)}</h1><p class="s">${L("Review, opiniones y compatibles", "Review, ratings and compatible parts")} · ${esc(CAT(p.categoria))}</p>
               <div class="acciones"><a class="pill grande" href="#reviews">${L("Ver reviews", "Watch reviews")}</a>
-              <a class="pill grande gris" href="#opinar">${L("Opinar", "Rate it")}</a>${p.comunidad ? `<span class="s">${L("Añadido por la comunidad", "Added by the community")}</span>` : ""}</div></div></header>
+              <a class="pill grande gris" href="#opinar">${L("Opinar", "Rate it")}</a>
+              <button class="pill grande gris btn-comparar" type="button" data-comparar="${esc(p.id)}">${L("Comparar", "Compare")}</button>${p.comunidad ? `<span class="s">${L("Añadido por la comunidad", "Added by the community")}</span>` : ""}</div></div></header>
           <div class="tira">
             <div><span class="k">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Valoraciones", "Ratings")}</span><b>${n ? p.media.toFixed(1) : "–"}</b><span class="estrellas">${estrellas(p.media)}</span></div>
             ${p.sistema ? `<a href="${href("c/" + p.catSlug + "/" + slug(p.sistema) + "/")}"><span class="k">${L("Sistema", "System")}</span><b>${esc(V(p.sistema))}</b><span>${L("Ver ranking", "See ranking")}</span></a>` : ""}
@@ -453,6 +460,7 @@
             <details class="hoja"><summary>${L("Proponer una pieza compatible", "Suggest a compatible part")}</summary>${formCompat(p)}</details>`)}
 
           ${parecidos(p).length ? seccion(L("Alternativas", "Alternatives"), carrusel(parecidos(p))) : ""}
+          ${(() => { const vs = parecidos(p).filter((o) => paresVs().has(claveVs(p.id, o.id))); return vs.length ? seccion(L("Comparativas", "Comparisons"), `<div class="lista">${vs.map((o) => `<a class="fila" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${icono(o.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)} vs ${esc(o.nombre)}</span><span class="s">${L("¿Cuál es mejor?", "Which is better?")}</span></span><span class="pill">${L("Ver", "View")}</span></a>`).join("")}</div>`) : ""; })()}
 
           ${seccion(L("Información", "Details"), `<dl class="lista info">
             <div><dt>${L("Marca", "Brand")}</dt><dd><a href="${href("marca/" + slug(p.marca) + "/")}">${esc(V(p.marca))}</a></dd></div>
@@ -559,6 +567,97 @@
         <input name="buscar_b" list="lista-productos" required placeholder="${L("Ej.: Maple Leaf goma", "E.g. Maple Leaf rubber")}" autocomplete="off"></label>
         <label>${L("Nota", "Note")} <input name="nota" maxlength="200" placeholder="${L("Ej.: entra sin modificar / hay que lijar", "E.g. drop-in fit / needs sanding")}"></label>${antiBots()}${pieForm}</form>`;
 
+    // ---------- comparador ----------
+    // Pares con sentido (misma categoría y sistema o plataforma compartida): solo de productos con review u opiniones,
+    // y como mucho con sus 6 alternativas más parecidas. Así no se crean miles de páginas vacías.
+    const claveVs = (a, b) => [a, b].sort().join("-vs-");
+    function paresVs() {
+      const pares = new Map();
+      D.productos.filter((p) => p.reviews.length || p.opiniones.length).forEach((p) =>
+        parecidos(p).forEach((o) => { const k = claveVs(p.id, o.id); if (!pares.has(k)) pares.set(k, [p.id, o.id].sort()); }));
+      return pares;
+    }
+    const votosDe = (k) => (D.votos && D.votos[k]) || {};
+    const mejorPros = (p, campo) => p.opiniones.map((o) => o[campo]).filter(Boolean).slice(-2);
+    const utilidadMedia = (p) => { const u = p.opiniones.filter((o) => +o.utilidad); return u.length ? u.reduce((a, o) => a + +o.utilidad, 0) / u.length : 0; };
+    const numCompat = (p) => Object.values(compatibles(p)).reduce((a, m) => a + m.size, 0);
+
+    function tablaComparar(ps, k) {
+      // [etiqueta, valor mostrado, número para decidir quién gana (mayor = mejor) o null]
+      const filas = [
+        [L("Valoración", "Rating"), (p) => p.opiniones.length ? `<b>${p.media.toFixed(1)}</b> <span class="estrellas">${estrellas(p.media)}</span><br><span class="s">${EN ? plural(p.opiniones.length, "rating") : plural(p.opiniones.length, "opinión", "opiniones")}</span>` : `<span class="s">${L("Sin valoraciones", "No ratings")}</span>`, (p) => p.opiniones.length ? p.puntuacion : null],
+        [L("Utilidad en partida", "Usefulness in game"), (p) => utilidadMedia(p) ? `${utilidadMedia(p).toFixed(1)} / 5` : "–", (p) => utilidadMedia(p) || null],
+        [L("Reviews en vídeo", "Video reviews"), (p) => String(p.reviews.length), (p) => p.reviews.length || null],
+        [L("Piezas compatibles", "Compatible parts"), (p) => String(numCompat(p)), (p) => numCompat(p) || null],
+        [L("Marca", "Brand"), (p) => `<a href="${href("marca/" + slug(p.marca) + "/")}">${esc(V(p.marca))}</a>`, null],
+        [L("Sistema", "System"), (p) => esc(V(p.sistema) || "–"), null],
+        ["Material", (p) => esc(valores(p.material).map(V).join(", ") || "–"), null],
+        ["Color", (p) => esc(valores(p.color).map(V).join(", ") || "–"), null],
+        [L("Plataforma", "Platform"), (p) => p.plataformas.filter((x) => x !== "jugador").map((x) => esc(PLATN(x))).join("<br>") || "–", null],
+        [L("Puntos fuertes", "Pros"), (p) => mejorPros(p, "pros").map((x) => `<span class="pros">+ ${esc(x)}</span>`).join("<br>") || "–", null],
+        [L("Puntos flojos", "Cons"), (p) => mejorPros(p, "contras").map((x) => `<span class="contras">− ${esc(x)}</span>`).join("<br>") || "–", null]
+      ];
+      const cab = ps.map((p) => { const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b))[0];
+        return `<div class="comp-cab">${icono(p.categoria, "l")}<a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
+          ${v ? `<div class="video ${video(v.url).vertical ? "vertical" : "horizontal"} ${slug(video(v.url).red)}">${htmlVideo(v, p).replace(/^<div[^>]*><div[^>]*>|<\/div><p class="video-pie">[\s\S]*$/g, "")}</div>` : ""}
+          <button class="pill gris quitar-comp" data-quitar="${esc(p.id)}" type="button">${L("Quitar", "Remove")}</button></div>`; }).join("");
+      const cuerpo = filas.map(([et, ver, num]) => {
+        const nums = num ? ps.map(num) : [], max = Math.max(...nums.filter((x) => x != null));
+        const gana = (i) => num && nums[i] != null && nums[i] === max && nums.filter((x) => x === max).length < ps.length;
+        return `<div class="comp-fila"><div class="comp-et">${et}</div>${ps.map((p, i) => `<div class="comp-c ${gana(i) ? "gana" : ""}">${ver(p)}</div>`).join("")}</div>`;
+      }).join("");
+      const votos = votosDe(k), total = ps.reduce((a, p) => a + (+votos[p.id] || 0), 0);
+      const voto = `<section class="sec votar" data-comparacion="${esc(k)}"><div class="sec-cab"><h2>${L("¿Cuál elegirías?", "Which one would you pick?")}</h2></div>
+        <div class="votos">${ps.map((p) => { const n = +votos[p.id] || 0, pc = total ? Math.round(n * 100 / total) : 0;
+          return `<button class="voto" type="button" data-votar="${esc(p.id)}"><span class="t">${esc(p.nombre)}</span><span class="barra-voto"><i style="width:${pc}%"></i></span><span class="s">${total ? pc + " %" : L("Vota", "Vote")}</span></button>`; }).join("")}</div>
+        <p class="s">${total ? (EN ? plural(total, "vote") : plural(total, "voto")) : L("Sé el primero en votar. Sin registro.", "Be the first to vote. No sign-up.")}</p></section>`;
+      return `<div class="comp" style="--n:${ps.length}"><div class="comp-fila comp-top"><div class="comp-et"></div>${cab}</div>${cuerpo}</div>${voto}`;
+    }
+
+    function resumenVs(a, b) {
+      const fr = [], nA = a.opiniones.length, nB = b.opiniones.length;
+      if (nA && nB) { const [m, o] = a.puntuacion >= b.puntuacion ? [a, b] : [b, a];
+        fr.push(L(`Según la comunidad, ${m.nombre} está mejor valorada (${m.media.toFixed(1)} frente a ${o.media.toFixed(1)}).`, `According to the community, the ${m.nombre} is rated higher (${m.media.toFixed(1)} vs ${o.media.toFixed(1)}).`)); }
+      else if (nA || nB) { const c = nA ? a : b; fr.push(L(`Solo ${c.nombre} tiene valoraciones por ahora (${c.media.toFixed(1)} de 5).`, `Only the ${c.nombre} has ratings so far (${c.media.toFixed(1)} of 5).`)); }
+      else fr.push(L("Todavía no hay valoraciones de ninguna de las dos: mira sus reviews en vídeo y vota abajo.", "Neither has ratings yet: watch their video reviews and vote below."));
+      const cA = numCompat(a), cB = numCompat(b);
+      if (cA !== cB) { const [m, o] = cA > cB ? [a, b] : [b, a]; fr.push(L(`Si te importan las piezas y accesorios, ${m.nombre} tiene más compatibles en el catálogo (${Math.max(cA, cB)} frente a ${Math.min(cA, cB)}).`, `If parts and accessories matter, the ${m.nombre} has more compatible items in the catalogue (${Math.max(cA, cB)} vs ${Math.min(cA, cB)}).`)); }
+      if (a.sistema && a.sistema === b.sistema && SIS[a.sistema]) fr.push(L(`Las dos son de sistema ${SIS[a.sistema]}.`, `Both are ${SIS[a.sistema]}.`));
+      else if (a.sistema && b.sistema && a.sistema !== b.sistema) fr.push(L(`${a.nombre} es ${V(a.sistema)} y ${b.nombre} es ${V(b.sistema)}: elige según cómo juegas.`, `The ${a.nombre} is ${V(a.sistema)} and the ${b.nombre} is ${V(b.sistema)}: pick based on how you play.`));
+      const rv = [a, b].filter((p) => p.reviews.length);
+      if (rv.length) fr.push(L(`Tienes review en vídeo de ${rv.map((p) => p.nombre).join(" y ")} más abajo.`, `There's a video review of the ${rv.map((p) => p.nombre).join(" and ")} below.`));
+      return fr.join(" ");
+    }
+
+    function pagVs(k) {
+      const par = paresVs().get(k); if (!par) return null;
+      const [a, b] = par.map((id) => D.porId[id]);
+      const resumen = resumenVs(a, b), anyo = new Date().getFullYear();
+      const mig = [[L("Comparar", "Compare"), "comparar/"], [`${a.nombre} vs ${b.nombre}`, null]];
+      return { ruta: "vs/" + k + "/", indexar: true,
+        titulo: L(`${a.nombre} vs ${b.nombre} (${anyo}): ¿cuál es mejor? | ${nombreWeb}`, `${a.nombre} vs ${b.nombre} (${anyo}): which is better? | ${nombreWeb}`),
+        descripcion: (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, `${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
+        jsonld: [migasLd(mig), { "@context": "https://schema.org", "@type": "ItemList", name: `${a.nombre} vs ${b.nombre}`, itemListElement: [a, b].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
+          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: L(`¿Qué es mejor, ${a.nombre} o ${b.nombre}?`, `Which is better, the ${a.nombre} or the ${b.nombre}?`), acceptedAnswer: { "@type": "Answer", text: resumen } }] }],
+        html: `${migas(mig)}<header class="titular"><p class="sobre">${L("Comparativa", "Comparison")}</p><h1>${esc(a.nombre)} <span class="vs">vs</span> ${esc(b.nombre)}</h1></header>
+          <p class="lead">${esc(resumen)}</p>${tablaComparar([a, b], k)}
+          ${seccion(L("Otras comparativas", "Other comparisons"), `<div class="lista">${[a, b].flatMap((p) => parecidos(p).filter((o) => o.id !== a.id && o.id !== b.id).slice(0, 3).map((o) => [p, o]))
+            .filter(([p, o]) => paresVs().has(claveVs(p.id, o.id))).map(([p, o]) => `<a class="fila" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${icono(p.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)} vs ${esc(o.nombre)}</span></span><span class="pill">${L("Ver", "View")}</span></a>`).join("") || `<p class="vacio-peq">–</p>`}</div>`)}` };
+    }
+
+    function pagComparar(ids) {
+      const ps = [...new Set(String(ids || "").split(",").map((x) => slug(x)))].map((id) => D.porId[id]).filter(Boolean).slice(0, 3);
+      const k = ps.length === 2 ? claveVs(ps[0].id, ps[1].id) : ps.map((p) => p.id).sort().join("-vs-");
+      const fijo = ps.length === 2 && paresVs().has(k);
+      return { ruta: "comparar/", indexar: !ps.length,
+        titulo: ps.length ? ps.map((p) => p.nombre).join(" vs ") + " · " + nombreWeb : L(`Comparador de réplicas y equipo de airsoft · ${nombreWeb}`, `Airsoft replica and gear comparison tool · ${nombreWeb}`),
+        descripcion: L("Compara 2 o 3 réplicas, accesorios o equipo de airsoft: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo.", "Compare 2 or 3 airsoft replicas, accessories or gear: community rating, system, material, compatible parts and video reviews."),
+        html: `<header class="titular"><p class="sobre">${L("Comparador", "Compare")}</p><h1>${ps.length > 1 ? ps.map((p) => esc(p.nombre)).join(` <span class="vs">vs</span> `) : L("Compara productos", "Compare products")}</h1></header>
+          ${ps.length > 1 ? (fijo ? `<p class="lead">${esc(resumenVs(ps[0], ps[1]))} <a href="${href("vs/" + k + "/")}">${L("Página de la comparativa", "Comparison page")}</a></p>` : "") + tablaComparar(ps, k)
+            : `<p class="lead">${L("Elige 2 o 3 productos con el botón «Comparar» de cada ficha, o escríbelos aquí.", "Pick 2 or 3 products with the \"Compare\" button on each page, or type them here.")}</p>`}
+          ${ps.length < 3 ? `<form class="busca anadir-comp"><input name="anadir_comp" list="lista-productos" placeholder="${L("Añadir producto a la comparación…", "Add a product to compare…")}" aria-label="${L("Añadir producto a la comparación", "Add a product to compare")}" autocomplete="off"></form>` : ""}` };
+    }
+
     // ---------- enrutado ----------
     function pagina(ruta, orden) {
       const [camino, query] = String(ruta || "").split("?");
@@ -573,6 +672,8 @@
       if (t[0] === "anadir") return pagAnadir();
       if (t[0] === "colabora") return pagColabora();
       if (t[0] === "ofertas") return pagOfertas();
+      if (t[0] === "comparar") return pagComparar(par.get("ids"));
+      if (t[0] === "vs") return pagVs(t[1]);
       return null;
     }
     function todasLasRutas() {
@@ -581,7 +682,8 @@
       D.categorias.forEach((c) => { const s = slug(c); r.push("c/" + s + "/"); sistemasDe(porCategoria(s)).forEach((x) => r.push("c/" + s + "/" + slug(x) + "/")); });
       Object.keys(D.marcas).forEach((m) => r.push("marca/" + m + "/"));
       Object.keys(PLAT).forEach((k) => { if (D.productos.some((p) => p.plataformas.includes(k))) r.push("compatibles/" + k + "/"); });
-      r.push("anadir/", "colabora/", "ofertas/");
+      r.push("anadir/", "colabora/", "ofertas/", "comparar/");
+      paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
       return r;
     }
     const pie = () => `<div class="pie-cats">${D.categorias.map((c) => `<a href="${href("c/" + slug(c) + "/")}">${esc(CAT(c))}</a>`).join("")}</div>`;
