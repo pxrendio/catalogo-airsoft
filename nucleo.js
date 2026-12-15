@@ -424,6 +424,8 @@
     function pagProducto(id) {
       const p = D.porId[id]; if (!p) return null;
       const n = p.opiniones.length;
+      // Horizontal = reviews completas; vertical (Shorts, TikTok, Instagram) = otro contenido con el producto (partidas, sonido, trucos…)
+      const largos = p.reviews.filter((v) => pesoVideo(v) === 0 || pesoVideo(v) === 4), cortos = p.reviews.filter((v) => pesoVideo(v) === 1 || pesoVideo(v) === 2);
       const dist = [5, 4, 3, 2, 1].map((s) => [s, p.opiniones.filter((o) => Math.round(+o.estrellas) === s).length]);
       const utiles = p.opiniones.filter((o) => +o.utilidad);
       const utilidad = utiles.length ? utiles.reduce((a, o) => a + +o.utilidad, 0) / utiles.length : 0;
@@ -480,14 +482,18 @@
             <div><span class="k">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Valoraciones", "Ratings")}</span><b>${n ? p.media.toFixed(1) : "–"}</b><span class="estrellas">${estrellas(p.media)}</span></div>
             ${p.sistema ? `<a href="${href("c/" + p.catSlug + "/" + slug(p.sistema) + "/")}"><span class="k">${L("Sistema", "System")}</span><b>${esc(V(p.sistema))}</b><span>${L("Ver ranking", "See ranking")}</span></a>` : ""}
             <a href="${href("marca/" + slug(p.marca) + "/")}"><span class="k">${L("Marca", "Brand")}</span><b class="peq">${esc(V(p.marca))}</b><span>${L("Ver más", "See more")}</span></a>
-            <div><span class="k">Reviews</span><b>${p.reviews.length}</b><span>${L("en vídeo", "on video")}</span></div>
+            <a href="#reviews"><span class="k">Reviews</span><b>${largos.length}</b><span>${L("en vídeo", "on video")}</span></a>
+            ${cortos.length ? `<a href="#cortos"><span class="k">${L("Cortos", "Shorts")}</span><b>${cortos.length}</b><span>${L("vídeos", "videos")}</span></a>` : ""}
             ${p.builds.length ? `<a href="#builds"><span class="k">Builds</span><b>${p.builds.length}</b><span>${L("de la comunidad", "by players")}</span></a>` : ""}
             ${utilidad ? `<div><span class="k">${L("Utilidad", "Usefulness")}</span><b>${utilidad.toFixed(1)}</b><span>${L("de 5", "of 5")}</span></div>` : ""}
           </div>
           ${p.descripcion ? `<p class="lead">${esc(p.descripcion)}</p>` : ""}
 
-          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${p.reviews.length ? `<div class="videos">${p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews de este producto. ¿Has hecho una?", "No reviews of this product yet. Have you made one?")}</p>`}
-            <details class="hoja"><summary>${L("Añadir una review", "Add a review")}</summary>${formReview(p)}</details>`)}
+          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `<div class="videos">${largos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
+            <details class="hoja"><summary>${L("Añadir un vídeo", "Add a video")}</summary>${formReview(p)}</details>`)}
+
+          ${cortos.length ? seccion("<span id=\"cortos\"></span>" + L("Vídeos cortos", "Short videos"), `<p class="nota">${L(`Partidas, sonido, trucos y más con ${esc(p.nombre)} en Shorts, TikTok e Instagram.`, `Gameplay, sound, tips and more with the ${esc(p.nombre)} on Shorts, TikTok and Instagram.`)}</p>
+            <div class="videos">${cortos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>`) : ""}
 
           ${seccion(L("Valoraciones y reseñas", "Ratings and reviews"), `<div class="valoracion"><div class="gordo"><b>${n ? p.media.toFixed(1) : "–"}</b><span>${L("de 5", "of 5")}</span></div>
               <div class="barras">${dist.map(([s, c]) => `<div class="barra"><span>${"★".repeat(s)}</span><div><i style="width:${n ? (c / n) * 100 : 0}%"></i></div></div>`).join("")}<span class="s">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Sin valoraciones todavía", "No ratings yet")}</span></div></div>
@@ -603,7 +609,7 @@
       <span class="s">${L("Se publica cuando lo revisemos. Sin registro.", "Goes live once we review it. No sign-up.")}</span></div>`;
     const selEstrellas = (campo) => `<div class="selector-estrellas" data-campo="${campo}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" aria-label="${i} ${L("estrellas", "stars")}">★</button>`).join("")}</div><input type="hidden" name="${campo}">`;
     const formReview = (p) => `<form class="formulario" data-tipo="reviews"><input type="hidden" name="producto" value="${esc(p.id)}">
-        <label>${L("Enlace al vídeo", "Video link")} <span class="ayuda">${L("YouTube (normal o Shorts), TikTok, Instagram, Facebook… horizontal o vertical", "YouTube (regular or Shorts), TikTok, Instagram, Facebook… horizontal or vertical")}</span><input name="url" type="url" required placeholder="https://"></label>
+        <label>${L("Enlace al vídeo", "Video link")} <span class="ayuda">${L("Horizontal (YouTube): sale como review completa. Vertical (Shorts, TikTok, Instagram): sale en «Vídeos cortos», vale cualquier contenido con el producto.", "Horizontal (YouTube): shown as a full review. Vertical (Shorts, TikTok, Instagram): shown under \"Short videos\", any content with the product.")}</span><input name="url" type="url" required placeholder="https://"></label>
         <label>${L("Autor o canal", "Author or channel")} <input name="autor" maxlength="80"></label>${antiBots()}${pieForm}</form>`;
     const formOpinion = (p) => `<form class="formulario" data-tipo="opiniones"><input type="hidden" name="producto" value="${esc(p.id)}">
         <div class="campo">${L("Puntuación", "Rating")} ${selEstrellas("estrellas")}</div>
