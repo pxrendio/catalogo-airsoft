@@ -125,6 +125,7 @@ function escribir(rel, contenido) {
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   escribir("404.html", documento(N, { ruta: "", titulo: "Página no encontrada · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto" }));
   for (const f of ["estilos.css", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js"]) escribir(f, leer(f));
+  if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
 
   const prioridad = (r) => (r === "" ? "1.0" : r.startsWith("c/") ? "0.9" : r.startsWith("p/") ? "0.8" : "0.6");
   const alternas = (r) => `<xhtml:link rel="alternate" hreflang="es" href="${esc(N.absIdioma(r, false))}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(N.absIdioma(r, true))}"/>`;

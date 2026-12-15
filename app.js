@@ -106,7 +106,7 @@
   // ---------- menú del soldado: el abanico empieza a abrirse si dejas el ratón un momento sobre la pieza ----------
   function activarSoldado() {
     const fig = main.querySelector(".soldado"); if (!fig) return;
-    let actual = null, espera = 0, cierre = 0, tactil = !matchMedia("(hover: hover)").matches;
+    let actual = null, espera = 0, cierre = 0, tactil = false;
     const abrir = (k) => {
       clearTimeout(cierre); actual = k;
       fig.classList.toggle("enfoque", !!k);
@@ -115,10 +115,10 @@
     };
     const cerrarLuego = () => { clearTimeout(espera); clearTimeout(cierre); cierre = setTimeout(() => abrir(null), 300); };
     fig.querySelectorAll(".zona").forEach((z) => {
-      z.addEventListener("mouseenter", () => { if (tactil) return; clearTimeout(cierre); clearTimeout(espera);
+      z.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; tactil = false; clearTimeout(cierre); clearTimeout(espera);
         if (actual && actual !== z.dataset.zona) abrir(null);
         espera = setTimeout(() => abrir(z.dataset.zona), 180); }); // hay que dejarlo un poco: pasar de largo no abre nada
-      z.addEventListener("mouseleave", () => { if (!tactil) cerrarLuego(); });
+      z.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") cerrarLuego(); });
       z.addEventListener("focus", () => { if (z.matches(":focus-visible")) abrir(z.dataset.zona); }); // solo con teclado
       z.addEventListener("pointerdown", (e) => { tactil = e.pointerType !== "mouse"; });
       z.addEventListener("click", (e) => { if (tactil && actual !== z.dataset.zona) { e.preventDefault(); clearTimeout(espera); abrir(z.dataset.zona); } });

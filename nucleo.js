@@ -387,41 +387,22 @@
       ["bocacha", L("Bocacha", "Muzzle"), 312, 166, ["Bocachas, silenciadores y trazadoras"]],
       ["mochila", L("Mochila", "Backpack"), 388, 410, ["Bolas, gas y consumibles", "Baterías y cargadores de batería", "Cargadores", "HPA y adaptadores", "Hop-up y cañones internos", "Piezas internas", "Herramientas y mantenimiento", "Mochilas, fundas y maletines", "Otros accesorios"]]
     ];
+    // Va sobre una FOTO real (CFG.soldado.foto) con puntos en % de la imagen: CFG.soldado.puntos = { casco: [x, y], … }.
+    // Sin foto configurada no se muestra nada (la portada sigue con la cuadrícula de categorías).
     function soldado() {
-      const zonas = ZONAS.map(([k, t, x, y, cats]) => [k, t, x, y, cats.filter((c) => D.categorias.includes(c))]).filter((z) => z[4].length);
-      const porK = Object.fromEntries(zonas.map((z) => [z[0], z]));
-      const Z = (k, dentro, extra) => { const z = porK[k]; if (!z) return `<g ${extra || ""}>${dentro}</g>`;
-        return `<a class="zona" data-zona="${k}" href="${href("c/" + slug(z[4][0]) + "/")}" aria-label="${esc(z[1])}" ${extra || ""}>${dentro}</a>`; };
-      const fans = zonas.map(([k, t, x, y, cats]) => {
+      const S = CFG.soldado; if (!S || !S.foto || !S.puntos) return "";
+      const zonas = ZONAS.map(([k, t, , , cats]) => [k, t, S.puntos[k], cats.filter((c) => D.categorias.includes(c))]).filter((z) => z[2] && z[3].length);
+      const puntos = zonas.map(([k, t, [x, y], cats]) => `<a class="zona punto" data-zona="${k}" href="${href("c/" + slug(cats[0]) + "/")}" style="left:${+x}%;top:${+y}%" aria-label="${esc(t)}"><span></span></a>`).join("");
+      const fans = zonas.map(([k, t, [x, y], cats]) => {
         // Arco con separación vertical constante (40 px): con más categorías el abanico es más grande, sin que se pisen
         const n = cats.length, radio = Math.max(90, ((n - 1) / 2) * 40 / Math.sin(65 * Math.PI / 180));
         const ang = (i) => n === 1 ? 0 : Math.asin(((i - (n - 1) / 2) * 40) / radio) * 180 / Math.PI;
-        return `<div class="abanico" data-zona="${k}" style="--x:${(x / 4).toFixed(1)}%;--y:${(y / 5.4).toFixed(1)}%;--r:${Math.round(radio)}px;--n:${n}"><span class="fan-t">${esc(t)}</span>${cats.map((c, i) =>
-          `<a href="${href("c/" + slug(c) + "/")}" style="--i:${i};--ang:${ang(i).toFixed(1)}deg">${icono(c, "s")}<span>${esc(CAT(c))}</span><span class="n">${porCategoria(slug(c)).length}</span></a>`).join("")}</div>`;
+        const izq = false; // a la derecha de la foto hay sitio libre: el abanico siempre se abre hacia ahí
+        return `<div class="abanico${izq ? " izq" : ""}" data-zona="${k}" style="--x:${+x}%;--y:${+y}%;--r:${Math.round(radio)}px;--n:${n}"><span class="fan-t">${esc(t)}</span>${cats.map((c, i) =>
+          `<a href="${href("c/" + slug(c) + "/")}" style="--i:${i};--ang:${(izq ? 180 - ang(i) : ang(i)).toFixed(1)}deg">${icono(c, "s")}<span>${esc(CAT(c))}</span><span class="n">${porCategoria(slug(c)).length}</span></a>`).join("")}</div>`;
       }).join("");
-      return `<div class="equipo"><div class="equipo-txt"><h3>${L("Equípate pieza a pieza", "Gear up piece by piece")}</h3><p class="s">${L("Deja el ratón sobre el casco, la réplica, la mochila… y se abren sus categorías. En el móvil, tócalas.", "Rest your mouse on the helmet, the replica, the backpack… and its categories fan out. On mobile, tap them.")}</p></div><div class="soldado"><svg viewBox="0 0 400 540" role="img" aria-label="${L("Soldado de airsoft equipado: pasa el ratón o toca cada pieza", "Equipped airsoft player: hover or tap each piece")}">
-  <ellipse cx="172" cy="500" rx="70" ry="9" class="sombra-suelo"/><ellipse cx="332" cy="508" rx="62" ry="7" class="sombra-suelo"/>
-  ${Z("ropa", `<path d="M142 252h26l-2 218h-26z M172 252h26l2 218h-26z" fill="#8C7B5A"/><path d="M128 140q42-16 84 0l-6 116h-72z" fill="#A89668"/>
-    <rect x="132" y="464" width="37" height="28" rx="9" fill="#4A3B2C"/><rect x="171" y="464" width="37" height="28" rx="9" fill="#4A3B2C"/>`)}
-  <rect x="160" y="110" width="20" height="24" rx="6" fill="#D9A77C"/><circle cx="170" cy="92" r="28" fill="#E3B48A"/>
-  ${Z("chaleco", `<rect x="136" y="132" width="16" height="22" rx="5" fill="#5E6B36"/><rect x="188" y="132" width="16" height="22" rx="5" fill="#5E6B36"/>
-    <rect x="134" y="146" width="72" height="96" rx="12" fill="#5E6B36"/><rect x="140" y="206" width="18" height="30" rx="4" fill="#4C5729"/><rect x="161" y="206" width="18" height="30" rx="4" fill="#4C5729"/><rect x="182" y="206" width="18" height="30" rx="4" fill="#4C5729"/>
-    <rect x="132" y="240" width="76" height="14" rx="4" fill="#3A3326"/>`)}
-  ${Z("pistola", `<rect x="207" y="236" width="14" height="16" rx="3" fill="#48484A"/><rect x="205" y="246" width="20" height="48" rx="6" fill="#2C2C2E"/><path d="M200 300h30" stroke="#2C2C2E" stroke-width="4" stroke-linecap="round"/>`)}
-  ${Z("casco", `<path d="M138 92c0-32 14-42 32-42s32 10 32 42c-6-6-16-10-32-10s-26 4-32 10z" fill="#4F5B3A"/><rect x="163" y="56" width="14" height="10" rx="3" fill="#2C2C2E"/><rect x="196" y="72" width="6" height="16" rx="2" fill="#3A3A3C"/><rect x="138" y="72" width="6" height="16" rx="2" fill="#3A3A3C"/>`)}
-  ${Z("gafas", `<rect x="146" y="84" width="48" height="16" rx="8" fill="#2C2C2E"/><rect x="150" y="87" width="40" height="10" rx="5" fill="#5AC8FA" opacity=".9"/>`)}
-  ${Z("radio", `<circle cx="141" cy="99" r="9" fill="#2C2C2E"/><rect x="194" y="150" width="14" height="28" rx="3" fill="#2C2C2E"/><path d="M204 150l8-38" stroke="#2C2C2E" stroke-width="3" stroke-linecap="round"/>`)}
-  ${Z("ropa", `<path d="M130 150l-12 54 41 29 M210 150l30 22-9 24" fill="none" stroke="#A89668" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`)}
-  ${Z("replica", `<path d="M92 196l36 4v14l-32 8z" fill="#2C2C2E"/><rect x="126" y="201" width="16" height="8" fill="#2C2C2E"/><rect x="140" y="196" width="60" height="18" rx="3" fill="#3A3A3C"/>
-    <path d="M168 214h14l4 32-14 2z M150 214h10l-4 22-10-2z" fill="#2C2C2E"/><rect x="200" y="195" width="58" height="16" rx="3" fill="#3A3A3C"/><path d="M208 199h44 M208 203h44 M208 207h44" stroke="#2C2C2E" stroke-width="1.5"/><rect x="258" y="201" width="12" height="5" fill="#2C2C2E"/>`, 'transform="rotate(-14 190 205)"')}
-  ${Z("mira", `<rect x="160" y="189" width="6" height="8" fill="#2C2C2E"/><rect x="180" y="189" width="6" height="8" fill="#2C2C2E"/><rect x="148" y="178" width="48" height="13" rx="6.5" fill="#1C1C1E"/><rect x="192" y="180" width="5" height="9" rx="2" fill="#5AC8FA"/>`, 'transform="rotate(-14 190 205)"')}
-  ${Z("linterna", `<rect x="222" y="211" width="24" height="9" rx="3" fill="#1C1C1E"/><rect x="246" y="212" width="3" height="7" fill="#FFD60A"/>`, 'transform="rotate(-14 190 205)"')}
-  ${Z("bocacha", `<rect x="270" y="197" width="42" height="12" rx="4" fill="#48484A"/><path d="M280 197v12 M290 197v12 M300 197v12" stroke="#3A3A3C" stroke-width="1.5"/>`, 'transform="rotate(-14 190 205)"')}
-  ${Z("guantes", `<circle cx="159" cy="233" r="10" fill="#2C2C2E"/><circle cx="231" cy="196" r="10" fill="#2C2C2E"/><rect x="140" y="348" width="27" height="32" rx="9" fill="#3A3A3C"/><rect x="173" y="348" width="27" height="32" rx="9" fill="#3A3A3C"/>`)}
-  ${Z("mochila", `<path d="M282 420l18-40 72 4 8 40z" fill="#6E5E4B"/><rect x="294" y="382" width="14" height="9" rx="2" fill="#FF6B00"/><rect x="292" y="388" width="18" height="42" rx="5" fill="#F2F2F7" stroke="#C7C7CC"/>
-    <rect x="320" y="386" width="8" height="8" rx="1" fill="#8E8E93"/><rect x="314" y="392" width="20" height="38" rx="6" fill="#2E7D32"/><rect x="338" y="404" width="26" height="15" rx="3" fill="#1C1C1E"/><path d="M362 410q8-2 10 8" fill="none" stroke="#FF3B30" stroke-width="2"/>
-    <path d="M366 396h10l4 32-10 1z" fill="#3A3A3C"/><path d="M276 420h108q6 0 6 8v66q0 10-10 10h-96q-10 0-10-10v-66q0-8 2-8z" fill="#7D6B57"/><rect x="296" y="450" width="64" height="36" rx="7" fill="#6E5E4B"/><path d="M300 420v80 M356 420v80" stroke="#5E4F3E" stroke-width="3"/>`)}
-</svg>${fans}</div></div>`;
+      return `<div class="equipo"><div class="equipo-txt"><h3>${L("Equípate pieza a pieza", "Gear up piece by piece")}</h3><p class="s">${L("Deja el ratón sobre el casco, la réplica, la mochila… y se abren sus categorías. En el móvil, tócalas.", "Rest your mouse on the helmet, the replica, the backpack… and its categories fan out. On mobile, tap them.")}</p></div>
+        <div class="soldado foto"><img src="${esc(recurso(S.foto))}" alt="${L("Jugador de airsoft equipado", "Fully kitted airsoft player")}" width="${+S.ancho || 800}" height="${+S.alto || 1080}" loading="eager">${puntos}${fans}</div></div>`;
     }
 
     function pagInicio(q, orden) {

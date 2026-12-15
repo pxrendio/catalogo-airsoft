@@ -29,3 +29,8 @@ window.CONFIG = {
     }
   ]
 };
+
+// Menú del soldado en la portada: pon aquí la foto (en la carpeta img/) y dónde está cada pieza, en % de la foto [x, y].
+// Mientras no haya foto, la portada no lo muestra.
+window.CONFIG.soldado = null;
+// Ejemplo: window.CONFIG.soldado = { foto: "img/soldado.webp", ancho: 1200, alto: 1600, puntos: { casco: [50, 12], gafas: [52, 18], radio: [60, 28], chaleco: [50, 38], replica: [70, 45], mira: [62, 38], linterna: [78, 47], bocacha: [90, 42], pistola: [62, 55], guantes: [40, 50], ropa: [45, 75], mochila: [85, 88] } };
