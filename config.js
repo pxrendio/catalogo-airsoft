@@ -16,14 +16,16 @@ window.CONFIG = {
   // formularios avisan de que aún no se pueden enviar propuestas.
   urlHoja: "https://script.google.com/macros/s/AKfycbx0gtoKCA8t_pI3ruhLw_blzTc5DJz44KjI-g0p33wrbDuYWKv7KORe0LXy0nAXWWiB/exec",
 
-  // Tiendas que salen en "Dónde comprar" de TODAS las fichas.
-  // {q} se sustituye por el nombre del producto (para enlaces de búsqueda).
+  // Tiendas con código propio. Salen en «Códigos de descuento» y SOLO en las fichas
+  // de los productos que pongas en «productos» (los que esa tienda vende de verdad).
   tiendasGlobales: [
     {
       nombre: "AirsoftZone",
       url: "https://www.airsoftzone.com/",
       codigo: "AIRSOFTSP",
-      nota: "8 % de descuento en toda la tienda"
+      nota: "8 % de descuento en toda la tienda",
+      // Solo sale en «Dónde encontrarlo» de estos productos (que sí vende). En «Códigos de descuento» sale siempre.
+      productos: ["g-g-sr25-s-e2-apc-m-lok"]
     }
   ]
 };

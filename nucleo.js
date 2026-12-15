@@ -334,6 +334,8 @@
         intro: L(`Réplicas y piezas que comparten plataforma «${nombre}». Es una guía orientativa: comprueba siempre medidas y versiones antes de comprar, y si algo no encaja, avísanos desde la ficha.`, `Replicas and parts that share the "${nombre}" platform. It's a guide only: always check sizes and versions before buying, and if something doesn't fit, tell us from the product page.`) });
     }
 
+    // Tiendas de config: solo salen en las fichas que tengan en su lista «productos» (nunca por defecto)
+    const globalesDe = (p) => (CFG.tiendasGlobales || []).filter((t) => (t.productos || []).includes(p.id));
     function pagProducto(id) {
       const p = D.porId[id]; if (!p) return null;
       const n = p.opiniones.length;
@@ -342,7 +344,7 @@
       const utilidad = utiles.length ? utiles.reduce((a, o) => a + +o.utilidad, 0) / utiles.length : 0;
       const grupos = compatibles(p);
       const num = (t) => parseFloat(String(t.precio || "").replace(/[^\d,.]/g, "").replace(",", ".")) || 1e9;
-      const tiendas = [...(CFG.tiendasGlobales || []), ...p.tiendas.slice().sort((a, b) => num(a) - num(b))];
+      const tiendas = [...globalesDe(p), ...p.tiendas.slice().sort((a, b) => num(a) - num(b))];
       const listaCompat = Object.values(grupos).flatMap((m) => [...m.values()].map((x) => x.o.nombre)).slice(0, 6);
       const prosTop = p.opiniones.map((o) => o.pros).filter(Boolean).slice(-2);
       const mig = [[CAT(p.categoria), "c/" + p.catSlug + "/"], ...(p.sistema ? [[V(p.sistema), "c/" + p.catSlug + "/" + slug(p.sistema) + "/"]] : []), [p.nombre, null]];
@@ -350,12 +352,12 @@
       const preguntas = EN ? [
         [`What do players think of the ${p.nombre}?`, n ? `It averages ${p.media.toFixed(1)} out of 5 from ${plural(n, "rating")}.${prosTop.length ? " Most liked: " + prosTop.join("; ") + "." : ""}` : `No ratings yet. If you've used it, you can leave yours without signing up.`],
         [`What is the ${p.nombre} compatible with?`, listaCompat.length ? `Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.` : `No compatible parts listed yet. You can suggest one from this page.`],
-        [`Where to buy the ${p.nombre}?`, `You can find it at ${tiendas.map((t) => t.nombre + (t.codigo ? " (code " + t.codigo + ")" : "")).join(", ")}.`],
+        ...(tiendas.length ? [[`Where to buy the ${p.nombre}?`, `You can find it at ${tiendas.map((t) => t.nombre + (t.codigo ? " (code " + t.codigo + ")" : "")).join(", ")}.`]] : []),
         ...(p.sistema && SIS[p.sistema] ? [[`What system does the ${p.nombre} use?`, `It's ${SIS[p.sistema]}.`]] : [])
       ] : [
         [`¿Qué opinan los jugadores de ${p.nombre}?`, n ? `Tiene una media de ${p.media.toFixed(1)} sobre 5 con ${plural(n, "opinión", "opiniones")}.${prosTop.length ? " Lo más valorado: " + prosTop.join("; ") + "." : ""}` : `Todavía no tiene opiniones. Si la has usado, puedes dejar la tuya sin registrarte.`],
         [`¿Con qué es compatible ${p.nombre}?`, listaCompat.length ? `Según su plataforma (${plats}), es compatible con ${listaCompat.join(", ")}, entre otros. Comprueba siempre medidas y versiones.` : `Aún no hay compatibilidades registradas. Puedes proponer una desde esta ficha.`],
-        [`¿Dónde comprar ${p.nombre}?`, `Puedes buscarla en ${tiendas.map((t) => t.nombre + (t.codigo ? " (código " + t.codigo + ")" : "")).join(", ")}.`],
+        ...(tiendas.length ? [[`¿Dónde comprar ${p.nombre}?`, `Puedes buscarla en ${tiendas.map((t) => t.nombre + (t.codigo ? " (código " + t.codigo + ")" : "")).join(", ")}.`]] : []),
         ...(p.sistema && SISTEMAS[p.sistema] ? [[`¿Qué sistema usa ${p.nombre}?`, `Es ${SISTEMAS[p.sistema]}.`]] : [])
       ];
       const desc = (EN
@@ -418,7 +420,7 @@
             ${p.plataformas.length ? `<div><dt>${L("Plataforma", "Platform")}</dt><dd>${p.plataformas.map((x) => `<a href="${href("compatibles/" + x + "/")}">${esc(PLATN(x))}</a>`).join("<br>")}</dd></div>` : ""}
           </dl><p class="nota">${L("Compatibilidades orientativas: comprueba medidas y versiones antes de comprar.", "Compatibility is a guide only: check sizes and versions before buying.")}</p>`)}
           <section class="sec donde"><div class="sec-cab"><h2>${L("Dónde encontrarlo", "Where to find it")}</h2></div>
-            <p class="discreto">${tiendas.map((t) => `${urlSegura(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener sponsored">${esc(t.nombre)}</a>` : esc(t.nombre)}${t.precio ? ` (${esc(t.precio)})` : ""}${t.codigo ? ` · ${L("código", "code")} <span class="codigo">${esc(t.codigo)}</span>` : ""}`).join(" · ")}</p>
+            <p class="discreto">${tiendas.length ? "" : L("Aún no hay tiendas para este producto.", "No shops listed for this product yet.")}${tiendas.map((t) => `${urlSegura(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener sponsored">${esc(t.nombre)}</a>` : esc(t.nombre)}${t.precio ? ` (${esc(t.precio)})` : ""}${t.codigo ? ` · ${L("código", "code")} <span class="codigo">${esc(t.codigo)}</span>` : ""}`).join(" · ")}</p>
             <details class="hoja"><summary>${L("Añadir tienda o código", "Add a shop or code")}</summary>${formTienda(p)}</details></section>
           ${faq(preguntas)}`
       };
@@ -546,7 +548,7 @@
     // ---------- capa para IA: cada ficha en Markdown limpio ----------
     function markdown(p) {
       const g = compatibles(p);
-      const tiendas = [...(CFG.tiendasGlobales || []), ...p.tiendas];
+      const tiendas = [...globalesDe(p), ...p.tiendas];
       const L = [`# ${p.nombre}`, "", `> ${p.descripcion || p.nombre} Ficha del catálogo de airsoft en español ${nombreWeb}.`, "",
         `- Marca: ${p.marca}`, `- Categoría: ${p.categoria}`, ...(p.sistema ? [`- Sistema: ${p.sistema}${SISTEMAS[p.sistema] ? " (" + SISTEMAS[p.sistema] + ")" : ""}`] : []),
         ...(p.material ? [`- Material: ${p.material}`] : []), ...(p.color ? [`- Color: ${p.color}`] : []),
@@ -555,7 +557,7 @@
         `- URL: ${absoluta("p/" + p.id + "/")}`, ""];
       if (p.reviews.length) L.push("## Reviews en vídeo", ...p.reviews.map((v) => `- ${video(v.url).red}${v.autor ? " · " + v.autor : ""}: ${v.url}`), "");
       if (p.opiniones.length) L.push("## Opiniones de jugadores", ...p.opiniones.slice(-20).map((o) => `- ${o.estrellas}/5${o.nivel ? " (" + o.nivel + ")" : ""}${o.pros ? ". A favor: " + o.pros : ""}${o.contras ? ". En contra: " + o.contras : ""}${o.texto ? ". " + o.texto : ""}`), "");
-      L.push("## Dónde comprar", ...tiendas.map((t) => `- ${t.nombre}${t.precio ? " · " + t.precio : ""}${t.codigo ? " · código " + t.codigo : ""}${t.nota ? " · " + t.nota : ""}${urlSegura(t.url) ? ": " + t.url : ""}`), "");
+      if (tiendas.length) L.push("## Dónde comprar", ...tiendas.map((t) => `- ${t.nombre}${t.precio ? " · " + t.precio : ""}${t.codigo ? " · código " + t.codigo : ""}${t.nota ? " · " + t.nota : ""}${urlSegura(t.url) ? ": " + t.url : ""}`), "");
       const comp = Object.entries(g);
       if (comp.length) L.push("## Compatible con", ...comp.map(([cat, m]) => `- ${cat}: ${[...m.values()].slice(0, 12).map(({ o, nota }) => `${o.nombre} (${nota})`).join("; ")}`), "");
       const alt = parecidos(p); if (alt.length) L.push("## Alternativas", ...alt.map((o) => `- ${o.nombre}: ${absoluta("p/" + o.id + "/")}`), "");
