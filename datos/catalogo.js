@@ -305,6 +305,7 @@
     [GM, "Revision", "Gafas Sawfly", "Gafas", ["cabeza"], "Gafas de patilla certificadas."],
     [GM, "Wiley X", "Gafas Saber Advanced", "Gafas", ["cabeza"], "Gafas de patilla de uso militar."],
     [GM, "Swiss Eye", "Gafas Nighthawk Pro", "Gafas", ["cabeza"], "Gafas tácticas de patilla, montura negra."],
+    [GM, "SMP", "Mask", "Máscara", ["cabeza"], "Máscara de airsoft pensada para que no se empañen las gafas."],
     [GM, "Valken", "Gafas MI-7 Thermal", "Gafas", ["cabeza"], "Gafas cerradas con lente doble antivaho."],
     [GM, "Dye", "Máscara i5", "Máscara", ["cabeza"], "Máscara completa ventilada."],
     [GM, "Novritsch", "Máscara completa", "Máscara", ["cabeza"], "Máscara completa."],
@@ -451,6 +452,7 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "smp-mask", url: "https://www.youtube.com/shorts/2xNPtnzSLmo", autor: "Airsoftsp"},
     {producto: "pts-silenciador-m4sd-k", url: "https://www.youtube.com/shorts/76lJggenU2g", autor: "Airsoftsp"},
     {producto: "pts-griffin-taper-mount-flash-hider", url: "https://www.youtube.com/shorts/76lJggenU2g", autor: "Airsoftsp"},
     {producto: "swiss-eye-gafas-nighthawk-pro", url: "https://www.youtube.com/shorts/Rz5hbbxfhqY", autor: "Airsoftsp"},

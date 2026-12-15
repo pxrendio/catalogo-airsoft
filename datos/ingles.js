@@ -216,6 +216,7 @@
     "swiss-eye-gafas-nighthawk-pro": ["Nighthawk Pro glasses", "Tactical shooting glasses, black frame."],
     "pts-griffin-taper-mount-flash-hider": [null, "Black flash hider with Griffin taper mount, for PTS's M4SD-K suppressor."],
     "pts-silenciador-m4sd-k": ["M4SD-K suppressor", "Short PTS suppressor that fits over the Griffin Taper Mount flash hider."],
+    "smp-mask": ["SMP Mask", "Airsoft mask designed to keep your goggles from fogging up."],
     "brinyte-xp22-pro": [null, "Tactical rail-mounted weapon light."],
     "brinyte-t28-artemis": [null, "Zoomable handheld flashlight with white, green or red light."],
     "novritsch-ssx870": [null, "Novritsch spring shotgun."],
