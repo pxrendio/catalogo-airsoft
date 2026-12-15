@@ -257,3 +257,9 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .pie p { max-width: 640px; margin: 0 auto; }
 .pie-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; max-width: 900px; margin: 0 auto 14px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* compras en segundo plano: esto es para informarse */
+.donde .sec-cab h2 { font-size: 17px; color: var(--s1); }
+.discreto { font-size: 15px; color: var(--s1); }
+.discreto a { color: var(--s1); text-decoration: underline; text-decoration-color: var(--s2); text-underline-offset: 3px; }
+.discreto .codigo { font-size: 14px; color: var(--s1); }

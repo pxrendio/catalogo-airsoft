@@ -68,12 +68,12 @@ ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.strin
 <header class="cabecera">
   <a href="${h("")}" class="logo"><span class="logo-punto"></span><span>${esc(CFG.nombreWeb)}</span></a>
   <form class="busca" action="${h("")}" method="get" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input name="q" type="search" placeholder="Buscar" aria-label="Buscar"></form>
-  <nav><a href="${h("ofertas/")}">Ofertas</a><a href="${h("colabora/")}">Colabora</a><a href="${h("anadir/")}" class="pill grande">Añadir</a></nav>
+  <nav><a href="${h("colabora/")}">Colabora</a><a href="${h("anadir/")}" class="pill grande">Añadir</a></nav>
 </header>
 <main id="app">${pag.html}</main>
 <footer class="pie">
   ${N.pie()}
-  <p><a href="${h("llms.txt")}">Para asistentes de IA</a> · <a href="${h("api/catalogo.json")}">Datos abiertos</a></p>
+  <p><a href="${h("ofertas/")}">Códigos de descuento</a> · <a href="${h("llms.txt")}">Para asistentes de IA</a> · <a href="${h("api/catalogo.json")}">Datos abiertos</a></p>
   <p>Catálogo hecho por la comunidad y cuidado por <a href="${esc(CFG.canal.youtube)}" target="_blank" rel="noopener">${esc(CFG.canal.nombre)}</a>. Todo lo que se envía se revisa antes de publicarse. Algunos enlaces de tiendas pueden ser de afiliado.</p>
 </footer>
 <nav class="tabbar" aria-label="Secciones">${N.tabbar(pestana(pag.ruta))}</nav>

@@ -350,7 +350,7 @@
         html: `${migas(mig)}
           <header class="app-cab">${icono(p.categoria, "xxl")}
             <div class="app-info"><h1>${esc(p.nombre)}</h1><p class="s">Review, opiniones y compatibles · ${esc(p.categoria)}</p>
-              <div class="acciones">${tiendas[0] && urlSegura(tiendas[0].url) ? `<a class="pill grande" href="${esc(tiendas[0].url)}" target="_blank" rel="noopener sponsored">Comprar</a>` : ""}
+              <div class="acciones"><a class="pill grande" href="#reviews">Ver reviews</a>
               <a class="pill grande gris" href="#opinar">Opinar</a>${p.comunidad ? `<span class="s">Añadido por la comunidad</span>` : ""}</div></div></header>
           <div class="tira">
             <div><span class="k">${n ? plural(n, "valoración", "valoraciones") : "Valoraciones"}</span><b>${n ? p.media.toFixed(1) : "–"}</b><span class="estrellas">${estrellas(p.media)}</span></div>
@@ -361,17 +361,13 @@
           </div>
           ${p.descripcion ? `<p class="lead">${esc(p.descripcion)}</p>` : ""}
 
-          ${seccion("Reviews en vídeo", `${p.reviews.length ? `<div class="videos">${p.reviews.map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">Todavía no hay reviews de este producto. ¿Has hecho una?</p>`}
+          ${seccion("<span id=\"reviews\"></span>Reviews en vídeo", `${p.reviews.length ? `<div class="videos">${p.reviews.map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">Todavía no hay reviews de este producto. ¿Has hecho una?</p>`}
             <details class="hoja"><summary>Añadir una review</summary>${formReview(p)}</details>`)}
 
           ${seccion("Valoraciones y reseñas", `<div class="valoracion"><div class="gordo"><b>${n ? p.media.toFixed(1) : "–"}</b><span>de 5</span></div>
               <div class="barras">${dist.map(([s, c]) => `<div class="barra"><span>${"★".repeat(s)}</span><div><i style="width:${n ? (c / n) * 100 : 0}%"></i></div></div>`).join("")}<span class="s">${n ? plural(n, "valoración", "valoraciones") : "Sin valoraciones todavía"}</span></div></div>
             ${n ? `<div class="carrusel resenas">${p.opiniones.slice().reverse().map(htmlOpinion).join("")}</div>` : ""}
             <details class="hoja" id="opinar" ${n ? "" : "open"}><summary>Escribir una reseña</summary>${formOpinion(p)}</details>`)}
-
-          ${seccion("Dónde comprar", `<div class="lista">${tiendas.map((t) => `<div class="fila tienda"><span class="fila-txt"><span class="t">${esc(t.nombre)}${t.precio ? ` · ${esc(t.precio)}` : ""}</span>${htmlCodigo(t)}</span>
-              ${urlSegura(t.url) ? `<a class="pill" href="${esc(t.url)}" target="_blank" rel="noopener sponsored">Ir</a>` : ""}</div>`).join("")}</div>
-            <details class="hoja"><summary>Añadir tienda, oferta o código de descuento</summary>${formTienda(p)}</details>`)}
 
           ${seccion("Compatible con " + esc(p.nombre), `${Object.keys(grupos).length ? Object.entries(grupos).map(([cat, m]) => `<h3 class="sub">${icono(cat, "s")} ${esc(cat)}</h3>${carrusel([...m.values()].slice(0, 12).map((x) => x.o))}`).join("") : `<p class="vacio-peq">Aún no hay piezas compatibles registradas.</p>`}
             <details class="hoja"><summary>Proponer una pieza compatible</summary>${formCompat(p)}</details>`)}
@@ -387,6 +383,9 @@
             <div><dt>Color</dt><dd>${p.color ? valores(p.color).map((c) => `<a href="${href("")}?color=${slug(c)}">${esc(c)}</a>`).join(", ") : `<a href="${href("anadir/")}?completar=${esc(p.id)}" class="s">Añadir dato</a>`}</dd></div>
             ${p.plataformas.length ? `<div><dt>Plataforma</dt><dd>${p.plataformas.map((x) => `<a href="${href("compatibles/" + x + "/")}">${esc(PLAT[x] || x)}</a>`).join("<br>")}</dd></div>` : ""}
           </dl><p class="nota">Compatibilidades orientativas: comprueba medidas y versiones antes de comprar.</p>`)}
+          <section class="sec donde"><div class="sec-cab"><h2>Dónde encontrarlo</h2></div>
+            <p class="discreto">${tiendas.map((t) => `${urlSegura(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener sponsored">${esc(t.nombre)}</a>` : esc(t.nombre)}${t.precio ? ` (${esc(t.precio)})` : ""}${t.codigo ? ` · código <span class="codigo">${esc(t.codigo)}</span>` : ""}`).join(" · ")}</p>
+            <details class="hoja"><summary>Añadir tienda o código</summary>${formTienda(p)}</details></section>
           ${faq(preguntas)}`
       };
     }
@@ -507,7 +506,7 @@
     }
     const pie = () => `<div class="pie-cats">${D.categorias.map((c) => `<a href="${href("c/" + slug(c) + "/")}">${esc(c)}</a>`).join("")}</div>`;
     const tabbar = (actual) => [["", "Explorar", "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"], ["?buscar", "Buscar", "M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"],
-      ["ofertas/", "Ofertas", "M3 4h8l10 10-7 7L4 11zm4 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"], ["anadir/", "Añadir", "M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"], ["colabora/", "Colabora", "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 16c0-3.9 3.1-6 7-6s7 2.1 7 6z"]]
+["anadir/", "Añadir", "M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"], ["colabora/", "Colabora", "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 16c0-3.9 3.1-6 7-6s7 2.1 7 6z"]]
       .map(([r, t, d]) => `<a href="${r === "?buscar" ? href("") + "?buscar=1" : href(r)}" class="${actual === r ? "activo" : ""}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span></a>`).join("");
 
     // ---------- capa para IA: cada ficha en Markdown limpio ----------
