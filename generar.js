@@ -62,8 +62,8 @@ ${pag.ruta.startsWith("p/") && !N.EN ? `<link rel="alternate" type="text/markdow
 ${pag.descripcion ? `<meta property="og:description" content="${esc(pag.descripcion)}">` : ""}
 <meta property="og:url" content="${esc(canon)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
+${o.enLinea ? `<script>${leer("tema.js")}</script>` : `<script src="${N.recurso("tema.js")}?v=${VERSION}"></script>`}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23ff6b00'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://i.ytimg.com">
@@ -74,7 +74,7 @@ ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.strin
 <header class="cabecera">
   <a href="${h("")}" class="logo"><span class="logo-punto"></span><span>${esc(CFG.nombreWeb)}</span></a>
   <form class="busca" action="${h("")}" method="get" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input name="q" type="search" placeholder="${L("Buscar", "Search")}" aria-label="${L("Buscar", "Search")}"></form>
-  <nav><a href="${N.hrefOtro(ruta)}" class="idioma" hreflang="${N.EN ? "es" : "en"}" lang="${N.EN ? "es" : "en"}" title="${N.EN ? "Ver en español" : "View in English"}">${N.EN ? "ES" : "EN"}</a><a href="${h("colabora/")}">${L("Colabora", "Contribute")}</a><a href="${h("anadir/")}" class="pill grande">${L("Añadir", "Add")}</a></nav>
+  <nav><button type="button" class="tema" aria-label="${L("Cambiar modo claro / noche", "Toggle light / dark mode")}" title="${L("Modo claro / noche", "Light / dark mode")}"><svg class="luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sol" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-1-5h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg></button><a href="${N.hrefOtro(ruta)}" class="idioma" hreflang="${N.EN ? "es" : "en"}" lang="${N.EN ? "es" : "en"}" title="${N.EN ? "Ver en español" : "View in English"}">${N.EN ? "ES" : "EN"}</a><a href="${h("colabora/")}">${L("Colabora", "Contribute")}</a><a href="${h("anadir/")}" class="pill grande">${L("Añadir", "Add")}</a></nav>
 </header>
 <main id="app">${pag.html}</main>
 <footer class="pie">
@@ -124,7 +124,7 @@ function escribir(rel, contenido) {
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   escribir("404.html", documento(N, { ruta: "", titulo: "Página no encontrada · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto" }));
-  for (const f of ["estilos.css", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js"]) escribir(f, leer(f));
+  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js"]) escribir(f, leer(f));
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
 
   const prioridad = (r) => (r === "" ? "1.0" : r.startsWith("c/") ? "0.9" : r.startsWith("p/") ? "0.8" : "0.6");

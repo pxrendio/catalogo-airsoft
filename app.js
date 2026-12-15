@@ -307,3 +307,10 @@
     }).catch((e) => console.warn("No se pudo leer la hoja", e));
   }
 })();
+
+// ---------- botón modo claro / noche ----------
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".tema"); if (!b) return;
+  const claro = document.documentElement.classList.toggle("claro");
+  try { localStorage.setItem("tema", claro ? "claro" : "noche"); } catch (err) {}
+});
