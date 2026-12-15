@@ -379,7 +379,7 @@
             <div><dt>Modelo</dt><dd>${esc(p.modelo)}</dd></div>
             <div><dt>Categoría</dt><dd><a href="${href("c/" + p.catSlug + "/")}">${esc(p.categoria)}</a></dd></div>
             ${p.sistema ? `<div><dt>Sistema</dt><dd>${esc(p.sistema)}</dd></div>` : ""}
-            <div><dt>Material</dt><dd>${p.material ? `<a href="${href("")}?material=${slug(valores(p.material)[0])}">${esc(p.material)}</a>` : `<a href="${href("anadir/")}?completar=${esc(p.id)}" class="s">Añadir dato</a>`}</dd></div>
+            <div><dt>Material</dt><dd>${p.material ? valores(p.material).map((m) => `<a href="${href("")}?material=${slug(m)}">${esc(m)}</a>`).join(", ") : `<a href="${href("anadir/")}?completar=${esc(p.id)}" class="s">Añadir dato</a>`}</dd></div>
             <div><dt>Color</dt><dd>${p.color ? valores(p.color).map((c) => `<a href="${href("")}?color=${slug(c)}">${esc(c)}</a>`).join(", ") : `<a href="${href("anadir/")}?completar=${esc(p.id)}" class="s">Añadir dato</a>`}</dd></div>
             ${p.plataformas.length ? `<div><dt>Plataforma</dt><dd>${p.plataformas.map((x) => `<a href="${href("compatibles/" + x + "/")}">${esc(PLAT[x] || x)}</a>`).join("<br>")}</dd></div>` : ""}
           </dl><p class="nota">Compatibilidades orientativas: comprueba medidas y versiones antes de comprar.</p>`)}
