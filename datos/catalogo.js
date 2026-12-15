@@ -208,6 +208,7 @@
     [P, "Umarex / VFC", "Glock 17 Gen 5", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Glock licenciada."],
     [P, "Umarex", "Walther PPQ", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "PPQ licenciada."],
     [P, "Elite Force / Umarex", "1911 Tac", "CO2", ["hopup-gbb-pistola"], "1911 de CO2."],
+    [P, "ARES", "Revólver APR-002 3,5\"", "CO2", [], "Revólver de CO2 con cañón de 3,5 pulgadas, acabado plata."],
     [P, "ASG", "CZ Shadow 2", "CO2", ["hopup-gbb-pistola"], "Pistola de competición de CO2."],
     [P, "ASG", "CZ 75", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "CZ 75 de gas."],
     [P, "Tokyo Marui", "Desert Eagle .50AE", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Desert Eagle de gas."],
@@ -426,6 +427,7 @@
 
   // Tiendas puestas a mano (enlaces de Aprende Airsoft)
   const TIENDAS = {
+    "ares-revolver-apr-002-3-5": [{ nombre: "HobbyExpert", url: "https://www.hobbyexpert.es/replica-co2-revolver-ares-apr-002-3-5-plata" }],
     "ares-kit-hpa-m4-con-gearbox-v2-completa": [{ nombre: "HobbyExpert", url: "https://www.hobbyexpert.es/hpa-kit-m4-ares-complete-gearbox-v2-with-hpa-engine-negro" }],
     "goyojo-gtd215-visor-termico": [{ nombre: "Goyojo (tienda oficial)", url: "https://goyojooptics.com/?ref=vbeternt", nota: "22 % de descuento de Navidad (enlace de afiliado)", caduca: "2027-01-01" }]
   };
@@ -454,6 +456,7 @@
     {producto: "poseidon-avenger-qrf", url: "https://www.youtube.com/shorts/6S6gTacF2jg", autor: "Airsoftsp"},
     {producto: "brinyte-xp22-pro", url: "https://www.youtube.com/shorts/1gkFrWYm1VA", autor: "Airsoftsp"},
     {producto: "acetech-brighter-c", url: "https://www.youtube.com/shorts/ciWP9Zrd5dA", autor: "Airsoftsp"},
+    {producto: "ares-revolver-apr-002-3-5", url: "https://www.youtube.com/shorts/qCt9-K7txoc", autor: "Airsoftsp"},
     {producto: "ares-kit-hpa-m4-con-gearbox-v2-completa", url: "https://www.youtube.com/shorts/3MWfjpPZ8PY", autor: "Airsoftsp"},
   ];
 
