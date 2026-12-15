@@ -28,7 +28,7 @@
     "1911-tm": "1911 de gas (patrón Tokyo Marui)",
     "m9-tm": "M9 / 92F de gas (patrón Tokyo Marui)",
     "hopup-gbb-pistola": "Goma hop-up de pistola GBB estándar",
-    "gas-gbb": "Réplicas de gas (green gas / propano)",
+    "gas-gbb": "Réplicas de gas (green gas)",
     "hpa": "Sistemas HPA (aire comprimido)",
     "hpa-pistola": "Pistolas GBB adaptables a HPA",
     "rail-picatinny": "Raíl Picatinny / 20 mm",
@@ -276,7 +276,7 @@
     [BG, "Bioval", "Bolas 0,30 g bio", "Bolas", [], "Bolas biodegradables."],
     [BG, "Nuprol", "Green gas 2.0", "Gas", ["gas-gbb"], "Gas para réplicas de gas."],
     [BG, "Abbey", "Predator Ultra Performance", "Gas", ["gas-gbb"], "Gas de alta presión."],
-    [BG, "Varios", "Adaptador de propano", "Gas", ["gas-gbb"], "Para cargar con bombona de propano."],
+    [BG, "Varios", "Adaptador de propano", "Gas", ["gas-gbb"], "Para cargar con bombona de propano. Úsalo solo si el fabricante de tu réplica lo admite y añade aceite de silicona."],
     [BG, "Varios", "Cápsulas CO2 12 g", "Gas", [], "Para réplicas de CO2."],
     [BG, "ACM", "Bolas trazadoras", "Bolas", [], "Brillan con unidad trazadora."],
     // ---- HPA ----

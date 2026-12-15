@@ -15,8 +15,8 @@
   const SISTEMAS = {
     "AEG": "eléctrico (AEG): funciona con batería y un gearbox con motor, pistón y muelle",
     "AEP": "eléctrico de pistola (AEP): batería pequeña, ideal para empezar o para jugar con frío",
-    "GBB": "de gas con retroceso (GBB): usa green gas o propano y la corredera o el cerrojo se mueve al disparar",
-    "Gas": "de gas: usa green gas o propano",
+    "GBB": "de gas con retroceso (GBB): usa green gas y la corredera o el cerrojo se mueve al disparar",
+    "Gas": "de gas: usa green gas",
     "CO2": "de CO2: usa cápsulas de 12 g, rinde bien con frío",
     "Muelle": "de muelle: se arma a mano en cada disparo, muy fiable y preciso",
     "HPA": "de aire comprimido (HPA): una botella externa alimenta un motor neumático, muy regular"
