@@ -284,6 +284,7 @@
     [I, "Action Army", "Kit de muelle y guía VSR", "Muelle", ["vsr10"], "Mejoras de cilindro para VSR."],
     [I, "Laylax", "Recoil spring / muelles para GBB", "GBB", ["glock-tm", "hicapa-tm"], "Muelles de corredera para pistolas."],
     // ---- Miras ----
+    [O, "PTS", "Unity Tactical FAST MRDS Mount", "Montura", ["rail-picatinny"], "Montura elevada FAST de Unity Tactical (licencia PTS) para mini punto rojo."],
     [O, "Vector Optics", "Maverick 1x22 punto rojo", "Óptica", ["rail-picatinny"], "Punto rojo económico y fiable."],
     [O, "Holosun", "HS403B (para airsoft, réplica legal)", "Óptica", ["rail-picatinny"], "Punto rojo compacto."],
     [O, "Aim-O", "Réplica EOTech 552", "Óptica", ["rail-picatinny"], "Holográfico tipo EOTech."],
@@ -458,6 +459,7 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "pts-unity-tactical-fast-mrds-mount", url: "https://www.youtube.com/shorts/EzKkxAODR6c", autor: "Airsoftsp"},
     {producto: "aimwin-wl10-gl", url: "https://www.youtube.com/shorts/tpf3xsBz8xI", autor: "Airsoftsp"},
     {producto: "poseidon-orion-2", url: "https://www.youtube.com/shorts/5jxafmjkMdw", autor: "Airsoftsp"},
     {producto: "pts-sidearm-magazine", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},

@@ -222,6 +222,7 @@
     "pts-sidearm-magazine": [null, "PTS Sidearm Magazine."],
     "poseidon-orion-2": [null, "Second version of the Poseidon Orion gas pistol."],
     "aimwin-wl10-gl": [null, "Compact weapon light with green laser for pistol or Picatinny rail (900 lumens per the maker)."],
+    "pts-unity-tactical-fast-mrds-mount": [null, "Raised Unity Tactical FAST mount (PTS licence) for mini red dots."],
     "brinyte-xp22-pro": [null, "Tactical rail-mounted weapon light."],
     "brinyte-t28-artemis": [null, "Zoomable handheld flashlight with white, green or red light."],
     "novritsch-ssx870": [null, "Novritsch spring shotgun."],
