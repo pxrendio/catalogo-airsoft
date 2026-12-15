@@ -41,7 +41,8 @@
     if (sel) sel.onchange = (e) => { orden = e.target.value; pintar(true); };
     // Vídeos de YouTube: se cargan al pulsar (la página va mucho más rápida)
     main.querySelectorAll("button.yt").forEach((b) => b.onclick = () => {
-      b.outerHTML = `<iframe src="${esc(b.dataset.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Review"></iframe>`;
+      b.parentElement.classList.add("cargado"); if (b.classList.contains("emb")) b.parentElement.parentElement.classList.add("ancho");
+      b.outerHTML = `<iframe src="${esc(b.dataset.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no" title="Review"></iframe>`;
     });
     main.querySelectorAll(".selector-estrellas").forEach((s) => {
       const input = s.parentElement.querySelector(`input[name="${s.dataset.campo}"]`);

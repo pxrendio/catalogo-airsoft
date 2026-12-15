@@ -140,15 +140,19 @@
       if (/facebook\.com|fb\.watch/.test(u)) return { red: "Facebook", vertical: false, src: "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(u) };
       return { red: L("Vídeo", "Video"), enlace: true };
     }
+    // Orden en la ficha: primero las reviews largas (horizontales), luego Shorts, luego TikTok/Instagram
+    const pesoVideo = (v) => { const i = video(v.url); return i.enlace ? 4 : !i.vertical ? 0 : i.yt ? 1 : 2; };
     function htmlVideo(v, p) {
       const i = video(v.url);
       const pie = `<p class="video-pie">${esc(i.red)}${v.autor ? " · " + esc(v.autor) : ""}</p>`;
       const alt = L("Review de ", "Review of ") + p.nombre + (v.autor ? L(" por ", " by ") + v.autor : "");
       if (i.enlace) return `<div><a class="enlace-video" href="${esc(v.url)}" target="_blank" rel="noopener nofollow">▶ ${esc(alt)}</a></div>`;
-      const caja = i.vertical ? "vertical" : "horizontal";
+      const red = slug(i.red);
+      const caja = (i.vertical ? "vertical" : "horizontal") + " " + red;
+      // Todo se carga al pulsar: la página va rápida y las fichas quedan limpias (sin barras ni recortes de Instagram/TikTok)
       const dentro = i.yt
         ? `<button class="yt" data-src="https://www.youtube-nocookie.com/embed/${esc(i.yt)}?autoplay=1" aria-label="${L("Reproducir", "Play")} ${esc(alt)}"><img src="https://i.ytimg.com/vi/${esc(i.yt)}/hqdefault.jpg" alt="${esc(alt)}" loading="lazy" width="480" height="360"><span class="play">▶</span></button>`
-        : `<iframe src="${esc(i.src)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(alt)}"></iframe>`;
+        : `<button class="yt emb" data-src="${esc(i.src)}" aria-label="${L("Reproducir", "Play")} ${esc(alt)}"><span class="emb-red">${esc(i.red)}</span><span class="play">▶</span><span class="emb-txt">${esc(p.nombre)}</span></button>`;
       return `<div style="${i.vertical ? "" : "grid-column:1/-1"}"><div class="video ${caja}">${dentro}</div>${pie}</div>`;
     }
 
@@ -391,7 +395,7 @@
           </div>
           ${p.descripcion ? `<p class="lead">${esc(p.descripcion)}</p>` : ""}
 
-          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${p.reviews.length ? `<div class="videos">${p.reviews.map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews de este producto. ¿Has hecho una?", "No reviews of this product yet. Have you made one?")}</p>`}
+          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${p.reviews.length ? `<div class="videos">${p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews de este producto. ¿Has hecho una?", "No reviews of this product yet. Have you made one?")}</p>`}
             <details class="hoja"><summary>${L("Añadir una review", "Add a review")}</summary>${formReview(p)}</details>`)}
 
           ${seccion(L("Valoraciones y reseñas", "Ratings and reviews"), `<div class="valoracion"><div class="gordo"><b>${n ? p.media.toFixed(1) : "–"}</b><span>${L("de 5", "of 5")}</span></div>

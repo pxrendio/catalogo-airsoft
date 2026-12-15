@@ -191,6 +191,18 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .video .yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .video .play { position: absolute; inset: 0; margin: auto; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.85); color: #000;
   display: grid; place-items: center; font-size: 22px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* Instagram y TikTok: portada propia hasta que se pulsa */
+.video .emb { background: #111; color: #fff; }
+.video.instagram .emb { background: radial-gradient(circle at 30% 110%, #fdc468 0%, #df4996 45%, #7b3fe4 100%); }
+.video.tiktok .emb { background: linear-gradient(160deg, #111 55%, #25f4ee33 75%, #fe2c5544 100%), #111; }
+.video .emb-red { position: absolute; top: 12px; left: 14px; font-size: 13px; font-weight: 700; letter-spacing: .02em; opacity: .95; }
+.video .emb-txt { position: absolute; left: 14px; right: 14px; bottom: 14px; font-size: 15px; font-weight: 600; line-height: 1.25; }
+/* Al cargarlos ocupan su tamaño real (Instagram necesita ~330 px de ancho y su cabecera/pie) */
+.videos > .ancho { grid-column: span 2; max-width: 400px; width: 100%; justify-self: center; }
+@media (max-width: 520px) { .videos > .ancho { grid-column: 1 / -1; } }
+.video.cargado.instagram, .video.cargado.tiktok { aspect-ratio: auto; max-height: none; container-type: inline-size; background: var(--celda); }
+.video.cargado.instagram iframe { height: calc(100cqw * 16 / 9 + 200px); }
+.video.cargado.tiktok iframe { height: calc(100cqw * 16 / 9 + 150px); }
 .enlace-video { display: block; padding: 14px 16px; background: var(--celda); border-radius: var(--r); }
 
 .valoracion { display: flex; gap: 20px; align-items: center; margin-bottom: 14px; }
