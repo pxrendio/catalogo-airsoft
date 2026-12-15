@@ -64,7 +64,8 @@
     const absIdioma = (r, en) => sitio + (en ? "en/" : "") + r;
     const recurso = (f) => base + f; // css/js, siempre en la raíz
     let D = null;
-    const CATEGORIAS = [...new Set(BASE.productos.map((p) => p.categoria))]; // la gente solo puede elegir una de estas
+    const CAT_FIJAS = ["Accesorios impresos en 3D"]; // existen aunque aún no tengan productos
+    const CATEGORIAS = [...new Set([...BASE.productos.map((p) => p.categoria), ...CAT_FIJAS])]; // la gente solo puede elegir una de estas
 
     // ---------- datos ----------
     function construir(remoto) {
@@ -197,7 +198,7 @@
         if (EN && t) { if (t[0]) p.modelo = t[0]; if (t[1]) p.descripcion = t[1]; }
         p.nombre = (p.marca === "VARIOS" ? p.modelo : V(p.marca) + " " + p.modelo).trim(); // «Varios» no es una marca: no se pone delante
       });
-      const categorias = [...new Set(productos.map((p) => p.categoria))];
+      const categorias = [...new Set([...productos.map((p) => p.categoria), ...CAT_FIJAS])];
       const marcas = {};
       productos.forEach((p) => { const s = slug(p.marca); if (s && p.marca !== "VARIOS") (marcas[s] = marcas[s] || { nombre: V(p.marca), n: 0 }).n++; });
       // Votos «¿Cuál elegirías?»: { "a-vs-b": { a: 3, b: 5 } } (la Hoja los cuenta; aquí solo se validan)
@@ -319,6 +320,7 @@
       llave: "M21 6.5a5 5 0 0 1-6.6 4.7L6 19.6a2 2 0 0 1-2.8-2.8l8.4-8.4A5 5 0 0 1 17.5 2l-3 3 .5 3 3 .5z",
       bocacha: "M3 9h4v6H3zm5-1h9v8H8zm10 2h3v4h-3zM10 10v4h1v-4zm3 0v4h1v-4z",
       mas: "M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z",
+      cubo: "M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v6.6l-6-3.4zm8 10v-6.6l6-3.4v6.6z",
       gafas: "M2 8h20v4a4 4 0 0 1-4 4h-2.6l-2-2.6h-2.8l-2 2.6H6a4 4 0 0 1-4-4zm3 2v2a1.6 1.6 0 0 0 1.6 1.6H9l1-1.6H5zm9 0 1 1.6v.4h2.4A1.6 1.6 0 0 0 19 12v-2z",
       casco: "M12 4a9 9 0 0 1 9 9v3h-4.5v-3h-2v5H3v-5a9 9 0 0 1 9-9z",
       mochila: "M9 3h6v2h.5A3.5 3.5 0 0 1 19 8.5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8.5A3.5 3.5 0 0 1 8.5 5H9zm-1 9v2h8v-2z",
@@ -332,7 +334,7 @@
       "Guantes y protecciones": ["escudo", "#30B0C7"], "Gafas y máscaras": ["gafas", "#5AC8FA"], "Cascos": ["casco", "#4F5B3A"],
       "Mochilas, fundas y maletines": ["mochila", "#7D6B57"], "Pistoleras": ["pistolera", "#C0392B"], "Chalecos, cinturones y portacargadores": ["chaleco", "#6B7B3A"], "Ropa y calzado": ["ropa", "#8C6E4A"],
       "Comunicaciones": ["radio", "#32ADE6"], "Bolas, gas y consumibles": ["bolas", "#00C7BE"], "HPA y adaptadores": ["botella", "#0A84FF"],
-      "Herramientas y mantenimiento": ["llave", "#636366"], "Bocachas, silenciadores y trazadoras": ["bocacha", "#3A3A3C"], "Otros accesorios": ["mas", "#AC8E68"]
+      "Herramientas y mantenimiento": ["llave", "#636366"], "Bocachas, silenciadores y trazadoras": ["bocacha", "#3A3A3C"], "Otros accesorios": ["mas", "#AC8E68"], "Accesorios impresos en 3D": ["cubo", "#00B3A4"]
     };
     const icono = (cat, clase) => { const [g, c] = CAT_ICONO[cat] || ["mas", "#8E8E93"];
       return `<span class="ico ${clase || ""}" style="--c:${c}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${G[g]}"/></svg></span>`; };
@@ -360,7 +362,7 @@
         <option value="reviews" ${orden === "reviews" ? "selected" : ""}>${L("Más reviews", "Most reviews")}</option>
         <option value="az" ${orden === "az" ? "selected" : ""}>A–Z</option></select></label>`;
     const top3 = (arr) => ordenar(arr).slice(0, 3).map((p) => p.nombre).join(", ");
-    const destacan = (arr) => (arr.some((p) => p.opiniones.length) ? L("Ahora mismo destacan ", "Current standouts: ") : L("Incluye modelos como ", "Includes models such as ")) + top3(arr) + ".";
+    const destacan = (arr) => !arr.length ? "" : (arr.some((p) => p.opiniones.length) ? L("Ahora mismo destacan ", "Current standouts: ") : L("Incluye modelos como ", "Includes models such as ")) + top3(arr) + ".";
     const seccion = (titulo, cuerpo, enlace) => `<section class="sec"><div class="sec-cab"><h2>${titulo}</h2>${enlace ? `<a href="${href(enlace[1])}">${esc(enlace[0])}</a>` : ""}</div>${cuerpo}</section>`;
     const faq = (pares) => seccion(L("Preguntas frecuentes", "FAQ"), `<div class="lista">${pares.map(([q, a]) => `<details class="pregunta"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`);
     const lupa = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>`;
@@ -523,7 +525,7 @@
     const GRUPOS = [
       ["replicas", ["Réplicas", "Replicas"], ["Fusiles, subfusiles, pistolas, francotirador…", "Rifles, SMGs, pistols, snipers…"], "Fusiles de asalto", ["Fusiles de asalto", "Subfusiles", "DMR y francotirador", "Pistolas", "Escopetas", "Lanzagranadas y granadas"]],
       ["equipo", ["Equipo y protección", "Gear and protection"], ["Gafas, cascos, chalecos, ropa…", "Goggles, helmets, vests, clothing…"], "Gafas y máscaras", ["Gafas y máscaras", "Cascos", "Guantes y protecciones", "Chalecos, cinturones y portacargadores", "Ropa y calzado", "Pistoleras", "Mochilas, fundas y maletines", "Comunicaciones"]],
-      ["mejoras", ["Piezas y mejoras", "Parts and upgrades"], ["Hop-up, cañones, internas, HPA…", "Hop-up, barrels, internals, HPA…"], "Piezas internas", ["Hop-up y cañones internos", "Piezas internas", "HPA y adaptadores", "Herramientas y mantenimiento"]],
+      ["mejoras", ["Piezas y mejoras", "Parts and upgrades"], ["Hop-up, cañones, internas, HPA, 3D…", "Hop-up, barrels, internals, HPA, 3D…"], "Piezas internas", ["Hop-up y cañones internos", "Piezas internas", "HPA y adaptadores", "Accesorios impresos en 3D", "Herramientas y mantenimiento"]],
       ["accesorios", ["Accesorios", "Accessories"], ["Miras, linternas, cargadores, bocachas…", "Optics, lights, magazines, muzzles…"], "Miras y ópticas", ["Miras y ópticas", "Linternas, láser y visión nocturna", "Cargadores", "Bocachas, silenciadores y trazadoras", "Otros accesorios"]],
       ["consumibles", ["Bolas, gas y baterías", "BBs, gas and batteries"], ["Lo que gastas cada partida", "What you use up every game"], "Bolas, gas y consumibles", ["Bolas, gas y consumibles", "Baterías y cargadores de batería"]]
     ];
@@ -591,7 +593,7 @@
       const arr = sisSlug ? todos.filter((p) => slug(p.sistema) === sisSlug) : todos;
       const sis = sisSlug ? (arr[0] || {}).sistema : "";
       if (sisSlug && !arr.length) return null;
-      const catMin = EN ? CAT(cat).toLowerCase() : cat.toLowerCase(), sisV = V(sis);
+      const catMin = (EN ? CAT(cat).toLowerCase() : cat.toLowerCase()).replace(/3d\b/, "3D"), sisV = V(sis);
       const h1 = L(sis ? `Mejores ${catMin} ${sis} de airsoft` : `Mejores ${catMin} de airsoft`, `Best airsoft ${sis ? sisV + " " : ""}${catMin}`);
       const anyo = new Date().getFullYear();
       const sisLinks = sistemasDe(todos);
@@ -601,8 +603,9 @@
         titulo: L(`${h1} (${anyo}): opiniones y reviews | ${nombreWeb}`, `${h1} (${anyo}): ratings and reviews | ${nombreWeb}`),
         descripcion: L(`Ranking de ${arr.length} ${catMin}${sis ? " " + sis : ""} de airsoft según las opiniones de los jugadores. Reviews en vídeo, puntos fuertes y flojos, dónde comprar y compatibilidades. ${destacan(arr)}`,
           `Ranking of ${arr.length} airsoft ${sis ? sisV + " " : ""}${catMin} based on player ratings. Video reviews, pros and cons, where to find them and compatible parts. ${destacan(arr)}`),
-        intro: L(`Lista de ${arr.length} ${catMin}${sis ? " " + sis : ""} ordenada por la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
+        intro: !arr.length ? L(`Todavía no hay ${catMin} en el catálogo. Si tienes o fabricas uno, añádelo y saldrá aquí.`, `No ${catMin} in the catalogue yet. If you own or make one, add it and it will show up here.`) : L(`Lista de ${arr.length} ${catMin}${sis ? " " + sis : ""} ordenada por la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
           `${arr.length} ${sis ? sisV + " " : ""}${catMin} sorted by community rating, with video reviews, pros and cons and compatible parts. ${destacan(arr)}${sis && SIS[sis] ? " System: " + SIS[sis] + "." : ""}`),
+        extra: cat === "Accesorios impresos en 3D" ? `<a class="promo" href="${href("anadir/")}"><span class="promo-t">${L("¿Diseñas o imprimes piezas en 3D?", "Do you design or print 3D parts?")}</span><span>${L("Sube tu adaptador, montura, pistolera o mejora impresa: elige la categoría «Accesorios impresos en 3D», pon dónde se compra o se descarga el archivo y para qué réplica es. Gratis y sin registro.", "List your printed adapter, mount, holster or upgrade: pick «3D printed accessories», add where to buy it or download the file and which replica it fits. Free, no sign-up.")}</span><span class="pill blanco">${L("Añadir", "Add")}</span></a>` : "",
         mig: [...(grupoDe(cat) ? [[L(...grupoDe(cat)[1]), "g/" + grupoDe(cat)[0] + "/"]] : []), ...(sis ? [[CAT(cat), "c/" + catSlug + "/"], [sisV, null]] : [[CAT(cat), null]])],
         filtrosHtml: sisLinks.length > 1 ? `<div class="segmento"><a class="${sis ? "" : "activo"}" href="${href("c/" + catSlug + "/")}">${L("Todos", "All")}</a>${sisLinks.map((s) => `<a class="${s === sis ? "activo" : ""}" href="${href("c/" + catSlug + "/" + slug(s) + "/")}">${esc(V(s))}</a>`).join("")}</div>` : ""
       });

@@ -14,7 +14,7 @@
     "Mochilas, fundas y maletines": "Backpacks, bags and cases", "Pistoleras": "Holsters", "Chalecos, cinturones y portacargadores": "Vests, belts and pouches", "Ropa y calzado": "Clothing and footwear",
     "Comunicaciones": "Comms", "Bolas, gas y consumibles": "BBs, gas and consumables", "HPA y adaptadores": "HPA and adapters",
     "Herramientas y mantenimiento": "Tools and maintenance", "Bocachas, silenciadores y trazadoras": "Muzzles, suppressors and tracers",
-    "Otros accesorios": "Other accessories"
+    "Otros accesorios": "Other accessories", "Accesorios impresos en 3D": "3D printed accessories"
   };
   const PLAT = {
     "aeg": "Electric replicas (AEG) in general", "m4-aeg": "AR-15 / M4 AEG (STANAG magazine)", "ak-aeg": "AK AEG", "g36-aeg": "G36 AEG",
