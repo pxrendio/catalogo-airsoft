@@ -60,6 +60,7 @@
     });
     activarComparador();
     activarBuilds();
+    activarSoldado();
     document.querySelectorAll('.busca input[name="q"]').forEach(activarBusqueda);
     if (main.querySelector('input[list="lista-productos"]') && !document.getElementById("lista-productos")) {
       const dl = document.createElement("datalist"); dl.id = "lista-productos";
@@ -100,6 +101,30 @@
           body: JSON.stringify({ tipo: "utiles", datos: { build: b.dataset.util }, _t: 9999 }) }); } catch (e) {}
       };
     });
+  }
+
+  // ---------- menú del soldado: el abanico empieza a abrirse si dejas el ratón un momento sobre la pieza ----------
+  function activarSoldado() {
+    const fig = main.querySelector(".soldado"); if (!fig) return;
+    let actual = null, espera = 0, cierre = 0, tactil = !matchMedia("(hover: hover)").matches;
+    const abrir = (k) => {
+      clearTimeout(cierre); actual = k;
+      fig.classList.toggle("enfoque", !!k);
+      fig.querySelectorAll(".zona").forEach((z) => z.classList.toggle("activo", z.dataset.zona === k));
+      fig.querySelectorAll(".abanico").forEach((f) => f.classList.toggle("abierto", f.dataset.zona === k));
+    };
+    const cerrarLuego = () => { clearTimeout(espera); clearTimeout(cierre); cierre = setTimeout(() => abrir(null), 300); };
+    fig.querySelectorAll(".zona").forEach((z) => {
+      z.addEventListener("mouseenter", () => { if (tactil) return; clearTimeout(cierre); clearTimeout(espera);
+        if (actual && actual !== z.dataset.zona) abrir(null);
+        espera = setTimeout(() => abrir(z.dataset.zona), 180); }); // hay que dejarlo un poco: pasar de largo no abre nada
+      z.addEventListener("mouseleave", () => { if (!tactil) cerrarLuego(); });
+      z.addEventListener("focus", () => { if (z.matches(":focus-visible")) abrir(z.dataset.zona); }); // solo con teclado
+      z.addEventListener("pointerdown", (e) => { tactil = e.pointerType !== "mouse"; });
+      z.addEventListener("click", (e) => { if (tactil && actual !== z.dataset.zona) { e.preventDefault(); clearTimeout(espera); abrir(z.dataset.zona); } });
+    });
+    fig.querySelectorAll(".abanico").forEach((f) => { f.addEventListener("mouseenter", () => clearTimeout(cierre)); f.addEventListener("mouseleave", cerrarLuego); });
+    document.addEventListener("click", (e) => { if (!fig.contains(e.target)) abrir(null); });
   }
 
   // ---------- búsqueda al escribir: sugerencias debajo de cualquier buscador ----------
