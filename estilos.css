@@ -352,3 +352,15 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
    Ensanchamos el iframe 1/0,703 y lo subimos 54 px para que solo se vea el vídeo; el resto queda fuera del recorte. */
 .video.recorte { position: relative; aspect-ratio: 9 / 16; max-height: none; --cab-ig: 54px; }
 .video.recorte iframe { position: absolute; border: 0; top: calc(-1 * var(--cab-ig)); left: -21.1%; width: 142.2%; height: calc(100% + var(--cab-ig) + 400px); }
+
+/* ---------- sugerencias al escribir ---------- */
+.busca { position: relative; }
+.sugerencias { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; right: 0; min-width: min(360px, 92vw); background: var(--celda); border-radius: var(--r);
+  box-shadow: 0 10px 40px rgba(0,0,0,.18); border: .5px solid var(--sep); overflow: hidden; max-height: 70vh; overflow-y: auto; }
+.sugerencias a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; color: var(--texto); font-size: 15px; }
+.sugerencias a > span { display: flex; flex-direction: column; min-width: 0; }
+.sugerencias a b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sugerencias a + a { border-top: .5px solid var(--sep); }
+.sugerencias a:hover, .sugerencias a.on { background: var(--relleno); }
+.sugerencias a.todos { color: var(--azul); font-weight: 600; justify-content: center; }
+.sugerencias p { margin: 0; padding: 12px; }

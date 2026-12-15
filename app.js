@@ -10,7 +10,7 @@
   const L = N.L;
   const { esc, norm } = window.CatalogoNucleo;
   const main = document.getElementById("app");
-  let orden = "valorados";
+  let orden = "relevancia";
 
   // Ruta actual: la pone el generador en <body data-ruta>, o sale de la URL (#/... en vista previa, o 404 → ruta real)
   function rutaActual() {
@@ -60,6 +60,7 @@
     });
     activarComparador();
     activarBuilds();
+    document.querySelectorAll('.busca input[name="q"]').forEach(activarBusqueda);
     if (main.querySelector('input[list="lista-productos"]') && !document.getElementById("lista-productos")) {
       const dl = document.createElement("datalist"); dl.id = "lista-productos";
       dl.innerHTML = N.datos.productos.map((o) => `<option value="${esc(o.nombre)}">`).join("");
@@ -99,6 +100,32 @@
           body: JSON.stringify({ tipo: "utiles", datos: { build: b.dataset.util }, _t: 9999 }) }); } catch (e) {}
       };
     });
+  }
+
+  // ---------- búsqueda al escribir: sugerencias debajo de cualquier buscador ----------
+  function activarBusqueda(input) {
+    if (!input || input.dataset.vivo) return; input.dataset.vivo = "1"; input.setAttribute("autocomplete", "off");
+    const caja = input.closest(".busca"); let panel = null, t = 0, sel = -1;
+    const cerrar = () => { if (panel) panel.remove(); panel = null; sel = -1; };
+    const pintarSug = () => {
+      const q = input.value.trim(), res = N.sugerir(q, 8);
+      if (!q) return cerrar();
+      if (!panel) { panel = document.createElement("div"); panel.className = "sugerencias"; panel.setAttribute("role", "listbox"); caja.appendChild(panel); }
+      const todos = N.href("") + "?q=" + encodeURIComponent(q);
+      panel.innerHTML = (res.length ? res.map((p) => `<a role="option" href="${N.href("p/" + p.id + "/")}">${N.icono(p.categoria, "s")}<span><b>${esc(p.modelo)}</b><span class="s">${esc(N.V(p.marca))} · ${esc(N.CAT(p.categoria))}</span></span></a>`).join("")
+        : `<p class="s">${L("Nada parecido todavía.", "Nothing similar yet.")} <a href="${N.href("anadir/")}">${L("Añádelo", "Add it")}</a></p>`) +
+        `<a class="todos" href="${todos}">${L("Ver todos los resultados de", "See all results for")} «${esc(q)}»</a>`;
+      sel = -1;
+    };
+    input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(pintarSug, 80); });
+    input.addEventListener("focus", () => { if (input.value.trim()) pintarSug(); });
+    input.addEventListener("keydown", (e) => {
+      if (!panel) return; const ops = [...panel.querySelectorAll("a")];
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + ops.length) % ops.length; ops.forEach((a, i) => a.classList.toggle("on", i === sel)); }
+      else if (e.key === "Enter" && sel >= 0) { e.preventDefault(); location.href = ops[sel].href; }
+      else if (e.key === "Escape") cerrar();
+    });
+    document.addEventListener("click", (e) => { if (!caja.contains(e.target)) cerrar(); });
   }
 
   // ---------- comparador: hasta 3 productos guardados en este navegador ----------

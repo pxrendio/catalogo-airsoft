@@ -187,9 +187,35 @@
       valorados: (a, b) => b.puntuacion - a.puntuacion || b.reviews.length - a.reviews.length || a.nombre.localeCompare(b.nombre),
       reviews: (a, b) => b.reviews.length - a.reviews.length || b.puntuacion - a.puntuacion || a.nombre.localeCompare(b.nombre),
       az: (a, b) => a.nombre.localeCompare(b.nombre)
-    }[orden || "valorados"]);
+    }[orden] || ((a, b) => b.puntuacion - a.puntuacion || b.reviews.length - a.reviews.length || a.nombre.localeCompare(b.nombre)));
 
-    const buscar = (q) => { const w = norm(q).split(/\s+/).filter(Boolean); return D.productos.filter((p) => w.every((x) => p.texto.includes(x))); };
+    // Búsqueda por parecido: primero lo que EMPIEZA por lo escrito, luego lo que lo CONTIENE en el nombre o la marca,
+    // luego el resto del texto (descripción, categoría, inglés) y por último errores de una letra («tokio» → Tokyo).
+    const casiIgual = (a, b) => { // distancia de edición ≤ 1
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0, j = 0, e = 0;
+      while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false;
+        if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+      return e + (a.length - i) + (b.length - j) <= 1;
+    };
+    function puntos(p, q) {
+      const qn = norm(q).trim(), w = qn.split(/[^a-z0-9]+/).filter(Boolean); if (!w.length) return 0;
+      const nom = norm(p.nombre + " " + p.marca + " " + (p.modeloOrig || "")), trozos = nom.split(/[^a-z0-9]+/).filter(Boolean);
+      const compacto = nom.replace(/[^a-z0-9]/g, "");
+      let total = nom.startsWith(qn) || norm(p.modelo).startsWith(qn) ? 60 : 0;
+      for (const x of w) {
+        let v = 0;
+        if (trozos.some((t) => t.startsWith(x))) v = 40;
+        else if (nom.includes(x) || compacto.includes(x)) v = 25;
+        else if (x.length >= 3 && p.texto.includes(x)) v = 8;
+        else if (x.length >= 4 && trozos.some((t) => casiIgual(t.slice(0, x.length + 1), x) || casiIgual(t, x))) v = 5;
+        if (!v) return 0;
+        total += v;
+      }
+      return total + Math.min(p.opiniones.length, 10) * .1 + Math.min(p.reviews.length, 5) * .2;
+    }
+    const buscar = (q) => D.productos.map((p) => [p, puntos(p, q)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || a[0].nombre.localeCompare(b[0].nombre)).map((x) => x[0]);
+    const sugerir = (q, n) => norm(q).trim() ? buscar(q).slice(0, n || 8) : [];
     const porCategoria = (catSlug, sisSlug) => D.productos.filter((p) => p.catSlug === catSlug && (!sisSlug || slug(p.sistema) === sisSlug));
     const nombreCat = (catSlug) => D.categorias.find((c) => slug(c) === catSlug);
     const sistemasDe = (arr) => [...new Set(arr.map((p) => p.sistema).filter(Boolean))].sort();
@@ -300,7 +326,8 @@
       : `<div class="vacio">${L("Aquí no hay nada todavía.", "Nothing here yet.")}<br><br><a class="boton" href="${href("anadir/")}">${L("Añádelo tú", "Add it yourself")}</a></div>`;
     const carrusel = (arr) => `<div class="carrusel">${arr.map(ficha).join("")}</div>`;
     const migas = (items) => `<nav class="migas" aria-label="${L("Migas", "Breadcrumbs")}"><a href="${href("")}">${L("Explorar", "Explore")}</a>${items.map(([t, r]) => ` <span>›</span> ${r != null ? `<a href="${href(r)}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}`).join("")}</nav>`;
-    const ordenSelect = (orden) => `<label class="orden">${L("Ordenar", "Sort")} <select id="orden">
+    const ordenSelect = (orden, conRelevancia) => `<label class="orden">${L("Ordenar", "Sort")} <select id="orden">
+        ${conRelevancia ? `<option value="relevancia" ${!orden || orden === "relevancia" ? "selected" : ""}>${L("Más parecido", "Best match")}</option>` : ""}
         <option value="valorados" ${orden === "valorados" ? "selected" : ""}>${L("Mejor valorados", "Top rated")}</option>
         <option value="reviews" ${orden === "reviews" ? "selected" : ""}>${L("Más reviews", "Most reviews")}</option>
         <option value="az" ${orden === "az" ? "selected" : ""}>A–Z</option></select></label>`;
@@ -324,7 +351,7 @@
       return r;
     }
     function pagBuscar(f, orden) {
-      const res = ordenar(filtrar(f), orden);
+      const res = f.q && (!orden || orden === "relevancia") ? filtrar(f) : ordenar(filtrar(f), orden === "relevancia" ? "valorados" : orden);
       const activos = FACETAS.filter(([k]) => f[k]);
       const opciones = (k, get) => { // valores posibles con el resto de filtros aplicados
         const otros = { ...f, [k]: "" }; const cuenta = {};
@@ -341,7 +368,7 @@
             <noscript><button class="pill">${L("Aplicar", "Apply")}</button></noscript>
           </form>
           ${activos.length || f.q ? `<a class="limpiar" href="${href("")}?buscar=1">${L("Quitar todos los filtros", "Clear all filters")}</a>` : ""}
-          <div class="barra-filtros"><span>${plural(res.length, L("resultado", "result"))}</span>${ordenSelect(orden)}</div>${rejilla(res, 150)}
+          <div class="barra-filtros"><span>${plural(res.length, L("resultado", "result"))}</span>${ordenSelect(f.q ? orden : orden === "relevancia" ? "valorados" : orden, !!f.q)}</div>${rejilla(res, 150)}
           ${res.length > 150 ? `<p class="nota">${L("Mostrando 150. Afina con los filtros.", "Showing 150. Narrow it down with the filters.")}</p>` : ""}` };
     }
 
@@ -827,7 +854,7 @@
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 
-    return { construir, pagina, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefOtro, absOtro, absIdioma, recurso, L, EN, CAT, V, slug, norm, esc, get datos() { return D; } };
+    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefOtro, absOtro, absIdioma, recurso, L, EN, CAT, V, slug, norm, esc, get datos() { return D; } };
   }
 
   const api = { crear, esc, slug, norm, marcaNorm, texto, enlace, clave, sistemaNorm };
