@@ -74,6 +74,7 @@
     [F, "Tokyo Marui", "M4A1 Next Gen (NGRS)", "AEG", ["aeg", "rail-picatinny", "buffer-tube"], "Recoil Shock: gearbox con retroceso y cargadores propios."],
     [F, "Tokyo Marui", "HK416D Next Gen", "AEG", ["aeg", "rail-picatinny", "buffer-tube"], "Recoil Shock con cargadores propios."],
     [F, "Tokyo Marui", "AK47 Next Gen", "AEG", ["aeg", "rail-picatinny"], "AK Recoil Shock."],
+    [F, "Krytac", "Trident MK2 CRB-M", "AEG", [...AEG_M4, "mlok"], "Versión M-LOK del Trident MK2 con guardamanos TR210 de 10 pulgadas."],
     [F, "Krytac", "Trident MK2 CRB", "AEG", [...AEG_M4, "mlok"], "M4 de alta gama con mucha aceptación de piezas estándar."],
     [F, "VFC", "Avalon Calibur", "AEG", [...AEG_M4, "mlok"], "M4 de la línea Avalon con gearbox de cambio rápido de muelle."],
     [F, "VFC", "HK416A5", "AEG", AEG_M4, "HK416 licenciado."],
@@ -396,10 +397,25 @@
     "g-g-bolas-0-25-g-bio": ["Biodegradable", ""]
   };
 
+  // Ficha técnica: datos de referencia del fabricante (o de una tienda grande si el fabricante no los publica).
+  // Números sin unidades: fps, julios, peso (g), longitud (mm, o [plegada, extendida]), canon (mm), cargador (bolas), cadencia (bolas/s).
+  // Pueden variar según versión y país (en Europa muchas se venden con menos potencia).
+  const FICHAS = {
+    "krytac-trident-mk2-crb": { fps: 380, peso: 2500, longitud: [675, 787], canon: 280, cargador: 150, gearbox: "Nautilus V2", hopup: ["Rotativo numerado", "Numbered rotary"], bateria: ["LiPo 11,1 V recomendada, conector T", "11.1 V LiPo recommended, T-plug"], cadencia: 20, fuente: "https://krytac.com/product/trident-mk-2-crb" },
+    "krytac-trident-mk2-crb-m": { fps: [380, 400], peso: 2600, longitud: [727, 815], canon: 280, cargador: 150, gearbox: "Nautilus V2", hopup: ["Rotativo numerado", "Numbered rotary"], bateria: ["LiPo 11,1 V recomendada, conector T", "11.1 V LiPo recommended, T-plug"], cadencia: 20, fuente: "https://krytac.com/product/trident-mk2-m-crb" },
+    "krytac-kriss-vector": { fps: [340, 360], peso: 2600, longitud: [445, 665], canon: 115, cargador: 95, gearbox: ["Propio del Vector (8 mm)", "Vector-specific (8 mm)"], hopup: ["Rotativo ajustable", "Adjustable rotary"], bateria: ["LiPo pequeña en la empuñadura, mini Tamiya", "Small LiPo in the grip, mini Tamiya"], fuente: "https://airsoftgi.com/product/Krytac-Kriss-Vector-AEG-Airsoft-SMG-Black-30530" },
+    "vfc-avalon-calibur": { fps: 370, peso: 2350, longitud: 580, canon: 230, cargador: 120, bateria: ["11,1 V, mini Tamiya", "11.1 V, mini Tamiya"], fuente: "https://www.redwolfairsoft.com/vfc-avalon-calibur-ii-cqc-aeg-black.html" },
+    "asg-cz-scorpion-evo-3-a1": { fps: [390, 400], cargador: 75, fuente: "https://airsoftgi.com/product/ASG-Scorpion-EVO-3-A1-ATEK-AEG-Airsoft-Rifle-63481" },
+    "cyma-cm-048-akm": { longitud: 876, canon: 455, cargador: 600, gearbox: "V3", fuente: "https://airsoftgi.com/product/CYMA-CM048M-AKM-AEG-Airsoft-Rifle-Wood-5151" },
+    "specna-arms-sa-e05-edge": { fps: 380, peso: 2365, longitud: [665, 750], canon: 245, cargador: 125, gearbox: "V2", hopup: ["Rotativo", "Rotary"], bateria: ["Tipo stick (AK), conector T", "Stick (AK) type, T-plug"], fuente: "https://airsoftmania.eu/products/specnaarms-rra-sa-e05-edge-hal-2-etu-v2" },
+    "novritsch-ssq74": { cargador: 35, fuente: "https://eu.novritsch.com/product/ssq74-hpa-gas-blowback-rifle/" },
+    "novritsch-sse18": { julios: 0.5, fuente: "https://eu.novritsch.com/products/gun-systems/pistols/the-sse18-system/" }
+  };
+
   const productos = FILAS.map(([categoria, marca, modelo, sistema, plataformas, descripcion]) => {
     const id = slug(marca + " " + modelo);
     const [material, color] = EXTRA[id] || ["", ""];
-    return { id, categoria, marca, modelo, sistema, material, color, plataformas: plataformas || [], descripcion: descripcion || "", tiendas: [] };
+    return { id, categoria, marca, modelo, sistema, material, color, plataformas: plataformas || [], descripcion: descripcion || "", tiendas: [], ficha: FICHAS[id] || null };
   });
 
   // Tiendas puestas a mano (enlaces de Aprende Airsoft)

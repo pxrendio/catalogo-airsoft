@@ -426,6 +426,26 @@
 
     // Tiendas de config: solo salen en las fichas que tengan en su lista «productos» (nunca por defecto)
     const globalesDe = (p) => (CFG.tiendasGlobales || []).filter((t) => (t.productos || []).includes(p.id));
+    // ---------- ficha técnica ----------
+    const fmt = (n, d) => Number(n).toLocaleString(EN ? "en-GB" : "es-ES", { maximumFractionDigits: d || 0 });
+    const julios = (fps) => 0.5 * 0.0002 * Math.pow(fps * 0.3048, 2); // bola de 0,20 g
+    const txt2 = (v) => Array.isArray(v) ? (EN ? v[1] : v[0]) : v;
+    function filasFicha(f) {
+      if (!f) return [];
+      const r = [], rango = (v, u, d) => (Array.isArray(v) ? v.map((x) => fmt(x, d)).join("–") : fmt(v, d)) + u;
+      if (f.fps) r.push([L("Potencia", "Power"), `${rango(f.fps, " FPS")} · ${rango(Array.isArray(f.fps) ? f.fps.map(julios) : julios(f.fps), " J", 2)} ${L("(bola de 0,20 g)", "(0.20 g BB)")}`]);
+      else if (f.julios) r.push([L("Potencia", "Power"), rango(f.julios, " J", 2)]);
+      if (f.cadencia) r.push([L("Cadencia", "Rate of fire"), `${fmt(f.cadencia)} ${L("bolas/s", "BBs/s")}`]);
+      if (f.peso) r.push([L("Peso", "Weight"), f.peso >= 1000 ? fmt(f.peso / 1000, 2) + " kg" : fmt(f.peso) + " g"]);
+      if (f.longitud) r.push([L("Longitud", "Length"), rango(f.longitud, " mm")]);
+      if (f.canon) r.push([L("Cañón interior", "Inner barrel"), fmt(f.canon) + " mm"]);
+      if (f.cargador) r.push([L("Cargador", "Magazine"), `${fmt(f.cargador)} ${L("bolas", "BBs")}`]);
+      if (f.gearbox) r.push(["Gearbox", txt2(f.gearbox)]);
+      if (f.hopup) r.push(["Hop-up", txt2(f.hopup)]);
+      if (f.bateria) r.push([L("Batería", "Battery"), txt2(f.bateria)]);
+      return r.map(([k, v]) => [k, String(v)]);
+    }
+
     function pagProducto(id) {
       const p = D.porId[id]; if (!p) return null;
       const n = p.opiniones.length;
@@ -446,12 +466,14 @@
         [`What is the ${p.nombre} compatible with?`, listaCompat.length ? `Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.` : `No compatible parts listed yet. You can suggest one from this page.`],
         ...(p.piezasTop.length ? [[`What are the best upgrades for the ${p.nombre}?`, `According to ${plural(p.builds.length, "community build")}, the parts that work best are: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + plural(x.n, "build") + ")").join(", ")}.`]] : []),
         ...(tiendas.length ? [[`Where to buy the ${p.nombre}?`, `You can find it at ${tiendas.map((t) => t.nombre + (t.codigo ? " (code " + t.codigo + ")" : "")).join(", ")}.`]] : []),
+        ...(p.ficha && (p.ficha.fps || p.ficha.julios) ? [[`How powerful is the ${p.nombre}?`, `Reference figure: ${filasFicha(p.ficha)[0][1]}. It can vary by version and country.`]] : []),
         ...(p.sistema && SIS[p.sistema] ? [[`What system does the ${p.nombre} use?`, `It's ${SIS[p.sistema]}.`]] : [])
       ] : [
         [`¿Qué opinan los jugadores de ${p.nombre}?`, n ? `Tiene una media de ${p.media.toFixed(1)} sobre 5 con ${plural(n, "opinión", "opiniones")}.${prosTop.length ? " Lo más valorado: " + prosTop.join("; ") + "." : ""}` : `Todavía no tiene opiniones. Si la has usado, puedes dejar la tuya sin registrarte.`],
         [`¿Con qué es compatible ${p.nombre}?`, listaCompat.length ? `Según su plataforma (${plats}), es compatible con ${listaCompat.join(", ")}, entre otros. Comprueba siempre medidas y versiones.` : `Aún no hay compatibilidades registradas. Puedes proponer una desde esta ficha.`],
         ...(p.piezasTop.length ? [[`¿Qué mejoras le van bien a ${p.nombre}?`, `Según ${plural(p.builds.length, "build")} de la comunidad, las piezas que mejor funcionan son: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + plural(x.n, "build") + ")").join(", ")}.`]] : []),
         ...(tiendas.length ? [[`¿Dónde comprar ${p.nombre}?`, `Puedes buscarla en ${tiendas.map((t) => t.nombre + (t.codigo ? " (código " + t.codigo + ")" : "")).join(", ")}.`]] : []),
+        ...(p.ficha && (p.ficha.fps || p.ficha.julios) ? [[`¿Cuántos FPS tiene ${p.nombre}?`, `Dato de referencia: ${filasFicha(p.ficha)[0][1]}. Puede variar según la versión y el país.`]] : []),
         ...(p.sistema && SISTEMAS[p.sistema] ? [[`¿Qué sistema usa ${p.nombre}?`, `Es ${SISTEMAS[p.sistema]}.`]] : [])
       ];
       const desc = (EN
@@ -460,6 +482,9 @@
 
       const ld = { "@context": "https://schema.org", "@type": "Product", name: p.nombre, brand: { "@type": "Brand", name: p.marca },
         category: "Airsoft > " + CAT(p.categoria), description: p.descripcion || p.nombre, url: absoluta("p/" + p.id + "/") };
+      const tec = filasFicha(p.ficha);
+      if (tec.length) ld.additionalProperty = tec.map(([k, v]) => ({ "@type": "PropertyValue", name: k, value: v }));
+      if (p.ficha && p.ficha.peso) ld.weight = { "@type": "QuantitativeValue", value: p.ficha.peso, unitCode: "GRM" };
       if (n) {
         ld.aggregateRating = { "@type": "AggregateRating", ratingValue: +p.media.toFixed(2), reviewCount: n, bestRating: 5, worstRating: 1 };
         ld.review = p.opiniones.slice(-5).map((o) => ({ "@type": "Review", author: { "@type": "Person", name: o.nombre || L("Anónimo", "Anonymous") },
@@ -487,6 +512,7 @@
             <div><span class="k">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Valoraciones", "Ratings")}</span><b>${n ? p.media.toFixed(1) : "–"}</b><span class="estrellas">${estrellas(p.media)}</span></div>
             ${p.sistema ? `<a href="${href("c/" + p.catSlug + "/" + slug(p.sistema) + "/")}"><span class="k">${L("Sistema", "System")}</span><b>${esc(V(p.sistema))}</b><span>${L("Ver ranking", "See ranking")}</span></a>` : ""}
             <a href="${href("marca/" + slug(p.marca) + "/")}"><span class="k">${L("Marca", "Brand")}</span><b class="peq">${esc(V(p.marca))}</b><span>${L("Ver más", "See more")}</span></a>
+            ${p.ficha && p.ficha.fps ? `<div><span class="k">${L("Potencia", "Power")}</span><b>${esc(Array.isArray(p.ficha.fps) ? p.ficha.fps[1] : p.ficha.fps)}</b><span>FPS</span></div>` : ""}
             <a href="#reviews"><span class="k">Reviews</span><b>${largos.length}</b><span>${L("en vídeo", "on video")}</span></a>
             ${cortos.length ? `<a href="#cortos"><span class="k">${L("Cortos", "Shorts")}</span><b>${cortos.length}</b><span>${L("vídeos", "videos")}</span></a>` : ""}
             ${p.builds.length ? `<a href="#builds"><span class="k">Builds</span><b>${p.builds.length}</b><span>${L("de la comunidad", "by players")}</span></a>` : ""}
@@ -524,8 +550,9 @@
             ${p.sistema ? `<div><dt>${L("Sistema", "System")}</dt><dd>${esc(V(p.sistema))}</dd></div>` : ""}
             <div><dt>Material</dt><dd>${p.material ? valores(p.material).map((m) => `<a href="${href("")}?material=${slug(m)}">${esc(V(m))}</a>`).join(", ") : `<a href="${href("anadir/")}?completar=${esc(p.id)}" class="s">${L("Añadir dato", "Add info")}</a>`}</dd></div>
             <div><dt>Color</dt><dd>${p.color ? valores(p.color).map((c) => `<a href="${href("")}?color=${slug(c)}">${esc(V(c))}</a>`).join(", ") : `<a href="${href("anadir/")}?completar=${esc(p.id)}" class="s">${L("Añadir dato", "Add info")}</a>`}</dd></div>
+            ${tec.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}
             ${p.plataformas.length ? `<div><dt>${L("Plataforma", "Platform")}</dt><dd>${p.plataformas.map((x) => `<a href="${href("compatibles/" + x + "/")}">${esc(PLATN(x))}</a>`).join("<br>")}</dd></div>` : ""}
-          </dl><p class="nota">${L("Compatibilidades orientativas: comprueba medidas y versiones antes de comprar.", "Compatibility is a guide only: check sizes and versions before buying.")}</p>`)}
+          </dl><p class="nota">${tec.length ? L("Ficha técnica de referencia: puede variar según la versión y el país. ", "Reference specs: may vary by version and country. ") : ""}${L("Compatibilidades orientativas: comprueba medidas y versiones antes de comprar.", "Compatibility is a guide only: check sizes and versions before buying.")}</p>`)}
           <section class="sec donde"><div class="sec-cab"><h2>${L("Dónde encontrarlo", "Where to find it")}</h2></div>
             <p class="discreto">${tiendas.length ? "" : L("Aún no hay tiendas para este producto.", "No shops listed for this product yet.")}${tiendas.map((t) => `${urlSegura(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener sponsored">${esc(t.nombre)}</a>` : esc(t.nombre)}${t.precio ? ` (${esc(t.precio)})` : ""}${t.codigo ? ` · ${L("código", "code")} <span class="codigo">${esc(t.codigo)}</span>` : ""}`).join(" · ")}</p>
             <details class="hoja"><summary>${L("Añadir tienda o código", "Add a shop or code")}</summary>${formTienda(p)}</details></section>
@@ -783,6 +810,7 @@
         ...(p.material ? [`- Material: ${p.material}`] : []), ...(p.color ? [`- Color: ${p.color}`] : []),
         ...(p.plataformas.length ? [`- Plataforma: ${p.plataformas.map((x) => PLAT[x]).join("; ")}`] : []),
         `- Valoración de la comunidad: ${p.opiniones.length ? `${p.media.toFixed(1)}/5 (${plural(p.opiniones.length, "opinión", "opiniones")})` : "sin opiniones todavía"}`,
+        ...filasFicha(p.ficha).map(([k, v]) => `- ${k}: ${v}`), ...(p.ficha && p.ficha.fuente ? [`- Fuente de la ficha técnica: ${p.ficha.fuente}`] : []),
         `- URL: ${absoluta("p/" + p.id + "/")}`, ""];
       if (p.reviews.length) L.push("## Reviews en vídeo", ...p.reviews.map((v) => `- ${video(v.url).red}${v.autor ? " · " + v.autor : ""}: ${v.url}`), "");
       if (p.opiniones.length) L.push("## Opiniones de jugadores", ...p.opiniones.slice(-20).map((o) => `- ${o.estrellas}/5${o.nivel ? " (" + o.nivel + ")" : ""}${o.pros ? ". A favor: " + o.pros : ""}${o.contras ? ". En contra: " + o.contras : ""}${o.texto ? ". " + o.texto : ""}`), "");

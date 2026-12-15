@@ -116,6 +116,7 @@
     "tokyo-marui-p226-e2": [null, "Gas blowback SIG P226."],
     "tokyo-marui-fn-five-seven": [null, "Gas blowback Five-seveN."],
     "tokyo-marui-mk23-socom": [null, "Non-blowback gas pistol, very accurate and quiet."],
+    "krytac-trident-mk2-crb-m": [null, "M-LOK version of the Trident MK2 with a 10-inch TR210 handguard."],
     "novritsch-ssr4": [null, "Novritsch electric M4; Mk1 and Mk2 versions."],
     "novritsch-ssr63": [null, "Electric rifle that comes pre-upgraded. Three versions: classic A1, M-LOK A2 and DMR-style A3."],
     "novritsch-ssr74": [null, "Electric AK with an M4-style rotary hop-up and solid externals."],
