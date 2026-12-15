@@ -299,6 +299,7 @@
     [T, "WADSN", "PEQ-15 con láser", "Láser", ["rail-picatinny"], "Caja láser/linterna tipo PEQ."],
     [T, "Brinyte", "XP22 Pro", "Linterna", ["rail-picatinny"], "Linterna táctica para raíl."],
     [T, "Brinyte", "T28 Artemis", "Linterna", [], "Linterna de mano con zoom y luz blanca, verde o roja."],
+    [T, "Aimwin", "WL10 GL", "Linterna", ["rail-picatinny"], "Linterna compacta con láser verde para pistola o raíl Picatinny (900 lúmenes según el fabricante)."],
     [T, "Olight", "Linterna PL-Mini 2 para pistola", "Linterna", ["rail-picatinny"], "Linterna compacta para pistola."],
     [T, "Varios", "Pulsador remoto", "Accesorio", ["rail-picatinny"], "Interruptor para linterna o láser."],
     [T, "ACM", "Tracer de linterna UV", "Trazadora", [], "Linterna UV para recargar bolas trazadoras."],
@@ -435,6 +436,7 @@
 
   // Tiendas puestas a mano (enlaces de Aprende Airsoft)
   const TIENDAS = {
+    "aimwin-wl10-gl": [{ nombre: "Aimwin (tienda oficial)", url: "https://www.aimwin.com/product/WL10_GL.html" }],
     "swiss-eye-gafas-nighthawk-pro": [{ nombre: "Camo Casual", url: "https://www.camocasual.com/gafas/gafas-tacticas-militares-swiss-eye-negras-nighthawk-pro" }],
     "ares-revolver-apr-002-3-5": [{ nombre: "HobbyExpert", url: "https://www.hobbyexpert.es/replica-co2-revolver-ares-apr-002-3-5-plata" }],
     "ares-kit-hpa-m4-con-gearbox-v2-completa": [{ nombre: "HobbyExpert", url: "https://www.hobbyexpert.es/hpa-kit-m4-ares-complete-gearbox-v2-with-hpa-engine-negro" }],
@@ -456,6 +458,7 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "aimwin-wl10-gl", url: "https://www.youtube.com/shorts/tpf3xsBz8xI", autor: "Airsoftsp"},
     {producto: "poseidon-orion-2", url: "https://www.youtube.com/shorts/5jxafmjkMdw", autor: "Airsoftsp"},
     {producto: "pts-sidearm-magazine", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},
     {producto: "pts-culata-eps-enhanced-polymer-stock", url: "https://www.youtube.com/shorts/1Wew2AzfD-w", autor: "Airsoftsp"},

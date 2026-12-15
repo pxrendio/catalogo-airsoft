@@ -221,6 +221,7 @@
     "pts-culata-eps-enhanced-polymer-stock": ["EPS stock (Enhanced Polymer Stock)", "PTS polymer stock for M4-style buffer tubes."],
     "pts-sidearm-magazine": [null, "PTS Sidearm Magazine."],
     "poseidon-orion-2": [null, "Second version of the Poseidon Orion gas pistol."],
+    "aimwin-wl10-gl": [null, "Compact weapon light with green laser for pistol or Picatinny rail (900 lumens per the maker)."],
     "brinyte-xp22-pro": [null, "Tactical rail-mounted weapon light."],
     "brinyte-t28-artemis": [null, "Zoomable handheld flashlight with white, green or red light."],
     "novritsch-ssx870": [null, "Novritsch spring shotgun."],
