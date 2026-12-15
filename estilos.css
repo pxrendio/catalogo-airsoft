@@ -22,6 +22,7 @@
 @media (prefers-color-scheme: dark) {
   :root { --fondo: #000; --celda: #1c1c1e; --texto: #fff; --s1: rgba(235,235,245,.6); --s2: rgba(235,235,245,.3);
     --sep: rgba(84,84,88,.6); --relleno: rgba(118,118,128,.24); --azul: #0a84ff; --vidrio: rgba(22,22,24,.72); --sombra: none; }
+  .logo-punto { background: #48484a; }
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 70px; }
