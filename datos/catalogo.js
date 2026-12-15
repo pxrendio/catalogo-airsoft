@@ -376,6 +376,7 @@
     [BO, "PTS", "Silenciador M4SD-K", "Silenciador", [], "Silenciador corto de PTS que va sobre la bocacha Griffin Taper Mount."],
     [BO, "Acetech", "Lighter BT", "Trazadora", ["rosca-14ccw"], "Trazadora con crono integrado."],
     [BO, "Acetech", "Bifrost", "Trazadora", [], "Trazadora de Acetech."],
+    [BO, "PCU", "Spike", "Trazadora", [], "Trazadora de competición de PCU (Peeteee Custom Ultimate)."],
     [BO, "Acetech", "Brighter C", "Trazadora", ["rosca-14ccw"], "Trazadora compacta."],
     [BO, "Xcortech", "XT301 MK3", "Trazadora", ["rosca-14ccw"], "Trazadora con crono."],
     [BO, "Varios", "Silenciador 14 mm CCW", "Silenciador", ["rosca-14ccw"], "Silenciador decorativo."],
@@ -461,6 +462,7 @@
     {producto: "novritsch-ssp28", url: "https://www.youtube.com/shorts/kt55ob_3RS0", autor: "Aprende Airsoft", fecha: "2026-12-13"},
     {producto: "novritsch-ssp28", url: "https://www.instagram.com/reel/Dg0l0UuxabA/", autor: "Aprende Airsoft"},
     // Shorts del canal Airsoftsp (enlaces que pasó Saul el 15-dic-2026)
+    {producto: "pcu-spike", url: "https://www.youtube.com/shorts/hQuxbxiMihk", autor: "Airsoftsp"},
     {producto: "acetech-bifrost", url: "https://www.youtube.com/shorts/ceaYm0Ukjgs", autor: "Airsoftsp"},
     {producto: "brinyte-xp22-scorpion", url: "https://www.youtube.com/shorts/wY3PCcMPSCo", autor: "Airsoftsp"},
     {producto: "pts-unity-tactical-fast-mrds-mount", url: "https://www.youtube.com/shorts/EzKkxAODR6c", autor: "Airsoftsp"},

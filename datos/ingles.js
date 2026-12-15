@@ -225,6 +225,7 @@
     "pts-unity-tactical-fast-mrds-mount": [null, "Raised Unity Tactical FAST mount (PTS licence) for mini red dots."],
     "brinyte-xp22-scorpion": [null, "Rail-mounted tactical light, Scorpion model of the XP22 series."],
     "acetech-bifrost": [null, "Acetech tracer unit."],
+    "pcu-spike": [null, "Competition tracer unit by PCU (Peeteee Custom Ultimate)."],
     "brinyte-xp22-pro": [null, "Tactical rail-mounted weapon light."],
     "brinyte-t28-artemis": [null, "Zoomable handheld flashlight with white, green or red light."],
     "novritsch-ssx870": [null, "Novritsch spring shotgun."],
