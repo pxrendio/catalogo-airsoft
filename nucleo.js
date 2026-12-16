@@ -110,13 +110,17 @@
         else if (!t.producto && (x.url || x.codigo)) ofertasGenerales.push(x);
       });
 
-      productos.forEach((p) => { p.reviews = []; p.opiniones = []; p.compat = []; p.refs = []; p.builds = []; p.piezasTop = []; p.catSlug = slug(p.categoria); });
+      productos.forEach((p) => { p.ultimaReview = 0; p.reviews = []; p.opiniones = []; p.compat = []; p.refs = []; p.builds = []; p.piezasTop = []; p.catSlug = slug(p.categoria); });
       // Reviews: solo vídeos de redes conocidas y sin repetir el mismo vídeo en la misma ficha
+      let nRev = 0;
       [...BASE.reviews, ...revRemotas].forEach((v) => {
         const p = prod(v.producto), url = enlace(v.url); if (!p || !url) return;
         const i = video(url); if (i.enlace) return;
         const k = i.yt || i.src; if (p.reviews.some((w) => { const j = video(w.url); return (j.yt || j.src) === k; })) return;
-        p.reviews.push({ ...v, producto: p.id, url });
+        // _t: cuándo se subió (fecha de la Hoja); las del catálogo base sin fecha van detrás, en su orden
+        const t = Date.parse(v.fecha || ""); nRev++;
+        p.reviews.push({ ...v, producto: p.id, url, _t: isNaN(t) ? nRev : t });
+        p.ultimaReview = Math.max(p.ultimaReview || 0, isNaN(t) ? nRev : t);
       });
       // Opiniones: estrellas 1–5 obligatorias, utilidad 0–5, textos limpios y sin la misma opinión repetida
       [...BASE.opiniones, ...filas("opiniones")].forEach((o) => {
@@ -534,10 +538,13 @@
     const grupoDe = (c) => GRUPOS.find((g) => catsGrupo(g).includes(c));
     const prodGrupo = (g) => { const cs = catsGrupo(g); return D.productos.filter((p) => cs.includes(p.categoria)); };
 
+    // «Con review en vídeo»: la última que se ha subido, la primera
+    const recientes = (arr) => arr.filter((p) => p.reviews.length).sort((a, b) => b.ultimaReview - a.ultimaReview);
+
     function pagGrupo(k, orden) {
       const g = GRUPOS.find((x) => x[0] === k); if (!g) return null;
       const cs = catsGrupo(g), arr = prodGrupo(g), nombre = L(...g[1]);
-      const conVideo = ordenar(arr.filter((p) => p.reviews.length), "reviews").slice(0, 12);
+      const conVideo = recientes(arr).slice(0, 12);
       return { ruta: "g/" + k + "/", indexar: true,
         titulo: L(`${nombre} de airsoft: opiniones y reviews | ${nombreWeb}`, `Airsoft ${nombre.toLowerCase()}: ratings and reviews | ${nombreWeb}`),
         descripcion: L(`${nombre} de airsoft: ${cs.map(CAT).join(", ")}. Opiniones de jugadores, reviews en vídeo y compatibilidades.`, `Airsoft ${nombre.toLowerCase()}: ${cs.map(CAT).join(", ")}. Player ratings, video reviews and compatible parts.`),
@@ -556,7 +563,7 @@
     }
 
     function pagInicio(q, orden) {
-      const conReview = ordenar(D.productos.filter((p) => p.reviews.length), "reviews").slice(0, 12);
+      const conReview = recientes(D.productos).slice(0, 12);
       return {
         ruta: "", indexar: true,
         titulo: L(`${nombreWeb}: reviews, opiniones y compatibilidades de réplicas de airsoft`, `${nombreWeb}: airsoft replica reviews, ratings and compatible parts`),
