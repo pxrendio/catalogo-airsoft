@@ -545,7 +545,7 @@
           <div class="lista grupo-cats">${cs.map((c) => `<a class="fila" href="${href("c/" + slug(c) + "/")}">${icono(c, "s")}<span class="fila-txt"><span class="t">${esc(CAT(c))}</span></span><span class="cuenta">${porCategoria(slug(c)).length}</span><span class="chev">›</span></a>`).join("")}</div>
           ${conVideo.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conVideo)) : ""}
           ${seccion(L("Lo mejor valorado", "Top rated"), rejilla(ordenar(arr).slice(0, 9)))}`,
-        jsonld: [migasLd([[nombre, null]])] };
+        jsonld: [migasLd([[nombre, null]], "g/" + k + "/")] };
     }
 
     function pagMarcas() {
@@ -582,10 +582,17 @@
           ${rejilla(res)}${extra || ""}`,
         jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: res.length,
           itemListElement: res.slice(0, 50).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
-          migasLd(mig)] };
+          migasLd(mig, ruta)] };
     }
-    const migasLd = (mig) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
-      itemListElement: [[L("Catálogo", "Catalogue"), ""], ...mig].map(([t, r], i) => ({ "@type": "ListItem", position: i + 1, name: t, ...(r != null ? { item: absoluta(r) } : {}) })) });
+    // Google pide "item" (URL) en cada miga: las intermedias sin página se quitan y la última lleva la URL de la página.
+    // fecha con hora y zona horaria (Google la exige en VideoObject.uploadDate)
+    const fechaIso = (f) => { const s = String(f || "").trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s + "T12:00:00+01:00";
+      const d = new Date(s); return isNaN(d) ? "" : d.toISOString().replace(/\.\d{3}Z$/, "+00:00"); };
+    const migasLd = (mig, ruta) => { const todas = [[L("Catálogo", "Catalogue"), ""], ...mig];
+      const ult = todas.length - 1;
+      const vale = todas.map(([t, r], i) => [t, r != null ? r : (i === ult ? ruta : null)]).filter(([, r]) => r != null);
+      return { "@context": "https://schema.org", "@type": "BreadcrumbList",
+        itemListElement: vale.map(([t, r], i) => ({ "@type": "ListItem", position: i + 1, name: t, item: absoluta(r) })) }; };
 
     function pagCategoria(catSlug, sisSlug, orden) {
       const cat = nombreCat(catSlug); if (!cat) return null;
@@ -701,15 +708,15 @@
       }
       const precios = p.tiendas.filter((t) => t.precio && /\d/.test(t.precio));
       if (precios.length) ld.offers = precios.map((t) => ({ "@type": "Offer", url: t.url, priceCurrency: "EUR", price: String(t.precio).replace(/[^\d.,]/g, "").replace(",", "."), seller: { "@type": "Organization", name: t.nombre } }));
-      const videosLd = p.reviews.map((v) => ({ v, i: video(v.url) })).filter((x) => x.i.yt && x.v.fecha).map(({ v, i }) => ({ "@context": "https://schema.org", "@type": "VideoObject",
+      const videosLd = p.reviews.map((v) => ({ v, i: video(v.url) })).filter((x) => x.i.yt && fechaIso(x.v.fecha)).map(({ v, i }) => ({ "@context": "https://schema.org", "@type": "VideoObject",
         name: "Review " + p.nombre + (v.autor ? " · " + v.autor : ""), description: L("Review en vídeo de ", "Video review of ") + p.nombre, thumbnailUrl: "https://i.ytimg.com/vi/" + i.yt + "/hqdefault.jpg",
-        uploadDate: String(v.fecha).slice(0, 10), embedUrl: "https://www.youtube.com/embed/" + i.yt, contentUrl: "https://www.youtube.com/watch?v=" + i.yt }));
+        uploadDate: fechaIso(v.fecha), embedUrl: "https://www.youtube.com/embed/" + i.yt, contentUrl: "https://www.youtube.com/watch?v=" + i.yt }));
 
       return {
         ruta: "p/" + p.id + "/", indexar: true,
         titulo: L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, `${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
         descripcion: desc,
-        jsonld: [ld, migasLd(mig), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
+        jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
         html: `${migas(mig)}
           <header class="app-cab">${icono(p.categoria, "xxl")}
             <div class="app-info"><h1>${esc(p.nombre)}</h1><p class="s">${L("Review, opiniones y compatibles", "Review, ratings and compatible parts")} · ${esc(CAT(p.categoria))}</p>
@@ -1003,7 +1010,7 @@
       return { ruta: "vs/" + k + "/", indexar: true,
         titulo: L(`${a.nombre} vs ${b.nombre} (${anyo}): ¿cuál es mejor? | ${nombreWeb}`, `${a.nombre} vs ${b.nombre} (${anyo}): which is better? | ${nombreWeb}`),
         descripcion: (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, `${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
-        jsonld: [migasLd(mig), { "@context": "https://schema.org", "@type": "ItemList", name: `${a.nombre} vs ${b.nombre}`, itemListElement: [a, b].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
+        jsonld: [migasLd(mig, "vs/" + k + "/"), { "@context": "https://schema.org", "@type": "ItemList", name: `${a.nombre} vs ${b.nombre}`, itemListElement: [a, b].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: L(`¿Qué es mejor, ${a.nombre} o ${b.nombre}?`, `Which is better, the ${a.nombre} or the ${b.nombre}?`), acceptedAnswer: { "@type": "Answer", text: resumen } }] }],
         html: `${migas(mig)}<header class="titular"><p class="sobre">${L("Comparativa", "Comparison")}</p><h1>${esc(a.nombre)} <span class="vs">vs</span> ${esc(b.nombre)}</h1></header>
           <p class="lead">${esc(resumen)}</p>${tablaComparar([a, b], k)}
