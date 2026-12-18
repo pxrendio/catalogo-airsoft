@@ -14,50 +14,92 @@ const CREDITOS = [
   ["Low-Poly M4a1", "TastyTony", SF + "low-poly-m4a1-8cab1cbeb82c4396a154f9fc8771417b"],
   ["Low-Poly Trijicon ACOG scope & RMR reflex sight", "notcplkerry", SF + "low-poly-trijicon-acog-scope-rmr-reflex-sight-bdc3487c2b5b40148347e1f68c2f1c86"],
   ["EoTech EXPS3-0 Holographic Weapon Sight Lowpoly", "valterjherson1", SF + "eotech-exps3-0-holographic-weapon-sight-lowpoly-45e4fcdfb1b34756ab9e866564a12f66"],
-  ["AR15 M4 M16 Sniper Rifle Stock", "Socksthecat", SF + "ar15-m4-m16-sniper-rifle-stock-98cda92940374da49c55d62f3b2f5a2a"],
+  ["Low-Poly Mk18 Mod0 (solo la culata)", "notcplkerry", SF + "low-poly-mk18-mod0-740cef42430643c59d0f183683e07112"],
   ["Weapon lights", "shirioko", SF + "weapon-lights-d8315946217a40b38808353a7ce81520"],
   ["Silencers Pack 1", "Pedro Belthori", SF + "silencers-pack-1-e96a019757a6440390edfef888f0867e"]
 ];
 // Medidas en unidades del modelo de la M4 (cañón hacia +x). RAIL = altura del raíl superior.
 const RAIL = 14.4, EJE = 8.6;
+const CULATA = { largo: 32, x: -84, ytop: 10.6, corte: -54 }; // culata tipo CTR sobre el tubo de la M4 (se quita la de serie a partir de x < corte)
 // Cada pieza: archivo, giro en Y para ponerla a lo largo del arma, largo final y dónde empieza (x), apoya (y) y centro (z).
 const P = {
   rmr: { glb: "rmr", giro: 1, largo: 10, x: -10, y: RAIL, z: 0 },
   eotech: { glb: "eotech", giro: 1, largo: 19, x: -14, y: RAIL - 0.5, z: 0 },
   acog: { glb: "acog", giro: 1, largo: 24, x: -22, y: RAIL - 0.3, z: 0 },
-  culata: { glb: "culata", giro: 1, largo: 40, x: -88, ytop: 12, z: 0 },
+  culata: { glb: "culata-m4", giro: 1, largo: CULATA.largo, x: CULATA.x, ytop: CULATA.ytop, z: 0 },
   sil: { glb: "silenciador", giro: 1, largo: 34, x: 84, yc: EJE, z: 0 },
   m300: { glb: "m300", giro: 1, largo: 17, x: 38, yc: EJE - 1, z: 12 },
   m600: { glb: "m600", giro: 1, largo: 17, x: 38, yc: EJE - 1, z: 12 }
 };
 
-// ---------- opciones (añadir aquí más piezas) ----------
-const HUECOS = [
-  { id: "mira", t: ["Mira", "Optic"], foco: [-5, 18], ops: [
-    { id: "no", t: ["Alza de serie", "Iron sights"], serie: 1 },
-    { id: "rmr", t: ["Punto rojo compacto", "Compact red dot"], pieza: "rmr", cat: "aim-o-replica-aimpoint-t1-t2", extra: [["pts-unity-tactical-fast-mrds-mount", ["Montura alta: apuntas más cómodo con máscara.", "Tall mount: easier to aim with a mask on."]]] },
-    { id: "eotech", t: ["Holográfica tipo EOTech", "EOTech-style holo"], pieza: "eotech", cat: "aim-o-replica-eotech-552" },
-    { id: "acog", t: ["Visor 4x tipo ACOG", "ACOG-style 4x scope"], pieza: "acog", cat: "vector-optics-visor-1-4x24" }] },
-  { id: "culata", t: ["Culata", "Stock"], foco: [-65, 2], ops: [
-    { id: "m4", t: ["M4 de serie", "Stock M4"], serie: 1 },
-    { id: "fija", t: ["Culata ajustable de tirador", "Adjustable marksman stock"], pieza: "culata", cat: "pts-culata-eps-enhanced-polymer-stock" }] },
-  { id: "bocacha", t: ["Bocacha", "Muzzle"], foco: [95, 8], ops: [
-    { id: "a2", t: ["Apagallamas de serie", "Stock flash hider"], serie: 1 },
-    { id: "sil", t: ["Silenciador 14 mm CCW", "14 mm CCW suppressor"], pieza: "sil", cat: "varios-silenciador-14-mm-ccw" }] },
-  { id: "luz", t: ["Linterna", "Light"], foco: [45, 8], ops: [
-    { id: "no", t: ["Sin linterna", "No light"] },
-    { id: "m300", t: ["Linterna tipo M300", "M300-style light"], pieza: "m300", cat: "element-linterna-m300-m600-replica" },
-    { id: "m600", t: ["Linterna tipo M600", "M600-style light"], pieza: "m600", cat: "element-linterna-m300-m600-replica" }] }
+// ---------- puntos de montaje y compatibilidades ----------
+// Igual que la web de referencia: la réplica tiene huecos con un TIPO de montaje y cada pieza dice qué tipo usa.
+// Si coinciden, encaja. Si no, se busca un ADAPTADOR (que entra en «Qué comprar»). Si tampoco hay, la opción sale como «No encaja».
+// CHOQUES: piezas que no caben juntas aunque cada una encaje sola (la web de referencia tiene una lista así a mano).
+const TIPOS = {
+  picatinny: ["Raíl Picatinny", "Picatinny rail"], mlok: ["M-LOK", "M-LOK"], keymod: ["KeyMod", "KeyMod"],
+  "rosca-14-ccw": ["Rosca 14 mm a izquierdas (CCW)", "14 mm CCW thread"], "tubo-m4": ["Tubo de culata M4", "M4 buffer tube"]
+};
+// Réplica base: qué tipo tiene cada punto. La etiqueta coincide con «plataformas» del catálogo para sugerir réplicas reales.
+const BASES = [
+  { id: "ris", t: ["M4 con raíles RIS (Picatinny)", "M4 with RIS rails (Picatinny)"], plat: "rail-picatinny", puntos: { arriba: "picatinny", lado: "picatinny", boca: "rosca-14-ccw", tubo: "tubo-m4" } },
+  { id: "mlok", t: ["M4 con guardamanos M-LOK", "M4 with M-LOK handguard"], plat: "mlok", puntos: { arriba: "picatinny", lado: "mlok", boca: "rosca-14-ccw", tubo: "tubo-m4" } },
+  { id: "keymod", t: ["M4 con guardamanos KeyMod", "M4 with KeyMod handguard"], plat: "keymod", puntos: { arriba: "picatinny", lado: "keymod", boca: "rosca-14-ccw", tubo: "tubo-m4" } }
 ];
-const sel = {};
+// tipo de la pieza → tipo del hueco: ficha del adaptador
+const ADAPTA = {
+  "picatinny>mlok": { cat: "varios-rail-m-lok-a-picatinny", t: ["Tramo de raíl para poner la linterna en el M-LOK.", "Rail section to put the light on the M-LOK."] },
+  "picatinny>keymod": { cat: "varios-rail-keymod-a-picatinny", t: ["Tramo de raíl para poner la linterna en el KeyMod.", "Rail section to put the light on the KeyMod."] }
+};
+const CHOQUES = []; // p. ej. [["mira", "acog"], ["luz", "m600"], ["Por qué no caben", "Why they clash"]]
+
+// ---------- opciones (añadir aquí más piezas: punto del hueco + monta = tipo que usa la pieza) ----------
+const HUECOS = [
+  { id: "mira", t: ["Mira", "Optic"], punto: "arriba", foco: [-5, 18], ops: [
+    { id: "no", t: ["Alza de serie", "Iron sights"], serie: 1 },
+    { id: "rmr", t: ["Punto rojo compacto", "Compact red dot"], monta: "picatinny", pieza: "rmr", cat: "aim-o-replica-aimpoint-t1-t2", extra: [["pts-unity-tactical-fast-mrds-mount", ["Montura alta: apuntas más cómodo con máscara.", "Tall mount: easier to aim with a mask on."]]] },
+    { id: "eotech", t: ["Holográfica tipo EOTech", "EOTech-style holo"], monta: "picatinny", pieza: "eotech", cat: "aim-o-replica-eotech-552" },
+    { id: "acog", t: ["Visor 4x tipo ACOG", "ACOG-style 4x scope"], monta: "picatinny", pieza: "acog", cat: "vector-optics-visor-1-4x24" }] },
+  { id: "culata", t: ["Culata", "Stock"], punto: "tubo", foco: [-65, 2], ops: [
+    { id: "m4", t: ["M4 de serie", "Stock M4"], serie: 1 },
+    { id: "ctr", t: ["Culata tipo CTR / MOE", "CTR / MOE-style stock"], monta: "tubo-m4", pieza: "culata", cat: "magpul-culata-ctr-moe" }] },
+  { id: "bocacha", t: ["Bocacha", "Muzzle"], punto: "boca", foco: [95, 8], ops: [
+    { id: "a2", t: ["Apagallamas de serie", "Stock flash hider"], serie: 1 },
+    { id: "sil", t: ["Silenciador 14 mm CCW", "14 mm CCW suppressor"], monta: "rosca-14-ccw", pieza: "sil", cat: "varios-silenciador-14-mm-ccw" }] },
+  { id: "luz", t: ["Linterna", "Light"], punto: "lado", foco: [45, 8], ops: [
+    { id: "no", t: ["Sin linterna", "No light"] },
+    { id: "m300", t: ["Linterna tipo M300", "M300-style light"], monta: "picatinny", pieza: "m300", cat: "element-linterna-m300-m600-replica" },
+    { id: "m600", t: ["Linterna tipo M600", "M600-style light"], monta: "picatinny", pieza: "m600", cat: "element-linterna-m300-m600-replica" }] }
+];
+const sel = { base: BASES[0].id };
 HUECOS.forEach((h) => (sel[h.id] = h.ops[0].id));
-(location.hash.match(/c=([\w.-]+)/) || [, ""])[1].split(".").forEach((v, i) => { const h = HUECOS[i]; if (h && h.ops.some((o) => o.id === v)) sel[h.id] = v; });
+const enlace = (location.hash.match(/c=([\w.-]+)/) || [, ""])[1].split(".");
+if (BASES.some((b) => b.id === enlace[0])) sel.base = enlace.shift();
+enlace.forEach((v, i) => { const h = HUECOS[i]; if (h && h.ops.some((o) => o.id === v)) sel[h.id] = v; });
+const base = () => BASES.find((b) => b.id === sel.base);
+// ¿encaja la opción o en la réplica elegida? → { ok, adaptador, motivo }
+function encaje(h, o) {
+  if (!o.monta) return { ok: true };
+  const hay = base().puntos[h.punto];
+  for (const [[ha, oa], [hb, ob], txt] of CHOQUES) {
+    const otro = ha === h.id && oa === o.id ? [hb, ob] : hb === h.id && ob === o.id ? [ha, oa] : null;
+    if (otro && sel[otro[0]] === otro[1]) return { ok: false, motivo: L(...txt) };
+  }
+  if (hay === o.monta) return { ok: true };
+  const a = ADAPTA[o.monta + ">" + hay];
+  if (a) return { ok: true, adaptador: a };
+  return { ok: false, motivo: L("Tu réplica tiene ", "Your replica has ") + L(...TIPOS[hay]) + L(" y esta pieza usa ", " and this part uses ") + L(...TIPOS[o.monta]) };
+}
+// si al cambiar de réplica algo deja de encajar, vuelve a lo de serie
+function sanear() { HUECOS.forEach((h) => { const o = h.ops.find((x) => x.id === sel[h.id]); if (!encaje(h, o).ok) sel[h.id] = h.ops[0].id; }); }
+sanear();
+const guardar = () => history.replaceState(null, "", "#c=" + [sel.base, ...HUECOS.map((x) => sel[x.id])].join("."));
 let hueco = HUECOS[0].id;
 
 // ---------- escena ----------
 raiz.innerHTML = `<div class="conf-vista"><canvas aria-label="${L("Réplica en 3D: arrastra para girarla", "3D replica: drag to rotate")}"></canvas>
   <button type="button" class="conf-centrar">${L("Centrar", "Reset view")}</button><span class="conf-ayuda">${L("Arrastra para girar · pellizca para acercar", "Drag to rotate · pinch to zoom")}</span></div>
-  <div class="conf-panel"><div class="conf-huecos" role="tablist"></div><div class="lista conf-ops"></div>
+  <div class="conf-panel"><div class="conf-base"></div><div class="conf-huecos" role="tablist"></div><div class="lista conf-ops"></div>
   <section class="conf-compra"></section>
   <p class="nota conf-creditos">${L("Modelos 3D de Sketchfab (licencia CC BY 4.0, recortados y adaptados):", "3D models from Sketchfab (CC BY 4.0 licence, trimmed and adapted):")}
   ${CREDITOS.map(([n, a, u]) => `<a href="${u}" rel="noopener" target="_blank">${esc(n)}</a> (${esc(a)})`).join(" · ")}</p></div>`;
@@ -98,24 +140,29 @@ async function pieza(id) {
   g.position.set(c.x - b.min.x, c.yc != null ? c.yc - (b.min.y + b.max.y) / 2 : c.ytop != null ? c.ytop - b.max.y : c.y - b.min.y, c.z - (b.min.z + b.max.z) / 2);
   return g;
 }
-// quita de la M4 los triángulos que cumplan fuera(x, y) (coordenadas del modelo): así cambiamos culata o quitamos el alza
-function recortar(obj, fuera) {
+// quita de la M4 los triángulos que cumplan fuera(x, y) (centro del triángulo, coordenadas del modelo): así quitamos el alza.
+// tope = { x, y }: corta la M4 por el plano x = tope.x (solo lo que está por encima de tope.y). Los triángulos que cruzan el plano se
+// recortan en vez de quitarse, así el tubo de culata acaba limpio dentro de la culata nueva (como en la real, que entra en el tubo).
+function recortar(obj, fuera, tope) {
   obj.traverse((m) => { if (!m.isMesh) return;
-    const g = m.geometry = m.geometry.clone(), p = g.attributes.position, idx = g.index ? g.index.array : [...Array(p.count).keys()], keep = [];
-    const xy = (i) => [p.getX(i), p.getY(i)];
-    for (let i = 0; i < idx.length; i += 3) { let cx = 0, cy = 0; for (let k = 0; k < 3; k++) { const [x, y] = xy(idx[i + k]); cx += x / 3; cy += y / 3; }
-      if (!fuera(cx, cy)) keep.push(idx[i], idx[i + 1], idx[i + 2]); }
-    g.setIndex(keep); });
+    const g = m.geometry = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(), p = g.attributes.position, keep = [];
+    for (let i = 0; i < p.count; i += 3) { let cx = 0, cy = 0, mx = -Infinity;
+      for (let k = 0; k < 3; k++) { cx += p.getX(i + k) / 3; cy += p.getY(i + k) / 3; mx = Math.max(mx, p.getX(i + k)); }
+      if (fuera(cx, cy)) continue;
+      if (tope && cy > tope.y && mx < tope.x) continue;
+      if (tope && cy > tope.y) for (let k = 0; k < 3; k++) if (p.getX(i + k) < tope.x) p.setX(i + k, tope.x);
+      keep.push(i, i + 1, i + 2); }
+    g.setIndex(keep); g.computeVertexNormals(); });
 }
 
 let turno = 0;
 async function montar() {
   const yo = ++turno;
-  const base = (await cargar("m4")).clone(true), extra = [];
+  const m4 = (await cargar("m4")).clone(true), extra = [];
   for (const h of HUECOS) { const op = h.ops.find((o) => o.id === sel[h.id]); if (op.pieza) { const p = await pieza(op.pieza); p.traverse((o) => (o.userData.hueco = h.id)); extra.push(p); } }
   if (yo !== turno) return;
-  arma.clear(); arma.add(base);
-  recortar(base, (x, y) => (sel.culata !== "m4" && x < -52 && y > -14) || (sel.mira !== "no" && x > -34 && x < -15 && y > RAIL + 0.3));
+  arma.clear(); arma.add(m4);
+  recortar(m4, (x, y) => sel.mira !== "no" && x > -34 && x < -15 && y > RAIL + 0.3, sel.culata !== "m4" && { x: CULATA.corte, y: -14 });
   extra.forEach((p) => arma.add(p));
   pedir();
 }
@@ -163,25 +210,30 @@ function elegirHueco(id, volarA) {
   if (volarA) volar(new T.Vector3(h.foco[0] * ESC, h.foco[1] * ESC, 0), 70);
 }
 function panel() {
+  raiz.querySelector(".conf-base").innerHTML = `<label>${L("Tu réplica", "Your replica")} <select>${BASES.map((b) => `<option value="${b.id}"${b.id === sel.base ? " selected" : ""}>${esc(L(...b.t))}</option>`).join("")}</select></label>`;
+  raiz.querySelector(".conf-base select").onchange = (e) => { sel.base = e.target.value; sanear(); guardar(); montar(); panel(); };
   raiz.querySelector(".conf-huecos").innerHTML = HUECOS.map((h) => `<button type="button" role="tab" aria-selected="${h.id === hueco}" data-h="${h.id}"><span class="s">${esc(L(...h.t))}</span><span class="t">${esc(nombre(h.ops.find((o) => o.id === sel[h.id])))}</span></button>`).join("");
   const h = HUECOS.find((x) => x.id === hueco);
-  raiz.querySelector(".conf-ops").innerHTML = h.ops.map((o) => { const p = o.cat && ficha(o.cat);
-    return `<button type="button" class="fila conf-op${sel[h.id] === o.id ? " on" : ""}" data-o="${o.id}"><span class="fila-txt"><span class="t">${esc(nombre(o))}</span>${p ? `<span class="s">${esc(p.nombre)}</span>` : o.serie ? `<span class="s">${L("Viene con la réplica", "Comes with the replica")}</span>` : ""}</span><span class="conf-check">✓</span></button>`; }).join("");
+  raiz.querySelector(".conf-ops").innerHTML = h.ops.map((o) => { const p = o.cat && ficha(o.cat), e = encaje(h, o);
+    const sub = !e.ok ? `<span class="s conf-no">${L("No encaja", "Doesn't fit")}: ${esc(e.motivo)}</span>` : e.adaptador ? `<span class="s">${L("Encaja con adaptador", "Fits with an adapter")} · ${esc(p ? p.nombre : "")}</span>`
+      : p ? `<span class="s">${esc(p.nombre)}${o.monta ? " · " + esc(L(...TIPOS[o.monta])) : ""}</span>` : o.serie ? `<span class="s">${L("Viene con la réplica", "Comes with the replica")}</span>` : "";
+    return `<button type="button" class="fila conf-op${sel[h.id] === o.id ? " on" : ""}" data-o="${o.id}"${e.ok ? "" : " aria-disabled=\"true\""}><span class="fila-txt"><span class="t">${esc(nombre(o))}</span>${sub}</span><span class="conf-check">✓</span></button>`; }).join("");
   raiz.querySelectorAll(".conf-huecos button").forEach((b) => (b.onclick = () => elegirHueco(b.dataset.h, true)));
-  raiz.querySelectorAll(".conf-op").forEach((b) => (b.onclick = () => { sel[hueco] = b.dataset.o; history.replaceState(null, "", "#c=" + HUECOS.map((x) => sel[x.id]).join(".")); montar(); panel(); }));
+  raiz.querySelectorAll(".conf-op:not([aria-disabled])").forEach((b) => (b.onclick = () => { sel[hueco] = b.dataset.o; guardar(); montar(); panel(); }));
   compra();
 }
 function compra() {
   const items = [];
-  HUECOS.forEach((h) => { const o = h.ops.find((x) => x.id === sel[h.id]); if (o.cat) items.push([o.cat, L(...h.t)]); (o.extra || []).forEach(([id, txt]) => items.push([id, L(...txt)])); });
+  HUECOS.forEach((h) => { const o = h.ops.find((x) => x.id === sel[h.id]), e = encaje(h, o); if (o.cat) items.push([o.cat, L(...h.t)]);
+    if (e.adaptador) items.push([e.adaptador.cat, L(...e.adaptador.t)]); (o.extra || []).forEach(([id, txt]) => items.push([id, L(...txt)])); });
   const filas = items.filter(([id]) => ficha(id)).map(([id, por]) => { const p = ficha(id);
     return `<a class="fila" href="${N.href("p/" + id + "/")}">${N.icono(p.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)}</span><span class="s">${esc(por)}</span></span><span class="chev">›</span></a>`; }).join("");
-  const bases = N.datos.productos.filter((p) => p.plataformas.includes("m4-aeg") && p.plataformas.includes("rail-picatinny") && p.categoria === "Fusiles de asalto")
+  const bases = N.datos.productos.filter((p) => p.plataformas.includes("m4-aeg") && p.plataformas.includes(base().plat) && p.categoria === "Fusiles de asalto")
     .sort((a, b) => b.reviews.length - a.reviews.length || b.opiniones.length - a.opiniones.length).slice(0, 4);
   raiz.querySelector(".conf-compra").innerHTML = `<h2>${L("Qué comprar", "What to buy")}</h2>
     ${filas ? `<div class="lista">${filas}</div>` : `<p class="nota">${L("Elige alguna pieza y aquí te sale la lista.", "Pick some parts and your list shows up here.")}</p>`}
     ${sel.bocacha !== "a2" ? `<p class="nota">${L("Comprueba que tu réplica tiene rosca de 14 mm a izquierdas (CCW), la de casi todas las M4.", "Check your replica has a 14 mm counter-clockwise (CCW) thread, like almost every M4.")}</p>` : ""}
-    <h3>${L("Réplicas M4 donde encaja todo", "M4 replicas it all fits on")}</h3>
+    <h3>${L("Réplicas como la tuya", "Replicas like yours")} (${esc(L(...base().t))})</h3>
     <div class="lista">${bases.map((p) => `<a class="fila" href="${N.href("p/" + p.id + "/")}">${N.icono(p.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)}</span></span><span class="chev">›</span></a>`).join("")}</div>
     <div class="conf-botones"><button type="button" class="pill grande conf-copiar">${L("Copiar enlace de mi configuración", "Copy link to my build")}</button></div>`;
   raiz.querySelector(".conf-copiar").onclick = (e) => navigator.clipboard.writeText(location.href).then(() => (e.target.textContent = L("Enlace copiado", "Link copied")));
