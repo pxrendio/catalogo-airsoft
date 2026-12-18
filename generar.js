@@ -149,7 +149,7 @@ function escribir(rel, contenido) {
   // los datos solo van y vienen de tu Hoja de Google; nadie puede meter la web dentro de otra (clickjacking).
   const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://i.ytimg.com",
     "frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://www.facebook.com",
-    "connect-src 'self' https://script.google.com https://script.googleusercontent.com", "font-src 'self'", "object-src 'none'",
+    "connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com", "font-src 'self'", "object-src 'none'",
     "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "upgrade-insecure-requests"].join("; ");
   escribir("_headers", `/*\n  Content-Security-Policy: ${CSP}\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.js\n  Cache-Control: public, max-age=0, must-revalidate\n/*.css\n  Cache-Control: public, max-age=0, must-revalidate\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n`);
 
