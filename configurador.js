@@ -12,25 +12,28 @@ const raiz = document.getElementById("conf");
 const SF = "https://sketchfab.com/3d-models/";
 const CREDITOS = [
   ["Colt M4A1 Carbine", "haoliu95", SF + "colt-m4a1-carbine-fa4a73faf4234e5db4066335074a7655"],
-  ["Low-Poly Trijicon ACOG scope & RMR reflex sight", "notcplkerry", SF + "low-poly-trijicon-acog-scope-rmr-reflex-sight-bdc3487c2b5b40148347e1f68c2f1c86"],
+  ["Advanced Combat Optical Gunsight | Game Ready", "Argentavisss", SF + "advanced-combat-optical-gunsight-game-ready-4675fc83ccc54c018d4d03ee1709e8f5"],
+  ["Crimson Trace CTS-1550 Red Dot Sight", "TalhaHelvaci", SF + "crimson-trace-cts-1550-red-dot-sight-a29f7326e13c454a9de1a027c74dd8ae"],
+  ["SureFire M600DF Game Ready Flashlight", "mbvisuals1", SF + "surefire-m600df-game-ready-flashlight-c04c7a9b2f8346bd90c3938b0af8024a"],
+  ["M-LOK Handguard", "RendyK", SF + "m-lok-handguard-3480e73f33f2499c856cc04de88ae305"],
   ["EoTech EXPS3-0 Holographic Weapon Sight Lowpoly", "valterjherson1", SF + "eotech-exps3-0-holographic-weapon-sight-lowpoly-45e4fcdfb1b34756ab9e866564a12f66"],
   ["Low-Poly Mk18 Mod0 (solo la culata)", "notcplkerry", SF + "low-poly-mk18-mod0-740cef42430643c59d0f183683e07112"],
-  ["Weapon lights", "shirioko", SF + "weapon-lights-d8315946217a40b38808353a7ce81520"],
   ["Silencers Pack 1", "Pedro Belthori", SF + "silencers-pack-1-e96a019757a6440390edfef888f0867e"]
 ];
-// Medidas en unidades del modelo de la M4 (cañón hacia +x, mide ~190; m4.glb ya viene enderezado y a esta escala, texturas 2K webp).
-// RAIL = altura del raíl superior, EJE = altura del cañón, LADO = cara del raíl lateral (RIS) en z.
-const RAIL = 39, EJE = 33.8, LADO = 6.8;
+// Medidas en unidades del modelo de la M4 (cañón hacia +x, mide ~190; m4.glb ya viene enderezado, a esta escala, cuantizado y con texturas 1K webp).
+// Piezas: giro = cuartos de vuelta en Y para que miren hacia la boca; rx = cuartos de vuelta en X; negro = pinta la pieza negra manteniendo su relieve.
+// RAIL = altura del raíl superior, EJE = altura del cañón. La cara del raíl lateral (z) va en BASES[].lado.
+const RAIL = 39, EJE = 33.8;
 const CULATA = { largo: 36, x: -89, ytop: 36.4, corte: -54 }; // culata tipo CTR sobre el tubo de la M4 (se quita la de serie a partir de x < corte)
 // Cada pieza: archivo, giro en Y para ponerla a lo largo del arma, largo final y dónde empieza (x), apoya (y) y centro (z).
 const P = {
-  rmr: { glb: "rmr", giro: 1, largo: 10, x: -14, y: RAIL, z: 0 },
+  rmr: { glb: "puntorojo", giro: 1, largo: 10, x: -12, y: RAIL - 0.6, z: 0 },
   eotech: { glb: "eotech", giro: 1, largo: 19, x: -20, y: RAIL - 0.5, z: 0 },
-  acog: { glb: "acog", giro: 1, largo: 24, x: -26, y: RAIL - 0.3, z: 0 },
+  acog: { glb: "acog", giro: -1, largo: 24, x: -26, y: RAIL - 1, z: 0 },
   culata: { glb: "culata-m4", color: 0x111111, giro: 1, largo: CULATA.largo, x: CULATA.x, ytop: CULATA.ytop, z: 0 },
   sil: { glb: "silenciador", giro: 1, largo: 34, x: 89, yc: EJE, z: 0 },
-  m300: { glb: "m300", giro: 1, largo: 17, x: 28, yc: EJE - 1, z: LADO + 3 },
-  m600: { glb: "m600", giro: 1, largo: 17, x: 28, yc: EJE - 1, z: LADO + 3.4 }
+  m600: { glb: "m600", giro: 2, rx: -1, largo: 17, x: 26, yc: EJE, z: () => base().lado + 2.4 },
+  mlok: { glb: "guardamanos-mlok", giro: 1, negro: 1, largo: 46, x: 4, yc: EJE + 1.2, z: 0 }
 };
 
 // ---------- puntos de montaje y compatibilidades ----------
@@ -43,9 +46,8 @@ const TIPOS = {
 };
 // Réplica base: qué tipo tiene cada punto. La etiqueta coincide con «plataformas» del catálogo para sugerir réplicas reales.
 const BASES = [
-  { id: "ris", t: ["M4 con raíles RIS (Picatinny)", "M4 with RIS rails (Picatinny)"], plat: "rail-picatinny", puntos: { arriba: "picatinny", lado: "picatinny", boca: "rosca-14-ccw", tubo: "tubo-m4" } },
-  { id: "mlok", t: ["M4 con guardamanos M-LOK", "M4 with M-LOK handguard"], plat: "mlok", puntos: { arriba: "picatinny", lado: "mlok", boca: "rosca-14-ccw", tubo: "tubo-m4" } },
-  { id: "keymod", t: ["M4 con guardamanos KeyMod", "M4 with KeyMod handguard"], plat: "keymod", puntos: { arriba: "picatinny", lado: "keymod", boca: "rosca-14-ccw", tubo: "tubo-m4" } }
+  { id: "ris", t: ["M4 con raíles RIS (Picatinny)", "M4 with RIS rails (Picatinny)"], plat: "rail-picatinny", lado: 6.8, puntos: { arriba: "picatinny", lado: "picatinny", boca: "rosca-14-ccw", tubo: "tubo-m4" } },
+  { id: "mlok", t: ["M4 con guardamanos M-LOK", "M4 with M-LOK handguard"], plat: "mlok", lado: 4.2, guardamanos: "mlok", puntos: { arriba: "picatinny", lado: "mlok", boca: "rosca-14-ccw", tubo: "tubo-m4" } },
 ];
 // tipo de la pieza → tipo del hueco: ficha del adaptador
 const ADAPTA = {
@@ -69,7 +71,6 @@ const HUECOS = [
     { id: "sil", t: ["Silenciador 14 mm CCW", "14 mm CCW suppressor"], monta: "rosca-14-ccw", pieza: "sil", cat: "varios-silenciador-14-mm-ccw" }] },
   { id: "luz", t: ["Linterna", "Light"], punto: "lado", foco: [32, 32], ops: [
     { id: "no", t: ["Sin linterna", "No light"] },
-    { id: "m300", t: ["Linterna tipo M300", "M300-style light"], monta: "picatinny", pieza: "m300", cat: "element-linterna-m300-m600-replica" },
     { id: "m600", t: ["Linterna tipo M600", "M600-style light"], monta: "picatinny", pieza: "m600", cat: "element-linterna-m300-m600-replica" }] }
 ];
 const sel = { base: BASES[0].id };
@@ -99,7 +100,7 @@ let hueco = HUECOS[0].id;
 
 // ---------- escena ----------
 raiz.innerHTML = `<div class="conf-vista"><canvas aria-label="${L("Réplica en 3D: arrastra para girarla", "3D replica: drag to rotate")}"></canvas>
-  <button type="button" class="conf-centrar">${L("Centrar", "Reset view")}</button><span class="conf-ayuda">${L("Arrastra para girar · pellizca para acercar", "Drag to rotate · pinch to zoom")}</span></div>
+  <span class="conf-carga">${L("Cargando modelo 3D…", "Loading 3D model…")}</span><button type="button" class="conf-centrar">${L("Centrar", "Reset view")}</button><span class="conf-ayuda">${L("Arrastra para girar · pellizca para acercar", "Drag to rotate · pinch to zoom")}</span></div>
   <div class="conf-panel"><div class="conf-base"></div><div class="conf-huecos" role="tablist"></div><div class="lista conf-ops"></div>
   <section class="conf-compra"></section>
   <p class="nota conf-creditos">${L("Modelos 3D de Sketchfab (licencia CC BY 4.0, recortados y adaptados):", "3D models from Sketchfab (CC BY 4.0 licence, trimmed and adapted):")}
@@ -156,22 +157,23 @@ function plano(raizM) {
 const cargar = (f) => (cache[f] ||= new Promise((ok, mal) => cargador.load(`${N.recurso("modelos/" + f + ".glb")}`, (g) => ok(plano(g.scene)), undefined, mal)));
 async function pieza(id) {
   const c = P[id], g = new T.Group(), m = (await cargar(c.glb)).clone(true);
+  if (c.negro) m.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.map = null; o.material.color.set(0x161616); } });
   if (c.color) m.traverse((o) => { if (o.isMesh) o.material = new T.MeshStandardMaterial({ color: c.color, roughness: 0.8, metalness: 0 }); }); // polímero negro mate
-  m.rotation.y = c.giro * Math.PI / 2; g.add(m); g.updateMatrixWorld(true);
+  m.rotation.set((c.rx || 0) * Math.PI / 2, c.giro * Math.PI / 2, 0, "YXZ"); g.add(m); g.updateMatrixWorld(true);
   let b = new T.Box3().setFromObject(g, true); g.scale.setScalar(c.largo / (b.max.x - b.min.x)); g.updateMatrixWorld(true);
   b = new T.Box3().setFromObject(g, true);
-  g.position.set(c.x - b.min.x, c.yc != null ? c.yc - (b.min.y + b.max.y) / 2 : c.ytop != null ? c.ytop - b.max.y : c.y - b.min.y, c.z - (b.min.z + b.max.z) / 2);
+  g.position.set(c.x - b.min.x, c.yc != null ? c.yc - (b.min.y + b.max.y) / 2 : c.ytop != null ? c.ytop - b.max.y : c.y - b.min.y, (typeof c.z === "function" ? c.z() : c.z) - (b.min.z + b.max.z) / 2);
   return g;
 }
-// quita de la M4 los triángulos que cumplan fuera(x, y) (centro del triángulo, coordenadas del modelo): así quitamos el alza.
+// quita de la M4 los triángulos que cumplan fuera(x, y, z) (centro del triángulo, coordenadas del modelo): así quitamos el RIS de serie.
 // tope = { x, y }: corta la M4 por el plano x = tope.x (solo lo que está por encima de tope.y). Los triángulos que cruzan el plano se
 // recortan en vez de quitarse, así el tubo de culata acaba limpio dentro de la culata nueva (como en la real, que entra en el tubo).
 function recortar(obj, fuera, tope) {
   obj.traverse((m) => { if (!m.isMesh) return;
     const g = m.geometry = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(), p = g.attributes.position, keep = [];
-    for (let i = 0; i < p.count; i += 3) { let cx = 0, cy = 0, mx = -Infinity;
-      for (let k = 0; k < 3; k++) { cx += p.getX(i + k) / 3; cy += p.getY(i + k) / 3; mx = Math.max(mx, p.getX(i + k)); }
-      if (fuera(cx, cy)) continue;
+    for (let i = 0; i < p.count; i += 3) { let cx = 0, cy = 0, cz = 0, mx = -Infinity;
+      for (let k = 0; k < 3; k++) { cx += p.getX(i + k) / 3; cy += p.getY(i + k) / 3; cz += p.getZ(i + k) / 3; mx = Math.max(mx, p.getX(i + k)); }
+      if (fuera(cx, cy, cz)) continue;
       if (tope && cy > tope.y && mx < tope.x) continue;
       if (tope && cy > tope.y) for (let k = 0; k < 3; k++) if (p.getX(i + k) < tope.x) p.setX(i + k, tope.x);
       keep.push(i, i + 1, i + 2); }
@@ -181,13 +183,19 @@ function recortar(obj, fuera, tope) {
 let turno = 0;
 async function montar() {
   const yo = ++turno;
-  const m4 = (await cargar("m4")).clone(true), extra = [];
-  for (const h of HUECOS) { const op = h.ops.find((o) => o.id === sel[h.id]); if (op.pieza) { const p = await pieza(op.pieza); p.traverse((o) => (o.userData.hueco = h.id)); extra.push(p); } }
+  // todo se pide a la vez (antes iba pieza a pieza) y el aviso de carga se quita al terminar
+  const pide = HUECOS.map((h) => { const op = h.ops.find((o) => o.id === sel[h.id]);
+    return op.pieza && pieza(op.pieza).then((p) => { p.traverse((o) => (o.userData.hueco = h.id)); return p; }); });
+  if (base().guardamanos) pide.push(pieza(base().guardamanos));
+  const m4 = (await cargar("m4")).clone(true), extra = (await Promise.all(pide)).filter(Boolean);
   if (yo !== turno) return;
+  raiz.querySelector(".conf-carga").hidden = true;
   arma.clear(); arma.add(m4);
   // con mira se quita el alza trasera (es un material aparte en este modelo); con culata nueva se corta la de serie
   m4.traverse((o) => { if (o.isMesh && /rear_sight/.test(o.material.name)) o.visible = sel.mira === "no"; });
-  if (sel.culata !== "m4") recortar(m4, () => false, { x: CULATA.corte, y: -10 });
+  // con guardamanos M-LOK se quita el RIS de serie (todo lo que rodea al cañón entre el cajón y el punto de mira)
+  const sinRis = !!base().guardamanos;
+  if (sel.culata !== "m4" || sinRis) recortar(m4, (x, y, z) => sinRis && x > 4 && x < 49 && Math.hypot(y - EJE, z) > 2.9, sel.culata !== "m4" && { x: CULATA.corte, y: -10 });
   extra.forEach((p) => arma.add(p));
   pedir();
 }

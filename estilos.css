@@ -517,3 +517,4 @@ html.claro .conf-vista { background: radial-gradient(120% 90% at 50% 30%, #fafaf
   .conf { grid-template-columns: 1fr; }
   .conf-vista { position: relative; top: 0; height: 52vh; }
 }
+.conf-carga { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 14px; color: var(--s1); pointer-events: none; }
