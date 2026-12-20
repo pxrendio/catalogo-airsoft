@@ -67,11 +67,38 @@
     const CAT_FIJAS = ["Accesorios impresos en 3D"]; // existen aunque aún no tengan productos
     const CATEGORIAS = [...new Set([...BASE.productos.map((p) => p.categoria), ...CAT_FIJAS])]; // la gente solo puede elegir una de estas
 
+    // Descripción escrita a partir de la ficha (productos de AirsoftZone): solo datos, nada copiado
+    function descAuto(p) {
+      const f = p.ficha || {}, d = [];
+      if (f.arma) d.push(L("plataforma ", "platform ") + f.arma);
+      if (f.fps) d.push(f.fps + " FPS"); else if (f.julios) d.push(String(f.julios).replace(".", EN ? "." : ",") + " J");
+      if (f.cargador) d.push(L(`cargador de ${f.cargador} bolas`, `${f.cargador}-round magazine`));
+      if (f.gearbox) d.push("gearbox " + f.gearbox);
+      if (f.rail) d.push(L("raíl ", "") + f.rail);
+      if (f.rosca) d.push(L("rosca ", "thread ") + f.rosca);
+      if (f.peso) d.push(f.peso >= 1000 ? String(+(f.peso / 1000).toFixed(2)).replace(".", EN ? "." : ",") + " kg" : f.peso + " g");
+      const tipo = p.sistema ? L(`${CAT(p.categoria)} · sistema ${p.sistema}`, `${CAT(p.categoria)} · ${V(p.sistema)} system`) : (p.hojaAz ? CAT(p.categoria) + " · " + p.hojaAz : CAT(p.categoria));
+      return `${tipo}${d.length ? ". " + d.join(", ").replace(/^./, (x) => x.toUpperCase()) : ""}.`;
+    }
+
     // ---------- datos ----------
     function construir(remoto) {
       const productos = BASE.productos.map((p) => ({ ...p, marca: marcaNorm(p.marca), tiendas: [...(p.tiendas || [])], comunidad: false }));
       const porId = {}, porClave = {};
       productos.forEach((p) => { porId[p.id] = p; porClave[clave(p.marca + p.modelo)] = p; });
+      // Catálogo de AirsoftZone (datos/airsoftzone.js, colaboración con código AIRSOFTSP): suma la tienda a lo que ya existe y crea el resto
+      const AZ = raiz.AIRSOFTZONE;
+      if (AZ && Array.isArray(AZ.filas)) AZ.filas.forEach(([c, marcaAz, modelo, sistema, plats, ruta, precio, foto, fichaAz, hoja, disponible, igual]) => {
+        const marca = marcaNorm(marcaAz), k = clave(marca + modelo), url = "https://www.airsoftzone.com/en/p/" + ruta + "/";
+        const tienda = { nombre: "AirsoftZone", url, precio: precio ? (EN ? "€" + (+precio).toFixed(2) : (+precio).toFixed(2).replace(".", ",") + " €") : "", codigo: "AIRSOFTSP", az: true, agotado: !disponible };
+        const fichaP = fichaAz ? { ...fichaAz, fuente: url } : null, fotoP = foto ? "https://res.cloudinary.com/tmh-trading-gmbh/image/private/" + foto : "";
+        const ya = (igual && porId[igual]) || porClave[k];
+        if (ya) { if (!ya.tiendas.some((t) => t.az)) ya.tiendas.push(tienda); if (!ya.ficha && fichaP) ya.ficha = fichaP; if (!ya.foto) ya.foto = fotoP; return; }
+        let id = slug(marca + " " + modelo); if (porId[id]) id += "-" + ruta.split("-").pop();
+        const p = { id, categoria: AZ.cats[c], marca, modelo, sistema, material: "", color: "", plataformas: (plats || []).filter((x) => PLAT[x]), descripcion: "",
+          tiendas: [tienda], ficha: fichaP, foto: fotoP, hojaAz: hoja, az: true, comunidad: false };
+        productos.push(p); porId[id] = p; porClave[k] = p;
+      });
       const r = remoto || {};
       const filas = (k) => Array.isArray(r[k]) ? r[k].filter((x) => x && typeof x === "object") : [];
       // Un producto citado por id: vale el id exacto o uno escrito con otros guiones/mayúsculas
@@ -192,6 +219,7 @@
         const n = p.opiniones.length, suma = p.opiniones.reduce((a, o) => a + +o.estrellas, 0);
         p.media = n ? suma / n : 0;
         p.puntuacion = (3 * 3.5 + suma) / (3 + n); // media bayesiana: dos opiniones de 5 no ganan a cincuenta de 4,8
+        if (p.az && !p.descripcion) p.descripcion = descAuto(p);
         const t = X.P && X.P[p.id];
         const enTxt = t ? [t[0], t[1]] : [];
         const extraEn = X.CAT ? [X.CAT[p.categoria], V(p.sistema), ...p.plataformas.map((x) => X.PLAT && X.PLAT[x])] : [];
@@ -215,6 +243,10 @@
       return D;
     }
 
+    // Caché por catálogo (con miles de productos, ordenar y buscar parecidos en cada ficha es lo que más tarda)
+    let cache = { D: null };
+    const enCache = (k, fn) => { if (cache.D !== D) cache = { D }; return k in cache ? cache[k] : (cache[k] = fn()); };
+    const ordenados = () => enCache("ordenados", () => ordenar(D.productos));
     const ordenar = (arr, orden) => arr.slice().sort({
       valorados: (a, b) => b.puntuacion - a.puntuacion || b.reviews.length - a.reviews.length || a.nombre.localeCompare(b.nombre),
       reviews: (a, b) => b.reviews.length - a.reviews.length || b.puntuacion - a.puntuacion || a.nombre.localeCompare(b.nombre),
@@ -261,7 +293,7 @@
       const añadir = (o, nota) => { (grupos[o.categoria] = grupos[o.categoria] || new Map()).set(o.id, { o, nota }); };
       p.compat.slice().sort((a, b) => (b.builds || 0) - (a.builds || 0)).forEach((c) => añadir(D.porId[c.id], c.nota ||
         (c.builds ? (EN ? "Used in " + plural(c.builds, "build") : "Usada en " + plural(c.builds, "build")) : L("Indicado por la comunidad", "Suggested by the community"))));
-      if (mias.size) ordenar(D.productos).forEach((o) => {
+      if (mias.size) ordenados().forEach((o) => {
         // automático solo entre réplica ↔ pieza/accesorio (dos réplicas no son "compatibles", son alternativas)
         if (o.id === p.id || o.categoria === p.categoria || esReplica(o) === esReplica(p)) return;
         const comun = o.plataformas.filter((x) => mias.has(x));
@@ -269,8 +301,8 @@
       });
       return grupos;
     }
-    const parecidos = (p) => ordenar(D.productos.filter((o) => o.id !== p.id && o.categoria === p.categoria &&
-      (o.sistema === p.sistema || o.plataformas.some((x) => p.plataformas.includes(x) && x !== "jugador")))).slice(0, 6);
+    const parecidos = (p) => enCache("par:" + p.id, () => ordenados().filter((o) => o.id !== p.id && o.categoria === p.categoria &&
+      (o.sistema === p.sistema || o.plataformas.some((x) => p.plataformas.includes(x) && x !== "jugador"))).slice(0, 6));
 
     // ---------- vídeos ----------
     function video(url) {
@@ -346,14 +378,14 @@
 
     // ---------- piezas ----------
     function fila(p) {
-      return `<a class="fila" href="${href("p/" + p.id + "/")}">${icono(p.categoria)}
+      return `<a class="fila" href="${href("p/" + p.id + "/")}">${p.foto && urlSegura(p.foto) ? `<img class="foto-fila" src="${esc(p.foto)}" alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer">` : icono(p.categoria)}
         <span class="fila-txt"><span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))}${p.sistema ? " · " + esc(V(p.sistema)) : ""}</span>${nota(p)}</span>
         ${p.reviews.length ? `<span class="chip-video" title="${L("Tiene review en vídeo", "Has a video review")}">▶</span>` : ""}<span class="pill">${L("Ver", "View")}</span></a>`;
     }
     function ficha(p) { // tarjeta grande para carruseles
       const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((r) => video(r.url)).find((i) => i.yt); // portada: la review larga si la hay
       return `<a class="tarjeta" href="${href("p/" + p.id + "/")}">
-        <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${v ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" loading="lazy" width="320" height="180">` : icono(p.categoria, "xl")}</span>
+        <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${v ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" loading="lazy" width="320" height="180">` : p.foto && urlSegura(p.foto) ? `<img class="foto-t" src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" width="320" height="180" referrerpolicy="no-referrer">` : icono(p.categoria, "xl")}</span>
         <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))}</span>${nota(p)}</a>`;
     }
     const rejilla = (arr, max) => arr.length ? `<div class="lista" id="rejilla">${arr.slice(0, max || 1e9).map(fila).join("")}</div>`
@@ -586,7 +618,7 @@
       return { ruta, titulo, descripcion, indexar: arr.length > 0,
         html: `${migas(mig)}<header class="titular con-ico">${cat ? icono(cat, "l") : ""}<h1>${esc(h1)}</h1></header><p class="lead">${esc(intro)}</p>
           ${filtrosHtml || ""}<div class="barra-filtros"><span>${plural(res.length, L("producto", "product"))}</span><span>${filtro ? `<a href="${href("")}?${filtro}">${L("Filtrar por marca, material, color…", "Filter by brand, material, colour…")}</a> · ` : ""}${ordenSelect(orden)}</span></div>
-          ${rejilla(res)}${extra || ""}`,
+          ${rejilla(res, 300)}${res.length > 300 ? `<p class="nota">${L(`Se ven los 300 primeros de ${res.length}.`, `Showing the first 300 of ${res.length}.`)}${filtro ? ` <a href="${href("")}?${filtro}">${L("Filtra por marca, sistema o color", "Filter by brand, system or colour")}</a> ${L("o usa el buscador para ver el resto.", "or use search to see the rest.")}` : ""}</p>` : ""}${extra || ""}`,
         jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: res.length,
           itemListElement: res.slice(0, 50).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
           migasLd(mig, ruta)] };
@@ -646,7 +678,7 @@
     }
 
     // Tiendas de config: solo salen en las fichas que tengan en su lista «productos» (nunca por defecto)
-    const globalesDe = (p) => (CFG.tiendasGlobales || []).filter((t) => (t.productos || []).includes(p.id));
+    const globalesDe = (p) => (CFG.tiendasGlobales || []).filter((t) => (t.productos || []).includes(p.id) && !p.tiendas.some((y) => y.nombre === t.nombre));
     // ---------- ficha técnica ----------
     const fmt = (n, d) => Number(n).toLocaleString(EN ? "en-GB" : "es-ES", { maximumFractionDigits: d || 0 });
     const julios = (fps) => 0.5 * 0.0002 * Math.pow(fps * 0.3048, 2); // bola de 0,20 g
@@ -664,6 +696,13 @@
       if (f.gearbox) r.push(["Gearbox", txt2(f.gearbox)]);
       if (f.hopup) r.push(["Hop-up", txt2(f.hopup)]);
       if (f.bateria) r.push([L("Batería", "Battery"), txt2(f.bateria)]);
+      if (f.arma) r.push([L("Plataforma", "Platform"), f.arma]);
+      if (f.hopupAz) r.push(["Hop-up", f.hopupAz]);
+      if (f.rail) r.push([L("Raíl", "Rail"), f.rail]);
+      if (f.rosca) r.push([L("Rosca de bocacha", "Muzzle thread"), f.rosca]);
+      if (f.conector) r.push([L("Conector", "Plug"), f.conector]);
+      if (f.mosfet) r.push(["MOSFET", f.mosfet]);
+      if (f.bateriaAz) r.push([L("Batería", "Battery"), f.bateriaAz]);
       return r.map(([k, v]) => [k, String(v)]);
     }
 
@@ -725,7 +764,7 @@
         descripcion: desc,
         jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
         html: `${migas(mig)}
-          <header class="app-cab">${icono(p.categoria, "xxl")}
+          <header class="app-cab">${p.foto && urlSegura(p.foto) ? `<img class="foto-prod" src="${esc(p.foto)}" alt="${esc(p.nombre)}" width="160" height="160" loading="eager" referrerpolicy="no-referrer">` : icono(p.categoria, "xxl")}
             <div class="app-info"><h1>${esc(p.nombre)}</h1><p class="s">${L("Review, opiniones y compatibles", "Review, ratings and compatible parts")} · ${esc(CAT(p.categoria))}</p>
               <div class="acciones"><a class="pill grande" href="#reviews">${L("Ver reviews", "Watch reviews")}</a>
               <a class="pill grande gris" href="#opinar">${L("Opinar", "Rate it")}</a>
@@ -784,7 +823,7 @@
             ${p.plataformas.length ? `<div><dt>${L("Plataforma", "Platform")}</dt><dd>${p.plataformas.map((x) => `<a href="${href("compatibles/" + x + "/")}">${esc(PLATN(x))}</a>`).join("<br>")}</dd></div>` : ""}
           </dl><p class="nota">${tec.length ? L("Ficha técnica de referencia: puede variar según la versión y el país. ", "Reference specs: may vary by version and country. ") : ""}${L("Compatibilidades orientativas: comprueba medidas y versiones antes de comprar.", "Compatibility is a guide only: check sizes and versions before buying.")}</p>`)}
           <section class="sec donde"><div class="sec-cab"><h2>${L("Dónde encontrarlo", "Where to find it")}</h2></div>
-            <p class="discreto">${tiendas.length ? "" : L("Aún no hay tiendas para este producto.", "No shops listed for this product yet.")}${tiendas.map((t) => `${urlSegura(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener sponsored">${esc(t.nombre)}</a>` : esc(t.nombre)}${t.precio ? ` (${esc(t.precio)})` : ""}${t.codigo ? ` · ${L("código", "code")} <span class="codigo">${esc(t.codigo)}</span>` : ""}`).join(" · ")}</p>
+            <p class="discreto">${tiendas.length ? "" : L("Aún no hay tiendas para este producto.", "No shops listed for this product yet.")}${tiendas.map((t) => `${urlSegura(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener sponsored">${esc(t.nombre)}</a>` : esc(t.nombre)}${t.precio ? ` (${esc(t.precio)}${t.agotado ? " · " + L("agotado ahora", "out of stock") : ""})` : ""}${t.codigo ? ` · ${L("código", "code")} <span class="codigo">${esc(t.codigo)}</span>` : ""}`).join(" · ")}</p>
             <details class="hoja"><summary>${L("Añadir tienda o código", "Add a shop or code")}</summary>${formTienda(p)}</details></section>
           ${faq(preguntas)}`
       };
@@ -815,7 +854,7 @@
     function pagOfertas() {
       const filas = [];
       (CFG.tiendasGlobales || []).concat(D.ofertasGenerales).forEach((t) => filas.push({ t }));
-      D.productos.forEach((p) => p.tiendas.filter((t) => t.codigo || t.nota).forEach((t) => filas.push({ t, p })));
+      D.productos.forEach((p) => p.tiendas.filter((t) => (t.codigo || t.nota) && !t.az).forEach((t) => filas.push({ t, p }))); // AirsoftZone ya sale arriba (código para toda la tienda)
       const anyo = new Date().getFullYear();
       return { ruta: "ofertas/", indexar: true,
         titulo: L(`Códigos de descuento y ofertas de airsoft (${anyo}) | ${nombreWeb}`, `Airsoft discount codes and deals (${anyo}) | ${nombreWeb}`),
@@ -951,7 +990,8 @@
     // Pares con sentido (misma categoría y sistema o plataforma compartida): solo de productos con review u opiniones,
     // y como mucho con sus 6 alternativas más parecidas. Así no se crean miles de páginas vacías.
     const claveVs = (a, b) => [a, b].sort().join("-vs-");
-    function paresVs() {
+    function paresVs() { return enCache("paresVs", paresVsCalc); }
+    function paresVsCalc() {
       const pares = new Map();
       D.productos.filter((p) => p.reviews.length || p.opiniones.length).forEach((p) =>
         parecidos(p).forEach((o) => { const k = claveVs(p.id, o.id); if (!pares.has(k)) pares.set(k, [p.id, o.id].sort()); }));

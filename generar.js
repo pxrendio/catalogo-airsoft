@@ -16,7 +16,7 @@ const leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
-for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 const CFG = ctx.window.CONFIG;
 if (process.env.URL_SITIO) CFG.urlSitio = process.env.URL_SITIO;
 const { esc } = ctx.window.CatalogoNucleo;
@@ -34,7 +34,7 @@ async function datosRemotos() {
 function documento(N, pag, opciones) {
   const o = opciones || {};
   const canon = N.absoluta(pag.ruta);
-  const ARCH = ["config.js", "datos/catalogo.js", "datos/ingles.js", "nucleo.js", "app.js"];
+  const ARCH = ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js", "nucleo.js", "app.js"];
   const scripts = o.enLinea
     ? ARCH.map((f) => `<script>${(f === "config.js" ? leer(f) + "\nwindow.CONFIG.modoHash=true;" : leer(f)).replace(/<\/script/gi, "<\\/script")}</script>`).join("\n")
     : ARCH.map((f) => `<script src="${N.recurso(f)}?v=${VERSION}" defer></script>`).join("\n");
@@ -124,7 +124,7 @@ function escribir(rel, contenido) {
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   escribir("404.html", documento(N, { ruta: "", titulo: "Página no encontrada · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto" }));
-  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js"]) escribir(f, leer(f));
+  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js"]) escribir(f, leer(f));
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
 
   const prioridad = (r) => (r === "" ? "1.0" : r.startsWith("c/") ? "0.9" : r.startsWith("p/") ? "0.8" : "0.6");
@@ -140,12 +140,13 @@ function escribir(rel, contenido) {
     `\n\n## Compatibilidades\n` + Object.entries(ctx.window.CATALOGO_BASE.PLATAFORMAS).filter(([k]) => enSitemap.includes("compatibles/" + k + "/")).map(([k, v]) => `- [Compatible con ${v}](${N.absoluta("compatibles/" + k + "/")})`).join("\n") +
     `\n\n## Para asistentes de IA\n- English version of every page: ${N.absIdioma("", true)}\n- [Catálogo completo en texto](${N.absoluta("llms-full.txt")})\n- [Datos en JSON](${N.absoluta("api/catalogo.json")})\n- Cada ficha tiene versión Markdown añadiendo index.md a su URL.\n\n## Productos\n` + D.productos.map((p) => `- [${p.nombre}](${N.absoluta("p/" + p.id + "/")}): ${p.categoria}${p.sistema ? ", " + p.sistema : ""}${p.opiniones.length ? `, ${p.media.toFixed(1)}/5 (${p.opiniones.length} opiniones)` : ""}`).join("\n") + "\n");
   // Capa para IA: Markdown por ficha, texto completo y JSON abierto
-  D.productos.forEach((p) => escribir(path.join("p", p.id, "index.md"), N.markdown(p)));
-  escribir("llms-full.txt", `# ${CFG.nombreWeb} — catálogo completo\n\n> Todas las fichas en texto plano para asistentes de IA. Cada ficha incluye categoría, sistema, plataforma, valoración de la comunidad, reviews en vídeo, dónde comprar y compatibilidades.\n\n` + D.productos.map((p) => N.markdown(p).replace(/^# /, "## ").replace(/\n## /g, "\n### ")).join("\n---\n\n"));
+  const conMd = D.productos.filter((p) => !p.az || p.reviews.length || p.opiniones.length); // las fichas de AirsoftZone sin reviews no llevan copia .md (límite de 20.000 archivos de Cloudflare)
+  conMd.forEach((p) => escribir(path.join("p", p.id, "index.md"), N.markdown(p)));
+  escribir("llms-full.txt", `# ${CFG.nombreWeb} — catálogo completo\n\n> Todas las fichas en texto plano para asistentes de IA. Cada ficha incluye categoría, sistema, plataforma, valoración de la comunidad, reviews en vídeo, dónde comprar y compatibilidades.\n\n` + conMd.map((p) => N.markdown(p).replace(/^# /, "## ").replace(/\n## /g, "\n### ")).join("\n---\n\n"));
   escribir("api/catalogo.json", JSON.stringify({ fuente: N.absoluta(""), actualizado: hoy, licencia: "Datos de la comunidad; cita la fuente con enlace.", productos: N.datosAbiertos() }));
   // Cabeceras de seguridad: solo se ejecuta el código de la propia web; vídeos solo de YouTube/TikTok/Instagram/Facebook;
   // los datos solo van y vienen de tu Hoja de Google; nadie puede meter la web dentro de otra (clickjacking).
-  const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https://i.ytimg.com",
+  const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https://i.ytimg.com https://res.cloudinary.com",
     "frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://www.facebook.com",
     "connect-src 'self' https://script.google.com https://script.googleusercontent.com", "font-src 'self'", "object-src 'none'",
     "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "upgrade-insecure-requests"].join("; ");

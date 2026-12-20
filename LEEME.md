@@ -67,3 +67,11 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 - Entran en la pestaña **builds** de la Hoja con «aprobado» sin marcar. La columna `piezas` son ids del catálogo separados por comas; el `id` lo pone el script (si metes una build a mano puedes dejarlo vacío).
 - Los «Me sirvió» van a la pestaña **utiles** sin aprobación (uno por navegador) y ordenan las builds.
 - «Piezas que más funcionan» se calcula solo con las builds aprobadas y además suma esas piezas a «Compatible con» en las dos fichas.
+
+## Catálogo de AirsoftZone (colaboración, código AIRSOFTSP)
+Las fichas de AirsoftZone están en `datos/airsoftzone.js` (no se edita a mano). Para actualizarlas (precios, novedades):
+1. Saca las direcciones de producto del sitemap: `https://www.airsoftzone.com/en/sitemap.xml` (apunta a un .xml.gz; quédate con las que llevan `/en/p/`) y guárdalas en `urls.txt`.
+2. `python3 herramientas/airsoftzone_descargar.py urls.txt azone.jsonl` (unos 30 min; se puede cortar y relanzar, sigue donde iba).
+3. `node herramientas/airsoftzone.js azone.jsonl` → reescribe `datos/airsoftzone.js`.
+
+Cada ficha lleva «Dónde encontrarlo: AirsoftZone (precio) · código AIRSOFTSP», foto de la tienda y la ficha técnica. La descripción se escribe sola con esos datos. Si un producto ya existía en el catálogo (misma marca y modelo), solo se le suma la tienda. Quedan fuera armas de balines, fogueo y defensa. Las fichas de AirsoftZone sin reviews no generan copia `.md` para no pasar de 20.000 archivos en Cloudflare.
