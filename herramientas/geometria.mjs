@@ -1,0 +1,34 @@
+// Utilidades de geometría para medir piezas 3D (nubes de puntos de la superficie y rejillas de vóxeles).
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { dequantize } from "@gltf-transform/functions";
+import fs from "node:fs";
+export const DIR = new URL("../modelos/", import.meta.url).pathname, io = new NodeIO().registerExtensions(ALL_EXTENSIONS), RES = 0.3;
+
+// puntos de la superficie (muestreo de triángulos cada ~RES/2) de las mallas cuyo nombre pasa el filtro
+export async function puntos(f, filtro = () => true) {
+  const d = await io.read(DIR + f); await d.transform(dequantize());
+  const out = [];
+  for (const n of d.getRoot().listNodes()) {
+    const m = n.getMesh(); if (!m || !filtro(n.getName())) continue;
+    const W = n.getWorldMatrix(), tr = (v) => [0, 1, 2].map((i) => W[i] * v[0] + W[4 + i] * v[1] + W[8 + i] * v[2] + W[12 + i]);
+    for (const p of m.listPrimitives()) {
+      const pos = p.getAttribute("POSITION"), idx = p.getIndices(), n3 = idx ? idx.getCount() : pos.getCount(), v = [[], [], []];
+      for (let t = 0; t < n3; t += 3) {
+        for (let k = 0; k < 3; k++) v[k] = tr(pos.getElement(idx ? idx.getScalar(t + k) : t + k, []));
+        const l = Math.max(Math.hypot(...v[1].map((c, i) => c - v[0][i])), Math.hypot(...v[2].map((c, i) => c - v[0][i])));
+        const s = Math.max(1, Math.min(40, Math.ceil(l / (RES / 2)))); // (triángulos degenerados: l = 0)
+        for (let a = 0; a <= s; a++) for (let b = 0; a + b <= s; b++) {
+          const u = a / s, w = b / s; out.push(v[0].map((c, i) => c + (v[1][i] - c) * u + (v[2][i] - c) * w));
+        }
+      }
+    }
+  }
+  return out;
+}
+export const clave = (x, y, z) => (Math.round(x / RES) + 1000) * 4e6 + (Math.round(y / RES) + 1000) * 2000 + (Math.round(z / RES) + 1000);
+export const voxeles = (pts) => new Set(pts.map((p) => clave(...p)));
+export const caja = (pts) => pts.reduce((b, p) => (p.forEach((c, i) => { b[0][i] = Math.min(b[0][i], c); b[1][i] = Math.max(b[1][i], c); }), b), [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]);
+export const pisa = (pts, vox, d) => { let n = 0; for (const p of pts) if (vox.has(clave(p[0] + d[0], p[1] + d[1], p[2] + d[2]))) n++; return n / pts.length; };
+export const menos = (pts, max = 15000) => pts.length <= max ? pts : pts.filter((_, i) => i % Math.ceil(pts.length / max) === 0);
+

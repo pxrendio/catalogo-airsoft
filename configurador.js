@@ -52,7 +52,7 @@ const HUECOS = [
     { id: "ar-558", t: ["Apagallamas A2", "A2 flash hider"], glb: "ar-558-muzzle" },
     { id: "ar-562", t: ["Apagallamas Daniel Defense", "Daniel Defense flash hider"], glb: "ar-562-muzzle" },
     { id: "none", t: ["Sin bocacha", "No muzzle device"] }] },
-  { id: "culata", t: ["Culata", "Stock"], foco: [-70, 30], grupos: { c: /^(Stock|Buttpad|Bolt\.?00[12]_low)/ }, ops: [
+  { id: "culata", t: ["Culata", "Stock"], foco: [-70, 30], grupos: { c: /^(Stock|Buttpad|Bolt\.?00[12]_low)/, tubo: /^(Buffer_tube|Castle_nut|Bolt_low)/ } /* las culatas de EZ traen su tubo: el de serie se oculta (si no, se funden) */, ops: [
     { id: "base", t: ["De serie", "Stock"], serie: 1 },
     { id: "ar-196", t: ["Magpul CTR", "Magpul CTR"], glb: "ar-196-stock", cat: "magpul-culata-ctr-moe" },
     { id: "ar-197", t: ["Magpul MOE", "Magpul MOE"], glb: "ar-197-stock", cat: "magpul-culata-ctr-moe" },
@@ -89,7 +89,6 @@ const montaDe = (n) => /M-LOK/i.test(n) ? "mlok" : /keymod/i.test(n) ? "keymod" 
 const MONTA = new Set(["agarre", "luz", "laser", "tope", "bipode"]);
 const ENCAJE = await fetch(N.recurso("modelos/ez/encaje.json")).then((r) => r.json()).catch(() => ({ aj: {}, choques: [] }));
 const EZ = await fetch(N.recurso("modelos/ez/catalogo.json")).then((r) => r.json()).catch(() => []);
-const HUECO_DE = (id) => HUECOS.find((h) => h.ops.some((o) => o.id === id))?.id;
 for (const h of HUECOS) for (const p of EZ) {
   if (p.cat !== CAT_EZ[h.id] || p.hidden || h.ops.some((o) => o.id === p.id)) continue;
   const o = { id: p.id, t: [p.en, p.en], glb: p.file.replace(/\.glb$/, "") };
@@ -98,9 +97,11 @@ for (const h of HUECOS) for (const p of EZ) {
   if (h.id === "alzas") o.glb2 = p.id + "-sightsfront";
   h.ops.push(o);
 }
-const nombreDe = (id) => { const h = HUECOS.find((x) => x.ops.some((o) => o.id === id)); return h && L(...h.ops.find((o) => o.id === id).t); };
-for (const [a, b] of ENCAJE.choques) { const ha = HUECO_DE(a), hb = HUECO_DE(b);
-  if (ha && hb) CHOQUES.push([[ha, a], [hb, b], ["choca con " + nombreDe(b), "clashes with " + nombreDe(b)]], [[hb, b], [ha, a], ["choca con " + nombreDe(a), "clashes with " + nombreDe(a)]]); }
+// choques medidos con la geometría (herramientas/medir-choques.mjs): [[hueco, id], [hueco, id]] en los dos sentidos
+const nombreEn = (h, id) => { const x = HUECOS.find((y) => y.id === h), o = x?.ops.find((y) => y.id === id);
+  return o && (o.serie || id === "exps3" ? L(x.t[0].toLowerCase() + " de serie", "stock " + x.t[1].toLowerCase()) : L(...o.t)); };
+for (const [[ha, a], [hb, b]] of ENCAJE.choques) { const na = nombreEn(ha, a), nb = nombreEn(hb, b);
+  if (na && nb) CHOQUES.push([[ha, a], [hb, b], ["choca con " + nb, "clashes with " + nb]], [[hb, b], [ha, a], ["choca con " + na, "clashes with " + na]]); }
 const op = (h, id = sel[h.id]) => h.ops.find((o) => o.id === id);
 const sel = {};
 HUECOS.forEach((h) => (sel[h.id] = h.ops[0].id));
