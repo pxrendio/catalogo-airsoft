@@ -4,6 +4,7 @@
  * de serie de ese hueco (grupos) y añadir el .glb elegido; el resto del fusil no cambia. Todo girado (boca hacia +x), a escala ~190
  * y con texturas 1K webp (se preparan con herramientas/preparar-modelo.mjs). Las opciones enlazan a su ficha del catálogo (campo cat). */
 import * as T from "./vendor/three.js";
+import { aplicarAcabado, prepararEscena } from "./configurador-aspecto.js";
 
 const CFG = window.CONFIG || {};
 const N = window.CatalogoNucleo.crear(CFG, window.CATALOGO_BASE);
@@ -19,13 +20,13 @@ const AUTORES = "IVA, notcplkerry, haoliu95, Black Cat Red Earth, ForgeGrid, 3DY
 // El guardamanos elegido dice qué tipo de raíl hay (Picatinny, M-LOK o KeyMod) y cada pieza dice qué tipo usa.
 // Si coinciden, encaja. Si no, se busca un ADAPTADOR (que entra en «Qué comprar»). Si tampoco hay, la opción sale como «No encaja».
 // CHOQUES: piezas que no caben juntas aunque cada una encaje sola (la web de referencia tiene una lista así a mano).
-const TIPOS = { picatinny: ["Picatinny", "Picatinny"], mlok: ["M-LOK", "M-LOK"], keymod: ["KeyMod", "KeyMod"] };
+const TIPOS = { picatinny: ["Picatinny", "Picatinny"], mlok: ["M-LOK", "M-LOK"], keymod: ["KeyMod", "KeyMod"], liso: ["liso (sin raíles)", "smooth (no rails)"] };
 const PLAT = { picatinny: "rail-picatinny", mlok: "mlok", keymod: "keymod" }; // etiqueta del catálogo para sugerir réplicas
 const ADAPTA = {
   "picatinny>mlok": { cat: "varios-rail-m-lok-a-picatinny", t: ["Tramo de raíl para montar piezas Picatinny en el M-LOK.", "Rail section to mount Picatinny parts on M-LOK."] },
   "picatinny>keymod": { cat: "varios-rail-keymod-a-picatinny", t: ["Tramo de raíl para montar piezas Picatinny en el KeyMod.", "Rail section to mount Picatinny parts on KeyMod."] }
 };
-const CHOQUES = []; // p. ej. [["mira", "fg-061"], ["luz", "ar-474"], ["Por qué no caben", "Why they clash"]]
+const CHOQUES = []; // se rellena con los choques medidos (encaje.json). Formato: [[hueco, id], [hueco, id], [texto es, en]]. p. ej. [["mira", "fg-061"], ["luz", "ar-474"], ["Por qué no caben", "Why they clash"]]
 
 // ---------- huecos y opciones ----------
 // grupos: mallas de serie del hueco (por nombre). Opción: glb = pieza nueva; muestra = grupos de serie que se ven (por defecto: todos
@@ -66,8 +67,40 @@ const HUECOS = [
   { id: "luz", t: ["Linterna", "Light"], foco: [80, 30, -1], ops: [
     { id: "none", t: ["Sin linterna", "No light"] },
     { id: "ar-474", t: ["SureFire M600DF", "SureFire M600DF"], glb: "ar-474-light", monta: "picatinny", cat: "element-linterna-m300-m600-replica" },
-    { id: "fg-088", t: ["SureFire X300", "SureFire X300"], glb: "fg-088-light", monta: "picatinny" }] }
+    { id: "fg-088", t: ["SureFire X300", "SureFire X300"], glb: "fg-088-light", monta: "picatinny" }] },
+  { id: "laser", t: ["Láser", "Laser"], foco: [70, 40], ops: [{ id: "none", t: ["Sin láser", "No laser"] }] },
+  { id: "alzas", t: ["Alzas", "Iron sights"], foco: [20, 42], ops: [{ id: "none", t: ["Sin alzas", "No iron sights"] }] },
+  { id: "tope", t: ["Tope de mano", "Hand stop"], foco: [70, 18], ops: [{ id: "none", t: ["Sin tope", "No hand stop"] }] },
+  { id: "bipode", t: ["Bípode", "Bipod"], foco: [80, 18], ops: [{ id: "none", t: ["Sin bípode", "No bipod"] }] },
+  { id: "canon", t: ["Cañón", "Barrel"], foco: [80, 31], grupos: { b: /^(barrel_low|Gas_block|Gas_tube)/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
+  { id: "cargador", t: ["Cargador", "Magazine"], foco: [5, 10], grupos: { m: /^Mag_low/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
+  { id: "pistolete", t: ["Pistolete", "Pistol grip"], foco: [-15, 15], grupos: { p: /^Grip_low/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
+  { id: "gatillo", t: ["Gatillo", "Trigger"], foco: [-5, 20], grupos: { t: /^Trigger_low/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
+  { id: "superior", t: ["Cajón superior", "Upper receiver"], foco: [0, 33], grupos: { u: /^(Upper_low|Charging|Shutter_low)/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
+  { id: "inferior", t: ["Cajón inferior", "Lower receiver"], foco: [-5, 22], grupos: { l: /^(Frame_low|Switch_low|Pin_|Mag_Button|Mag_Ejection|boltrelease)/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] }
 ];
+// El resto de piezas de EZ Dryfire (modelos/ez/catalogo.json) entra sola en su hueco, detrás de las elegidas a mano.
+// Raíl del guardamanos y montaje de cada accesorio: se deducen del nombre (M-LOK / KeyMod / raíles Picatinny).
+const CAT_EZ = { guarda: "handguard", mira: "optic", bocacha: "muzzle", culata: "stock", agarre: "foregrip", luz: "light", laser: "laser", alzas: "sights",
+  tope: "handstop", bipode: "bipod", canon: "barrel", cargador: "magazine", pistolete: "grip", gatillo: "trigger", superior: "upper", inferior: "lower" };
+const ACABADO = { ...CAT_EZ, guarda: "guard" }; // categoría para el acabado (configurador-aspecto.js)
+const railDe = (n) => /keymod/i.test(n) ? "keymod" : /RIS|RAS|quad|Omega|LMT MRP|Combat Rail(?! M-LOK)/i.test(n) ? "picatinny" : /Colt M4 handguard|retro/i.test(n) ? "liso" : "mlok";
+const montaDe = (n) => /M-LOK/i.test(n) ? "mlok" : /keymod/i.test(n) ? "keymod" : "picatinny";
+const MONTA = new Set(["agarre", "luz", "laser", "tope", "bipode"]);
+const ENCAJE = await fetch(N.recurso("modelos/ez/encaje.json")).then((r) => r.json()).catch(() => ({ aj: {}, choques: [] }));
+const EZ = await fetch(N.recurso("modelos/ez/catalogo.json")).then((r) => r.json()).catch(() => []);
+const HUECO_DE = (id) => HUECOS.find((h) => h.ops.some((o) => o.id === id))?.id;
+for (const h of HUECOS) for (const p of EZ) {
+  if (p.cat !== CAT_EZ[h.id] || p.hidden || h.ops.some((o) => o.id === p.id)) continue;
+  const o = { id: p.id, t: [p.en, p.en], glb: p.file.replace(/\.glb$/, "") };
+  if (h.id === "guarda") o.tipo = railDe(p.en);
+  if (MONTA.has(h.id)) o.monta = montaDe(p.en);
+  if (h.id === "alzas") o.glb2 = p.id + "-sightsfront";
+  h.ops.push(o);
+}
+const nombreDe = (id) => { const h = HUECOS.find((x) => x.ops.some((o) => o.id === id)); return h && L(...h.ops.find((o) => o.id === id).t); };
+for (const [a, b] of ENCAJE.choques) { const ha = HUECO_DE(a), hb = HUECO_DE(b);
+  if (ha && hb) CHOQUES.push([[ha, a], [hb, b], ["choca con " + nombreDe(b), "clashes with " + nombreDe(b)]], [[hb, b], [ha, a], ["choca con " + nombreDe(a), "clashes with " + nombreDe(a)]]); }
 const op = (h, id = sel[h.id]) => h.ops.find((o) => o.id === id);
 const sel = {};
 HUECOS.forEach((h) => (sel[h.id] = h.ops[0].id));
@@ -76,7 +109,7 @@ const rail = () => op(HUECOS[0]).tipo; // tipo de raíl del guardamanos elegido
 // ¿encaja la opción o? → { ok, adaptador, motivo }
 function encaje(h, o) {
   for (const [[ha, oa], [hb, ob], txt] of CHOQUES) {
-    const otro = ha === h.id && oa === o.id ? [hb, ob] : hb === h.id && ob === o.id ? [ha, oa] : null;
+    const otro = ha === h.id && oa === o.id ? [hb, ob] : null; // cada choque está en los dos sentidos
     if (otro && sel[otro[0]] === otro[1]) return { ok: false, motivo: L(...txt) };
   }
   if (!o.monta || o.monta === rail()) return { ok: true };
@@ -99,32 +132,14 @@ raiz.innerHTML = `<div class="conf-vista"><canvas aria-label="${L("Réplica en 3
   ${L("Modelos originales de", "Original models by")} ${esc(AUTORES)}.</p></div>`;
 const canvas = raiz.querySelector("canvas");
 const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-R.setPixelRatio(Math.min(devicePixelRatio, 2));
-// Luz como la web de referencia: «estudio» hecho por código (esfera oscura + paneles de luz que se reflejan en el metal),
-// un foco principal con sombra suave sobre un suelo invisible y tono AgX (colores más naturales que ACES).
-R.toneMapping = T.AgXToneMapping; R.toneMappingExposure = 1.1;
-R.shadowMap.enabled = true; R.shadowMap.type = T.VSMShadowMap;
+// Aspecto como la web de referencia (configurador-aspecto.js): estudio PMREM, foco con sombra PCF y luces que siguen a la cámara,
+// tono AgX y acabados por zona (anodizado, polímero, fosfatado...). U = unidades de la escena por metro (fusil ×277, grupo ×0,5).
 const escena = new T.Scene();
-function estudio() {
-  const e = new T.Scene(), fondo = new T.Mesh(new T.SphereGeometry(10, 32, 16), new T.MeshBasicMaterial({ color: new T.Color(0.05, 0.05, 0.052), side: T.BackSide }));
-  e.add(fondo);
-  // [dirección, ancho, alto, intensidad]: luz grande arriba, recorte por detrás, relleno suave a los lados
-  for (const [d, w, h, k] of [[[0.2, 1, 0.3], 6, 3, 4], [[-0.8, 0.4, -0.6], 3, 6, 2.2], [[0.9, 0.2, 0.5], 2.5, 5, 1.4], [[0, 0.2, 1], 7, 1.2, 1], [[-0.3, -0.6, 0.7], 5, 1, 0.5]]) {
-    const p = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(1, 1, 1).multiplyScalar(k), side: T.DoubleSide }));
-    p.position.set(...d).normalize().multiplyScalar(5); p.lookAt(0, 0, 0); e.add(p);
-  }
-  const g = new T.PMREMGenerator(R), t = g.fromScene(e, 0.02).texture; g.dispose(); return t;
-}
-escena.environment = estudio();
-const sol = new T.SpotLight(0xffffff, 6, 0, 0.55, 0.8, 0); sol.position.set(20, 160, 60); sol.castShadow = true;
-sol.shadow.mapSize.setScalar(2048); sol.shadow.radius = 6; sol.shadow.blurSamples = 16; sol.shadow.bias = -0.0004; sol.shadow.camera.near = 50; sol.shadow.camera.far = 400;
-escena.add(sol);
-const suelo = new T.Mesh(new T.PlaneGeometry(800, 800), new T.ShadowMaterial({ opacity: 0.35 }));
-suelo.rotation.x = -Math.PI / 2; suelo.position.y = -13; suelo.receiveShadow = true; escena.add(suelo);
+const ESC = 0.5; // el fusil mide ~190 unidades (250 con silenciador): a la mitad
+const luces = prepararEscena(R, escena, { U: (190 / 0.685) * ESC, suelo: -13 });
 const cam = new T.PerspectiveCamera(30, 1, 1, 1000);
 const ctl = new T.OrbitControls(cam, canvas);
 ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 25; ctl.maxDistance = 320;
-const ESC = 0.5; // el fusil mide ~190 unidades (250 con silenciador): a la mitad
 const VISTA = { pos: new T.Vector3(14, 40, 200), obj: new T.Vector3(14, 7, 0) };
 const arma = new T.Group(); arma.scale.setScalar(ESC); escena.add(arma);
 
@@ -146,14 +161,16 @@ function plano(raizM) {
     const malla = new T.Mesh(geo, m.material); malla.name = m.name; malla.castShadow = true; g.add(malla); });
   return g;
 }
-const cargar = (f) => (cache[f] ||= new Promise((ok, mal) => cargador.load(`${N.recurso("modelos/" + f + ".glb")}`, (g) => ok(plano(g.scene)), undefined, mal)));
+const cargar = (f, cat) => (cache[f] ||= new Promise((ok, mal) => cargador.load(`${N.recurso("modelos/" + f + ".glb")}`, (g) => {
+  const p = plano(g.scene); p.traverse((m) => aplicarAcabado(m, cat)); ok(p); }, undefined, mal)));
 let turno = 0;
 async function montar() {
   const yo = ++turno, carga = raiz.querySelector(".conf-carga");
   carga.hidden = false;
   // todo se pide a la vez; cada pieza nueva se marca con su hueco para poder tocarla
-  const pide = HUECOS.map((h) => op(h).glb && cargar("ez/" + op(h).glb).then((g) => { const p = g.clone(true); p.traverse((o) => (o.userData.hueco = h.id)); return p; }));
-  const fusil = (await cargar("ar15")).clone(true), extra = (await Promise.all(pide)).filter(Boolean);
+  const pide = HUECOS.flatMap((h) => [op(h).glb, op(h).glb2].filter(Boolean).map((f) => cargar("ez/" + f, ACABADO[h.id]).then((g) => {
+    const p = g.clone(true); p.traverse((o) => (o.userData.hueco = h.id)); return p; })));
+  const fusil = (await cargar("ar15")).clone(true), extra = await Promise.all(pide);
   if (yo !== turno) return;
   carga.hidden = true;
   arma.clear(); arma.add(fusil);
@@ -162,7 +179,40 @@ async function montar() {
     for (const h of HUECOS) for (const [g, re] of Object.entries(h.grupos || {})) if (re.test(m.name)) {
       const o = op(h); m.userData.hueco = h.id; m.visible = (o.muestra || (o.serie ? Object.keys(h.grupos) : [])).includes(g); } });
   extra.forEach((p) => arma.add(p));
+  colocar(fusil, extra);
+  luces.asentar(arma);
   pedir();
+}
+
+// Las piezas vienen modeladas para el guardamanos y el cañón de serie. Si cambian, se recolocan por medidas (cajas):
+// la bocacha va a la punta del cañón (o del guardamanos si es más largo); linterna, láser, empuñadura, tope y bípode siguen
+// la cara del guardamanos donde van (lado, arriba o abajo) y no pasan de su frente.
+let REF = null;
+function caja(objs) { const b = new T.Box3(); for (const o of objs) o.traverse((m) => { if (m.isMesh && m.visible && m.parent?.visible !== false) b.expandByObject(m); }); return b; }
+function colocar(fusil, extra) {
+  arma.updateMatrixWorld(true); // si no, las cajas de las piezas recién añadidas salen sin la escala del grupo
+  const mallas = []; fusil.traverse((m) => m.isMesh && mallas.push(m));
+  const de = (id) => [...mallas.filter((m) => m.userData.hueco === id), ...extra.filter((p) => p.userData.hueco === id)];
+  const serie = (re) => { const b = new T.Box3(); mallas.filter((m) => re.test(m.name)).forEach((m) => b.expandByObject(m)); return b; };
+  if (!REF) REF = { guarda: serie(HUECOS[0].grupos.g), canon: serie(/^barrel_low/) };
+  const g = caja(de("guarda")), c = caja(de("canon").filter((o) => !o.isMesh || /^barrel_low/.test(o.name)));
+  if (g.isEmpty()) return;
+  const k = 1 / ESC, punta = Math.max(c.isEmpty() ? REF.canon.max.x : c.max.x, g.max.x);
+  de("bocacha").forEach((o) => (o.position.x += (punta - REF.canon.max.x) * k));
+  // cañón de serie bajo un guardamanos más largo: se alarga hasta la bocacha (como hace la web de referencia)
+  const cs = mallas.find((m) => /^barrel_low/.test(m.name) && m.visible);
+  if (cs && punta > REF.canon.max.x) { const x0 = REF.canon.min.x * k, f = (punta - REF.canon.min.x) / (REF.canon.max.x - REF.canon.min.x);
+    cs.scale.x = f; cs.position.x = x0 * (1 - f); }
+  // accesorios: medidos con la geometría real (herramientas/medir-encaje.mjs → modelos/ez/encaje.json); si falta, por cajas
+  const t = ENCAJE.aj[sel.guarda];
+  for (const id of MONTA) for (const o of de(id)) {
+    if (t && !o.isMesh) { const d = t[sel[id]] || [0, 0, 0]; o.position.set(...d); continue; }
+    const b = caja([o]); if (b.isEmpty()) continue;
+    const cy = (b.min.y + b.max.y) / 2, cz = (b.min.z + b.max.z) / 2;
+    if (Math.abs(cz) > (REF.guarda.max.z - REF.guarda.min.z) / 4) o.position.z += (cz < 0 ? g.min.z - REF.guarda.min.z : g.max.z - REF.guarda.max.z) * k;
+    else o.position.y += (cy > (REF.guarda.min.y + REF.guarda.max.y) / 2 ? g.max.y - REF.guarda.max.y : g.min.y - REF.guarda.min.y) * k;
+    if (b.max.x > g.max.x + 2 / k && id !== "bipode") o.position.x -= (b.max.x - g.max.x) * k;
+  }
 }
 
 // ---------- cámara y pintado bajo demanda ----------
@@ -173,6 +223,7 @@ function pintar() {
   if (anim) { const k = Math.min(1, (performance.now() - anim.t0) / 600), e = 1 - Math.pow(1 - k, 3);
     cam.position.lerpVectors(anim.p0, anim.p1, e); ctl.target.lerpVectors(anim.o0, anim.o1, e); if (k >= 1) anim = null; }
   if (ctl.update() || anim) pedir();
+  luces.actualizar(cam, ctl.target);
   R.render(escena, cam);
 }
 function volar(obj, dist, lado) { // lado -1: mirar desde el lado izquierdo del fusil (donde van las linternas)

@@ -1,0 +1,2525 @@
+[
+ {
+  "cat": "upper",
+  "id": "fg-002",
+  "en": "M4A1 upper",
+  "credit": "MDUtsho · FG-002",
+  "file": "fg-002-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-023",
+  "en": "Daniel Defense MK18 upper",
+  "credit": "DU1701 · AR-023",
+  "file": "ar-023-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-001",
+  "en": "Aero Precision M4E1 upper",
+  "credit": "IVA · AR-001",
+  "file": "ar-001-upper.glb",
+  "hidden": true
+ },
+ {
+  "cat": "upper",
+  "id": "ar-016",
+  "en": "M16A1 carry-handle upper (retro)",
+  "credit": "SeveN · AR-016",
+  "file": "ar-016-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-008",
+  "en": "LMT MRP monolithic upper",
+  "credit": "skzmygs · AR-008",
+  "file": "ar-008-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-059",
+  "en": "Mega Arms GTR-3H upper",
+  "credit": "AR-059",
+  "file": "ar-059-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-911",
+  "en": "BAD Authority Elite lightweight billet upper receiver",
+  "credit": "AR-911",
+  "file": "ar-911-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-950",
+  "en": "SIG MCX-SPEAR LT upper, coyote",
+  "credit": "AR-950",
+  "file": "ar-950-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-801",
+  "en": "Noveske Gen 4 N4 upper receiver",
+  "credit": "AR-801",
+  "file": "ar-801-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-803",
+  "en": "SOLGW MK1 billet upper receiver",
+  "credit": "AR-803",
+  "file": "ar-803-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-802",
+  "en": "V Seven Sovereign upper receiver (TTI)",
+  "credit": "AR-802",
+  "file": "ar-802-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-805",
+  "en": "Aero Precision M4E1 Threaded upper receiver",
+  "credit": "AR-805",
+  "file": "ar-805-upper.glb"
+ },
+ {
+  "cat": "upper",
+  "id": "ar-804",
+  "en": "Vltor MUR-1A upper receiver",
+  "credit": "AR-804",
+  "file": "ar-804-upper.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "fg-002",
+  "en": "M4A1 lower",
+  "credit": "FG-002",
+  "file": "fg-002-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-042",
+  "en": "Aero Precision M4E1 lower",
+  "credit": "IVA · AR-042",
+  "file": "ar-042-lower.glb",
+  "hidden": true
+ },
+ {
+  "cat": "lower",
+  "id": "ar-057",
+  "en": "H&R M16A1 retro lower",
+  "credit": "AR-057",
+  "file": "ar-057-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-049",
+  "en": "LMT MARS-L ambidextrous lower",
+  "credit": "AR-049",
+  "file": "ar-049-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-059",
+  "en": "Mega Arms GTR-3H lower",
+  "credit": "AR-059",
+  "file": "ar-059-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-913",
+  "en": "Radian AX556 A-DAC 15 lower receiver",
+  "credit": "AR-913",
+  "file": "ar-913-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-912",
+  "en": "ADM UIC lower receiver",
+  "credit": "AR-912",
+  "file": "ar-912-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-043",
+  "en": "Palmetto State Armory PA-15 Stealth lower receiver",
+  "credit": "AR-043",
+  "file": "ar-043-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-933",
+  "en": "Bravo Company BCM4 forged lower receiver",
+  "credit": "AR-933",
+  "file": "ar-933-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-951",
+  "en": "SIG MCX-SPEAR LT lower, coyote",
+  "credit": "AR-951",
+  "file": "ar-951-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-841",
+  "en": "Aero Precision X15 lower (TTI TR-1)",
+  "credit": "AR-841",
+  "file": "ar-841-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-844",
+  "en": "Springfield SAINT lower",
+  "credit": "AR-844",
+  "file": "ar-844-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-842",
+  "en": "Ruger Harrier lower",
+  "credit": "AR-842",
+  "file": "ar-842-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-843",
+  "en": "S&W M&P15 Sport III lower",
+  "credit": "AR-843",
+  "file": "ar-843-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-807",
+  "en": "Noveske Gen 4 N4 lower receiver",
+  "credit": "AR-807",
+  "file": "ar-807-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-809",
+  "en": "SOLGW MK1 Billet lower receiver",
+  "credit": "AR-809",
+  "file": "ar-809-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-810",
+  "en": "Daniel Defense DDM4 lower receiver",
+  "credit": "AR-810",
+  "file": "ar-810-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-806",
+  "en": "Geissele Super Duty lower receiver",
+  "credit": "AR-806",
+  "file": "ar-806-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-808",
+  "en": "V Seven Sovereign Ambi Lower (TTI)",
+  "credit": "AR-808",
+  "file": "ar-808-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-811",
+  "en": "Knight’s Armament SR-15 lower receiver",
+  "credit": "AR-811",
+  "file": "ar-811-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-813",
+  "en": "S&W M&P15 AXE Ambi lower receiver",
+  "credit": "AR-813",
+  "file": "ar-813-lower.glb"
+ },
+ {
+  "cat": "lower",
+  "id": "ar-812",
+  "en": "Aero Precision M4E1 PRO Lower",
+  "credit": "AR-812",
+  "file": "ar-812-lower.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "fg-020",
+  "en": "Geissele SMR MK16",
+  "credit": "Black Cat Red Earth · FG-020",
+  "file": "fg-020-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "fg-021",
+  "en": "BCM MCMR-8",
+  "credit": "Black Cat Red Earth · FG-021",
+  "file": "fg-021-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-930",
+  "en": "BCM MCMR-15 M-LOK handguard, 15″",
+  "credit": "AR-930",
+  "file": "ar-930-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-931",
+  "en": "PSA 15″ Lightweight M-LOK handguard",
+  "credit": "AR-931",
+  "file": "ar-931-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-079",
+  "en": "Daniel Defense RIS II 9.5″",
+  "credit": "notcplkerry · AR-079",
+  "file": "ar-079-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-082",
+  "en": "Midwest Industries Combat Rail M-LOK handguard, 9.25″",
+  "credit": "AR-082",
+  "file": "ar-082-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-110",
+  "en": "Colt M4 handguard (A-frame front sight)",
+  "credit": "Aperture Aerospace · AR-110",
+  "file": "ar-110-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-113",
+  "en": "KAC M4 RAS quad rail",
+  "credit": "haoliu95 · AR-113",
+  "file": "ar-113-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-108",
+  "en": "Magpul MOE M-LOK handguard, carbine",
+  "credit": "DSH · AR-108",
+  "file": "ar-108-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-109",
+  "en": "Magpul MOE SL M-LOK handguard, carbine length",
+  "credit": "AR-109",
+  "file": "ar-109-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-111",
+  "en": "M16A1 retro handguard (rifle length)",
+  "credit": "SeveN · AR-111",
+  "file": "ar-111-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-112",
+  "en": "Daniel Defense Omega Rail 9.0",
+  "credit": "DSH · AR-112",
+  "file": "ar-112-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-901",
+  "en": "STNGR HWK M-LOK 10″",
+  "credit": "xylvnking · AR-901",
+  "file": "ar-901-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-008",
+  "en": "LMT MRP integral rail",
+  "credit": "skzmygs · AR-008",
+  "file": "ar-008-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-081",
+  "en": "Geissele Super Modular Rail MK4 M-LOK handguard, 9.3″",
+  "credit": "AR-081",
+  "file": "ar-081-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-077",
+  "en": "Aero Precision ATLAS S-ONE M-LOK handguard, 9.3″",
+  "credit": "AR-077",
+  "file": "ar-077-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-102",
+  "en": "Brigand Arms EDGE carbon-fibre lattice handguard, 15″",
+  "credit": "DSH · AR-102",
+  "file": "ar-102-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-940",
+  "en": "PWS MK116 MOD 2-M M-LOK handguard, 15″",
+  "credit": "DSH · AR-940",
+  "file": "ar-940-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-952",
+  "en": "SIG MCX-SPEAR LT handguard with hex covers",
+  "credit": "AR-952",
+  "file": "ar-952-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-821",
+  "en": "PSA 13.5″ Lightweight M-LOK handguard",
+  "credit": "AR-821",
+  "file": "ar-821-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-822",
+  "en": "Geissele Super Duty MK16 handguard, 15″",
+  "credit": "AR-822",
+  "file": "ar-822-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-823",
+  "en": "Noveske NSR Gen 4 handguard, 15″",
+  "credit": "AR-823",
+  "file": "ar-823-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-824",
+  "en": "SLR Rifleworks SD ZRO handguard, 13″",
+  "credit": "AR-824",
+  "file": "ar-824-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-825",
+  "en": "Sons of Liberty Gun Works MK1 handguard, 13.75″",
+  "credit": "AR-825",
+  "file": "ar-825-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-826",
+  "en": "Daniel Defense MFR 15.0 M-LOK handguard",
+  "credit": "AR-826",
+  "file": "ar-826-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-827",
+  "en": "BCM KMR Alpha 13″ KeyMod handguard",
+  "credit": "AR-827",
+  "file": "ar-827-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-828",
+  "en": "Knight’s Armament URX6 M-LOK handguard, 15″",
+  "credit": "AR-828",
+  "file": "ar-828-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-829",
+  "en": "Aero Precision MOD 4 M-LOK handguard, 15″",
+  "credit": "AR-829",
+  "file": "ar-829-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-830",
+  "en": "Ruger Harrier M-LOK handguard, 15″",
+  "credit": "AR-830",
+  "file": "ar-830-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-831",
+  "en": "Midwest Industries Combat M-LOK handguard, 15″",
+  "credit": "AR-831",
+  "file": "ar-831-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-832",
+  "en": "S&W M&P15 Sport III M-LOK handguard, 15″",
+  "credit": "AR-832",
+  "file": "ar-832-guard.glb"
+ },
+ {
+  "cat": "handguard",
+  "id": "ar-833",
+  "en": "Springfield SAINT Victor M-LOK handguard, 15″",
+  "credit": "AR-833",
+  "file": "ar-833-guard.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-121",
+  "en": "Daniel Defense 10.3″ CHF barrel (low-profile gas block)",
+  "credit": "DSH · AR-121",
+  "file": "ar-121-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-119",
+  "en": "Ballistic Advantage Modern Series 16″ barrel (government profile, mid-length gas, low-profile gas block)",
+  "credit": "DSH · AR-119",
+  "file": "ar-119-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-124",
+  "en": "Ballistic Advantage Premium 18″ SPR fluted stainless",
+  "credit": "DSH · AR-124",
+  "file": "ar-124-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-127",
+  "en": "Faxon Match Series 16″ flame fluted barrel",
+  "credit": "DSH · AR-127",
+  "file": "ar-127-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-131",
+  "en": "Proof Research PR15 16″ carbon fiber barrel",
+  "credit": "DSH · AR-131",
+  "file": "ar-131-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-134",
+  "en": "M16A1 retro 20″ barrel (fixed front sight base)",
+  "credit": "SeveN · AR-134",
+  "file": "ar-134-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-920",
+  "en": "Rosco K9 16″ intermediate-gas barrel",
+  "credit": "DSH · AR-920",
+  "file": "ar-920-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-921",
+  "en": "BCM Enhanced Lightweight 16″ mid-length barrel",
+  "credit": "DSH · AR-921",
+  "file": "ar-921-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-922",
+  "en": "Faxon Duty Gunner 16″ 5.56 barrel",
+  "credit": "DSH · AR-922",
+  "file": "ar-922-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-932",
+  "en": "Geissele 11.5″ cold-hammer-forged carbine-gas barrel",
+  "credit": "AR-932",
+  "file": "ar-932-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-958",
+  "en": "SIG MCX barrel and gas piston",
+  "credit": "AR-958",
+  "file": "ar-958-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-959",
+  "en": "Colt M4A1 SOCOM 14.5″ barrel (carbine gas, M203 cut)",
+  "credit": "AR-959",
+  "file": "ar-959-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-960",
+  "en": "Sons of Liberty Liberty Fighting 13.7″ barrel (mid-length gas)",
+  "credit": "AR-960",
+  "file": "ar-960-barrel.glb"
+ },
+ {
+  "cat": "barrel",
+  "id": "ar-961",
+  "en": "Daniel Defense 12.5″ CHF barrel (government profile, carbine gas)",
+  "credit": "AR-961",
+  "file": "ar-961-barrel.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-164",
+  "en": "Geissele SSA two-stage trigger",
+  "credit": "DSH · AR-164",
+  "file": "ar-164-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-163",
+  "en": "CMC Triggers flat single-stage drop-in trigger",
+  "credit": "DSH · AR-163",
+  "file": "ar-163-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-166",
+  "en": "LaRue Tactical MBT-2S two-stage trigger",
+  "credit": "DSH · AR-166",
+  "file": "ar-166-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-167",
+  "en": "Rise Armament Rave 140 flat single-stage drop-in trigger",
+  "credit": "DSH · AR-167",
+  "file": "ar-167-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-168",
+  "en": "TriggerTech AR-15 Diamond flat single-stage trigger",
+  "credit": "DSH · AR-168",
+  "file": "ar-168-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-170",
+  "en": "American Trigger Corp AR Gold adjustable flat trigger",
+  "credit": "DSH · AR-170",
+  "file": "ar-170-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-171",
+  "en": "BCM PNT nickel-Teflon mil-spec trigger",
+  "credit": "DSH · AR-171",
+  "file": "ar-171-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-179",
+  "en": "JP Enterprises Fire Control Module JPFC-M, roller trigger",
+  "credit": "DSH · AR-179",
+  "file": "ar-179-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-180",
+  "en": "Rise Armament ICONIC dual-blade two-stage drop-in trigger",
+  "credit": "DSH · AR-180",
+  "file": "ar-180-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-181",
+  "en": "Rise Armament RA-535 Advanced Performance single-stage drop-in trigger",
+  "credit": "DSH · AR-181",
+  "file": "ar-181-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-182",
+  "en": "Timney AR Calvin Elite adjustable single-stage drop-in trigger",
+  "credit": "DSH · AR-182",
+  "file": "ar-182-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-852",
+  "en": "Timney AR PRO drop-in trigger",
+  "credit": "AR-852",
+  "file": "ar-852-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-853",
+  "en": "Radian Vertex-CBX drop-in trigger",
+  "credit": "AR-853",
+  "file": "ar-853-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-855",
+  "en": "Springfield SAINT nickel-boron flat trigger",
+  "credit": "AR-855",
+  "file": "ar-855-trigger.glb"
+ },
+ {
+  "cat": "trigger",
+  "id": "ar-854",
+  "en": "HIPERFIRE EDT mil-spec trigger, copper PVD",
+  "credit": "AR-854",
+  "file": "ar-854-trigger.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "fg-025",
+  "en": "Daniel Defense skeleton stock",
+  "credit": "FG-025",
+  "file": "fg-025-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "fg-002",
+  "en": "Sopmod solid stock",
+  "credit": "FG-002",
+  "file": "fg-002-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-210",
+  "en": "Magpul UBR Gen2 collapsible stock",
+  "credit": "AR-210",
+  "file": "ar-210-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-221",
+  "en": "Magpul PRS Gen3 precision-adjustable stock",
+  "credit": "AR-221",
+  "file": "ar-221-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-233",
+  "en": "SB Tactical SBA3 pistol stabilizing brace",
+  "credit": "AR-233",
+  "file": "ar-233-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-194",
+  "en": "B5 Systems Bravo stock",
+  "credit": "AR-194",
+  "file": "ar-194-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-196",
+  "en": "Magpul CTR carbine stock, mil-spec",
+  "credit": "AR-196",
+  "file": "ar-196-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-197",
+  "en": "Magpul MOE carbine stock, mil-spec",
+  "credit": "3DYAROSLAV2 · AR-197",
+  "file": "ar-197-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-198",
+  "en": "Magpul MOE SL carbine stock, mil-spec",
+  "credit": "JaumWF · AR-198",
+  "file": "ar-198-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-199",
+  "en": "Mission First Tactical BATTLELINK Minimalist stock, mil-spec",
+  "credit": "DSH · AR-199",
+  "file": "ar-199-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-234",
+  "en": "SB Tactical SBA4 pistol stabilizing brace",
+  "credit": "AR-234",
+  "file": "ar-234-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-235",
+  "en": "SB Tactical SBA5 pistol stabilizing brace",
+  "credit": "DSH · AR-235",
+  "file": "ar-235-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-201",
+  "en": "BCM GUNFIGHTER Stock Mod 0",
+  "credit": "DSH · AR-201",
+  "file": "ar-201-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-206",
+  "en": "Magpul DT-PR carbine stock, mil-spec",
+  "credit": "DSH · AR-206",
+  "file": "ar-206-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-207",
+  "en": "Magpul MOE SL-K carbine stock, mil-spec",
+  "credit": "C9Z9 · AR-207",
+  "file": "ar-207-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-222",
+  "en": "B5 Systems Collapsible Precision Stock (CPS), medium",
+  "credit": "DSH · AR-222",
+  "file": "ar-222-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-224",
+  "en": "Magpul MOE Fixed Carbine stock, mil-spec",
+  "credit": "DSH · AR-224",
+  "file": "ar-224-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-226",
+  "en": "Magpul PRS Lite stock",
+  "credit": "DSH · AR-226",
+  "file": "ar-226-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-225",
+  "en": "Magpul MOE Rifle stock",
+  "credit": "DSH · AR-225",
+  "file": "ar-225-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-223",
+  "en": "Luth-AR MBA-1 modular buttstock",
+  "credit": "D_U · AR-223",
+  "file": "ar-223-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-230",
+  "en": "Maxim Defense CQB Gen 7 stock",
+  "credit": "AR-230",
+  "file": "ar-230-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-236",
+  "en": "SB Tactical SBPDW pistol stabilizing brace",
+  "credit": "DSH · AR-236",
+  "file": "ar-236-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-237",
+  "en": "KAK Shockwave Blade pistol stabilizer",
+  "credit": "DSH · AR-237",
+  "file": "ar-237-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-228",
+  "en": "DoubleStar ARFX fixed skeleton stock",
+  "credit": "DSH · AR-228",
+  "file": "ar-228-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-935",
+  "en": "PSA M4 six-position collapsible stock",
+  "credit": "AR-935",
+  "file": "ar-935-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-205",
+  "en": "Magpul DT Carbine Stock, mil-spec",
+  "credit": "AR-205",
+  "file": "ar-205-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-195",
+  "en": "B5 Systems Enhanced SOPMOD Stock",
+  "credit": "AR-195",
+  "file": "ar-195-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-204",
+  "en": "Hogue OverMolded Collapsible Buttstock (fits mil-spec buffer tube)",
+  "credit": "AR-204",
+  "file": "ar-204-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-955",
+  "en": "Strike Industries FSA folding brace",
+  "credit": "AR-955",
+  "file": "ar-955-stock.glb"
+ },
+ {
+  "cat": "stock",
+  "id": "ar-814",
+  "en": "BCMGUNFIGHTER Mod 0 SOPMOD Stock",
+  "credit": "AR-814",
+  "file": "ar-814-stock.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "fg-030",
+  "en": "Magpul MOE K2",
+  "credit": "FG-030",
+  "file": "fg-030-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "fg-002",
+  "en": "Sopmod grip",
+  "credit": "MDUtsho · FG-002",
+  "file": "fg-002-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-247",
+  "en": "A2 pistol grip",
+  "credit": "haoliu95 · AR-247",
+  "file": "ar-247-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-242",
+  "en": "BCMGUNFIGHTER Grip Mod 3",
+  "credit": "Hung Do · AR-242",
+  "file": "ar-242-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-261",
+  "en": "Reptilia CQG pistol grip",
+  "credit": "AR-261",
+  "file": "ar-261-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-241",
+  "en": "B5 Systems P-Grip 23",
+  "credit": "DSH · AR-241",
+  "file": "ar-241-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-249",
+  "en": "BCMGUNFIGHTER Grip Mod 0",
+  "credit": "DSH · AR-249",
+  "file": "ar-249-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-250",
+  "en": "BCMGUNFIGHTER Grip Mod 1",
+  "credit": "AR-250",
+  "file": "ar-250-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-252",
+  "en": "DFCO Kung Fu grip",
+  "credit": "MMTC · AR-252",
+  "file": "ar-252-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-255",
+  "en": "Hogue OverMolded grip with finger grooves",
+  "credit": "AR-255",
+  "file": "ar-255-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-257",
+  "en": "Magpul MIAD Gen 1.1 grip",
+  "credit": "DSH · AR-257",
+  "file": "ar-257-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-259",
+  "en": "Magpul MOE SL grip",
+  "credit": "AR-259",
+  "file": "ar-259-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-260",
+  "en": "Magpul MOE-K grip",
+  "credit": "Andruxa-snajper · AR-260",
+  "file": "ar-260-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-244",
+  "en": "Magpul MOE+ grip",
+  "credit": "AR-244",
+  "file": "ar-244-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-262",
+  "en": "Strike Industries Overmolded Enhanced Pistol Grip 15°",
+  "credit": "DSH · AR-262",
+  "file": "ar-262-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-248",
+  "en": "B5 Systems P-Grip 22",
+  "credit": "DSH · AR-248",
+  "file": "ar-248-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-253",
+  "en": "ERGO Original SureGrip grip",
+  "credit": "AR-253",
+  "file": "ar-253-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-254",
+  "en": "ERGO Tactical Deluxe (TDX) grip",
+  "credit": "AR-254",
+  "file": "ar-254-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-256",
+  "en": "Hogue OverMolded Beavertail grip with finger grooves",
+  "credit": "AR-256",
+  "file": "ar-256-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-263",
+  "en": "Tyrant CNC MOD Grip V2",
+  "credit": "DSH · AR-263",
+  "file": "ar-263-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-934",
+  "en": "BCM Gunfighter Grip Mod 4",
+  "credit": "AR-934",
+  "file": "ar-934-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-265",
+  "en": "Daniel Defense Overmolded Pistol Grip with integral trigger guard",
+  "credit": "AR-265",
+  "file": "ar-265-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-954",
+  "en": "SIG factory pistol grip, coyote",
+  "credit": "AR-954",
+  "file": "ar-954-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-815",
+  "en": "Geissele A22 pistol grip",
+  "credit": "AR-815",
+  "file": "ar-815-grip.glb"
+ },
+ {
+  "cat": "grip",
+  "id": "ar-816",
+  "en": "S&W M&P15 pistol grip",
+  "credit": "AR-816",
+  "file": "ar-816-grip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-273",
+  "en": "Magpul AFG-2 angled foregrip",
+  "credit": "Denko45 · AR-273",
+  "file": "ar-273-foregrip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-272",
+  "en": "Daniel Defense M-LOK vertical foregrip",
+  "credit": "AR-272",
+  "file": "ar-272-foregrip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-270",
+  "en": "BCM KAG angled grip (M-LOK)",
+  "credit": "DSH · AR-270",
+  "file": "ar-270-foregrip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-271",
+  "en": "BCM Vertical Grip Mod 3 (M-LOK)",
+  "credit": "AR-271",
+  "file": "ar-271-foregrip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-274",
+  "en": "Magpul M-LOK AFG angled fore grip",
+  "credit": "AR-274",
+  "file": "ar-274-foregrip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-276",
+  "en": "Magpul MVG M-LOK vertical grip",
+  "credit": "AR-276",
+  "file": "ar-276-foregrip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-277",
+  "en": "Strike Industries LINK curved foregrip",
+  "credit": "AR-277",
+  "file": "ar-277-foregrip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-280",
+  "en": "B5 Systems Vertical Grip M-LOK",
+  "credit": "DSH · AR-280",
+  "file": "ar-280-foregrip.glb"
+ },
+ {
+  "cat": "foregrip",
+  "id": "ar-284",
+  "en": "Magpul RVG rail vertical grip",
+  "credit": "AR-284",
+  "file": "ar-284-foregrip.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "fg-054",
+  "en": "SIG ROMEO3",
+  "credit": "ForgeGrid · FG-054",
+  "file": "fg-054-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "fg-061",
+  "en": "Trijicon ACOG 3.5×35",
+  "credit": "ForgeGrid · FG-061",
+  "file": "fg-061-optic.glb",
+  "hidden": true
+ },
+ {
+  "cat": "optic",
+  "id": "ar-299",
+  "en": "Aimpoint PRO red dot",
+  "credit": "ForgeGrid · AR-299",
+  "file": "ar-299-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-390",
+  "en": "Trijicon ACOG TA31 4×32 (TA51 mount)",
+  "credit": "ForgeGrid · AR-390",
+  "file": "ar-390-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-374",
+  "en": "Vortex Spitfire 3x",
+  "credit": "ForgeGrid · AR-374",
+  "file": "ar-374-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-301",
+  "en": "Trijicon MRO red dot",
+  "credit": "ForgeGrid · AR-301",
+  "file": "ar-301-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-322",
+  "en": "Holosun 507C X2 red dot (low mount)",
+  "credit": "ForgeGrid · AR-322",
+  "file": "ar-322-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-323",
+  "en": "Trijicon RMR on RM34 mount",
+  "credit": "ForgeGrid · AR-323",
+  "file": "ar-323-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-335",
+  "en": "Trijicon SRO on RM34 mount",
+  "credit": "ForgeGrid · AR-335",
+  "file": "ar-335-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-339",
+  "en": "EOTech EXPS2 holographic sight",
+  "credit": "ForgeGrid · AR-339",
+  "file": "ar-339-optic.glb",
+  "hidden": true
+ },
+ {
+  "cat": "optic",
+  "id": "ar-346",
+  "en": "Nightforce ATACR 1-8×24 (cantilever mount)",
+  "credit": "ForgeGrid · AR-346",
+  "file": "ar-346-optic.glb",
+  "hidden": true
+ },
+ {
+  "cat": "optic",
+  "id": "ar-351",
+  "en": "Vortex Razor HD Gen III 1-10×24 (cantilever mount)",
+  "credit": "ForgeGrid · AR-351",
+  "file": "ar-351-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-298",
+  "en": "Aimpoint Micro T-2 (LRP mount, 39 mm spacer)",
+  "credit": "ForgeGrid · AR-298",
+  "file": "ar-298-optic.glb",
+  "hidden": true
+ },
+ {
+  "cat": "optic",
+  "id": "ar-296",
+  "en": "Aimpoint CompM5s (LRP mount, 39 mm spacer)",
+  "credit": "ForgeGrid · AR-296",
+  "file": "ar-296-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-300",
+  "en": "SIG ROMEO5 (1.41″ co-witness riser)",
+  "credit": "ForgeGrid · AR-300",
+  "file": "ar-300-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-303",
+  "en": "Aimpoint CompM4 (QRP2 mount, 39 mm spacer)",
+  "credit": "ForgeGrid · AR-303",
+  "file": "ar-303-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-325",
+  "en": "Leupold DeltaPoint Pro (AR riser)",
+  "credit": "ForgeGrid · AR-325",
+  "file": "ar-325-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-404",
+  "en": "SIG ROMEO5 + JULIET3 magnifier",
+  "credit": "ForgeGrid · AR-404",
+  "file": "ar-404-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-340",
+  "en": "EOTech 512 holographic sight",
+  "credit": "ForgeGrid · AR-340",
+  "file": "ar-340-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-341",
+  "en": "EOTech XPS2 holographic sight",
+  "credit": "ForgeGrid · AR-341",
+  "file": "ar-341-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-342",
+  "en": "Vortex Razor AMG UH-1 Gen II holographic sight",
+  "credit": "ForgeGrid · AR-342",
+  "file": "ar-342-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-350",
+  "en": "Vortex Razor HD Gen II-E 1-6×24 (30 mm cantilever mount)",
+  "credit": "ForgeGrid · AR-350",
+  "file": "ar-350-optic.glb",
+  "hidden": true
+ },
+ {
+  "cat": "optic",
+  "id": "ar-352",
+  "en": "Vortex Strike Eagle 1-8×24 (30 mm cantilever mount)",
+  "credit": "ForgeGrid · AR-352",
+  "file": "ar-352-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-353",
+  "en": "EOTech Vudu 1-6×24 (cantilever mount)",
+  "credit": "ForgeGrid / Se_Oscar_Ya · AR-353",
+  "file": "ar-353-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-356",
+  "en": "SIG Sauer TANGO6T 1-6×24 (ALPHA4 mount)",
+  "credit": "AR-356",
+  "file": "ar-356-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-391",
+  "en": "ELCAN SpecterDR 1-4× (ARMS QD mount)",
+  "credit": "ForgeGrid · AR-391",
+  "file": "ar-391-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-402",
+  "en": "EOTech EXPS3 + G43 3× magnifier",
+  "credit": "ForgeGrid · AR-402",
+  "file": "ar-402-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-406",
+  "en": "Trijicon MRO HD + 3× magnifier",
+  "credit": "ForgeGrid · AR-406",
+  "file": "ar-406-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-419",
+  "en": "Aimpoint Micro T-2 (Scalarworks LEAP/01 QD mount)",
+  "credit": "ForgeGrid · AR-419",
+  "file": "ar-419-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-424",
+  "en": "SIG ROMEO5 (Unity FAST Absolute riser)",
+  "credit": "ForgeGrid · AR-424",
+  "file": "ar-424-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-451",
+  "en": "EOTech EXPS3 + G33 on Unity FAST riser and FTC mount",
+  "credit": "ForgeGrid · AR-451",
+  "file": "ar-451-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-433",
+  "en": "Vortex Strike Eagle 1-8×24 (Aero Precision Ultralight 30 mm mount)",
+  "credit": "ForgeGrid · AR-433",
+  "file": "ar-433-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-434",
+  "en": "Nightforce ATACR 1-8×24 (Geissele Super Precision 34 mm mount)",
+  "credit": "ForgeGrid · AR-434",
+  "file": "ar-434-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-435",
+  "en": "Vortex Razor HD Gen II-E 1-6×24 (Scalarworks LEAP/08 QD mount)",
+  "credit": "ForgeGrid · AR-435",
+  "file": "ar-435-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-297",
+  "en": "Aimpoint Duty RDS (39 mm mount)",
+  "credit": "ForgeGrid · AR-297",
+  "file": "ar-297-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-302",
+  "en": "Aimpoint ACRO P-2 (ACRO QD mount, 39 mm)",
+  "credit": "ForgeGrid · AR-302",
+  "file": "ar-302-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-305",
+  "en": "Holosun AEMS (1.63″ lower 1/3 co-witness mount)",
+  "credit": "ForgeGrid · AR-305",
+  "file": "ar-305-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-308",
+  "en": "Holosun HS510C",
+  "credit": "ForgeGrid · AR-308",
+  "file": "ar-308-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-310",
+  "en": "SIG ROMEO4T (1.41″ riser)",
+  "credit": "ForgeGrid · AR-310",
+  "file": "ar-310-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-318",
+  "en": "SIG ROMEO7 red dot (QD mount)",
+  "credit": "ForgeGrid · AR-318",
+  "file": "ar-318-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-319",
+  "en": "SIG ROMEO8T red dot",
+  "credit": "ForgeGrid · AR-319",
+  "file": "ar-319-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-321",
+  "en": "Steiner MPS (ACRO QD mount, 39 mm)",
+  "credit": "ForgeGrid · AR-321",
+  "file": "ar-321-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-326",
+  "en": "Vortex Venom red dot (low mount)",
+  "credit": "ForgeGrid · AR-326",
+  "file": "ar-326-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-388",
+  "en": "Swampfox Trihawk 3×30 prism sight",
+  "credit": "ForgeGrid · AR-388",
+  "file": "ar-388-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-453",
+  "en": "Arisaka 45° offset mount (with a Trijicon RMR)",
+  "credit": "ForgeGrid · AR-453",
+  "file": "ar-453-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-756",
+  "en": "A4 carry handle (built-in rear sight)",
+  "credit": "ForgeGrid / 补补觉去 · AR-756",
+  "file": "ar-756-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-349",
+  "en": "Trijicon VCOG 1-8×28 (thumbscrew mount)",
+  "credit": "ForgeGrid · AR-349",
+  "file": "ar-349-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-437",
+  "en": "Badger Ordnance Condition One 30 mm mount (1.93″ high, with a Strike Eagle 1-8×24)",
+  "credit": "ForgeGrid · AR-437",
+  "file": "ar-437-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-400",
+  "en": "Aimpoint CompM4 + 3XMag-1 magnifier (39 mm FlipMount + TwistMount)",
+  "credit": "ForgeGrid · AR-400",
+  "file": "ar-400-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-397",
+  "en": "Holosun HS510C + HM3X 3× magnifier (flip-to-side QD mount)",
+  "credit": "ForgeGrid · AR-397",
+  "file": "ar-397-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-348",
+  "en": "SIG Sauer Tango-MSR 1-6×24 (Alpha-MSR cantilever mount)",
+  "credit": "ForgeGrid · AR-348",
+  "file": "ar-348-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-355",
+  "en": "Primary Arms PLxC 1-8×24 FFP (PLx 1.5″ cantilever mount)",
+  "credit": "ForgeGrid · AR-355",
+  "file": "ar-355-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-941",
+  "en": "Vortex Diamondback Tactical 4-16×44 FFP (Pro Series 30mm rings)",
+  "credit": "ForgeGrid · AR-941",
+  "file": "ar-941-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-957",
+  "en": "EOTech EXPS3 holographic sight",
+  "credit": "ForgeGrid · AR-957",
+  "file": "ar-957-optic.glb"
+ },
+ {
+  "cat": "optic",
+  "id": "ar-962",
+  "en": "Trijicon RMR HD",
+  "credit": "AR-962",
+  "file": "ar-962-optic.glb"
+ },
+ {
+  "cat": "light",
+  "id": "fg-088",
+  "en": "SureFire X300U-B",
+  "credit": "eNse7en · FG-088",
+  "file": "fg-088-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "fg-090",
+  "en": "SureFire M952V",
+  "credit": "RedRogueXIII · FG-090",
+  "file": "fg-090-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-474",
+  "en": "SureFire M600DF Scout Light (M75 thumbscrew mount)",
+  "credit": "mbvisuals1 · AR-474",
+  "file": "ar-474-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-469",
+  "en": "Inforce WML Gen 3 white light",
+  "credit": "Mayess · AR-469",
+  "file": "ar-469-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-460",
+  "en": "Cloud Defensive REIN 3.0 (Arisaka inline Scout mount)",
+  "credit": "DSH · AR-460",
+  "file": "ar-460-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-461",
+  "en": "Modlite OKW-18650 (Arisaka inline Scout mount)",
+  "credit": "DSH · AR-461",
+  "file": "ar-461-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-463",
+  "en": "Streamlight ProTac Rail Mount HL-X (integral rail clamp)",
+  "credit": "DSH · AR-463",
+  "file": "ar-463-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-464",
+  "en": "SureFire M340DFT-PRO Turbo Mini Scout Light Pro (LPM)",
+  "credit": "Vissidus · AR-464",
+  "file": "ar-464-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-465",
+  "en": "SureFire M640DFT-PRO Turbo Scout Light Pro (LPM)",
+  "credit": "DSH · AR-465",
+  "file": "ar-465-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-473",
+  "en": "SureFire M300C Mini Scout Light (M75 thumbscrew mount)",
+  "credit": "AR-473",
+  "file": "ar-473-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-476",
+  "en": "SureFire M640DF-PRO Scout Light Pro (LPM)",
+  "credit": "AR-476",
+  "file": "ar-476-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-466",
+  "en": "Arisaka 300 Series body, Malkoff E1HTv2 head (Arisaka inline Scout mount)",
+  "credit": "AR-466",
+  "file": "ar-466-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-467",
+  "en": "Arisaka 600 Series body, Malkoff E2HTv3 head (Arisaka inline Scout mount)",
+  "credit": "DSH · AR-467",
+  "file": "ar-467-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-470",
+  "en": "Olight Odin (Picatinny rail mount)",
+  "credit": "DSH · AR-470",
+  "file": "ar-470-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-471",
+  "en": "Streamlight ProTac Rail Mount 2 (integral rail clamp)",
+  "credit": "AR-471",
+  "file": "ar-471-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-472",
+  "en": "Streamlight TLR RM 2",
+  "credit": "DSH · AR-472",
+  "file": "ar-472-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-527",
+  "en": "Streamlight TLR-8 A light with red laser",
+  "credit": "DSH · AR-527",
+  "file": "ar-527-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-490",
+  "en": "Modlite OKW-18650 + Arisaka Offset Scout Mount, M-LOK",
+  "credit": "DSH · AR-490",
+  "file": "ar-490-light.glb",
+  "hidden": true
+ },
+ {
+  "cat": "light",
+  "id": "ar-491",
+  "en": "Arisaka 600 Series, Malkoff E2HTv3 + Arisaka Inline Scout Mount, M-LOK",
+  "credit": "DSH · AR-491",
+  "file": "ar-491-light.glb",
+  "hidden": true
+ },
+ {
+  "cat": "light",
+  "id": "ar-492",
+  "en": "Cloud Defensive REIN 3.0 + Torrent offset mount, M-LOK",
+  "credit": "DSH · AR-492",
+  "file": "ar-492-light.glb",
+  "hidden": true
+ },
+ {
+  "cat": "light",
+  "id": "ar-493",
+  "en": "SureFire M600U Scout Light + Magpul M-LOK Offset Light Mount",
+  "credit": "AR-493",
+  "file": "ar-493-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-468",
+  "en": "Cloud Defensive OWL (Optimized Weapon Light)",
+  "credit": "AR-468",
+  "file": "ar-468-light.glb"
+ },
+ {
+  "cat": "light",
+  "id": "ar-529",
+  "en": "Crimson Trace CMR-301 Rail Master Pro green laser and tactical light",
+  "credit": "DSH · AR-529",
+  "file": "ar-529-light.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-509",
+  "en": "L3Harris AN/PEQ-15",
+  "credit": "martintruong · AR-509",
+  "file": "ar-509-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-519",
+  "en": "Holosun LS321 multi-laser",
+  "credit": "AR-519",
+  "file": "ar-519-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-510",
+  "en": "L3Harris NGAL next generation aiming laser (tan)",
+  "credit": "DSH · AR-510",
+  "file": "ar-510-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-514",
+  "en": "B.E. Meyers MAWL-C1+ aiming laser / illuminator",
+  "credit": "Vissidus · AR-514",
+  "file": "ar-514-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-515",
+  "en": "Holosun IRIS 3 laser / illuminator",
+  "credit": "DSH · AR-515",
+  "file": "ar-515-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-516",
+  "en": "Steiner DBAL-D2 dual beam aiming laser",
+  "credit": "DSH · AR-516",
+  "file": "ar-516-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-521",
+  "en": "Steiner DBAL-A3 dual beam aiming laser",
+  "credit": "AR-521",
+  "file": "ar-521-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-517",
+  "en": "Holosun LS117 laser",
+  "credit": "DSH · AR-517",
+  "file": "ar-517-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-522",
+  "en": "Wilcox RAID Xe laser / illuminator",
+  "credit": "DSH · AR-522",
+  "file": "ar-522-laser.glb"
+ },
+ {
+  "cat": "laser",
+  "id": "ar-943",
+  "en": "EOTECH OGL-C commercial on-gun laser",
+  "credit": "DSH · AR-943",
+  "file": "ar-943-laser.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-534",
+  "en": "Magpul PMAG 30 Gen M2 MOE",
+  "credit": "notcplkerry · AR-534",
+  "file": "ar-534-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-535",
+  "en": "Magpul PMAG 30 Gen M3",
+  "credit": "aut2 · AR-535",
+  "file": "ar-535-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-553",
+  "en": "Magpul PMAG D-60 drum",
+  "credit": "AR-553",
+  "file": "ar-553-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-533",
+  "en": "Lancer L5AWM 30-round, translucent smoke",
+  "credit": "DSH · AR-533",
+  "file": "ar-533-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-536",
+  "en": "Magpul PMAG 30 Gen M3 Window",
+  "credit": "blarg1 · AR-536",
+  "file": "ar-536-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-537",
+  "en": "Daniel Defense 32-round magazine",
+  "credit": "AR-537",
+  "file": "ar-537-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-538",
+  "en": "Hexmag Series 2 magazine",
+  "credit": "notcplkerry · AR-538",
+  "file": "ar-538-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-539",
+  "en": "Magpul PMAG 10 Gen M3",
+  "credit": "AR-539",
+  "file": "ar-539-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-540",
+  "en": "Magpul PMAG 20 Gen M3",
+  "credit": "AR-540",
+  "file": "ar-540-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-541",
+  "en": "Magpul PMAG 40 Gen M3",
+  "credit": "notcplkerry · AR-541",
+  "file": "ar-541-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-546",
+  "en": "Brownells gray 30-round aluminum magazine",
+  "credit": "d4rk.fantasies · AR-546",
+  "file": "ar-546-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-547",
+  "en": "D&H Teflon 30-round aluminum magazine",
+  "credit": "d4rk.fantasies · AR-547",
+  "file": "ar-547-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-548",
+  "en": "Duramag SS 30-round stainless magazine",
+  "credit": "d4rk.fantasies · AR-548",
+  "file": "ar-548-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-549",
+  "en": "Duramag SPEED 30-round aluminum magazine",
+  "credit": "d4rk.fantasies · AR-549",
+  "file": "ar-549-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-554",
+  "en": "KCI 100-round twin drum",
+  "credit": "DSH · AR-554",
+  "file": "ar-554-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-555",
+  "en": "X Products X-15 50-round drum",
+  "credit": "AR-555",
+  "file": "ar-555-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-557",
+  "en": "SureFire MAG5-60 60-round magazine",
+  "credit": "DSH · AR-557",
+  "file": "ar-557-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-944",
+  "en": "Magpul TMAG 30 AR/M4 Gen M3 translucent magazine (olive drab)",
+  "credit": "DSH · AR-944",
+  "file": "ar-944-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-856",
+  "en": "Magpul PMAG 30 + TTI +5/6 base pad",
+  "credit": "AR-856",
+  "file": "ar-856-magazine.glb"
+ },
+ {
+  "cat": "magazine",
+  "id": "ar-857",
+  "en": "Magpul PMAG 30 camo + TTI +5/6 base pad",
+  "credit": "AR-857",
+  "file": "ar-857-magazine.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-558",
+  "en": "A2 birdcage flash hider",
+  "credit": "haoliu95 · AR-558",
+  "file": "ar-558-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-593f",
+  "en": "HUXWRX Flash Hider-QD 556",
+  "credit": "xylvnking · AR-593",
+  "file": "ar-593f-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-593",
+  "en": "HUXWRX HX-QD 556 suppressor",
+  "credit": "xylvnking · AR-593",
+  "file": "ar-593-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-595",
+  "en": "SureFire SOCOM556-RC2 suppressor",
+  "credit": "AR-595",
+  "file": "ar-595-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-559",
+  "en": "SureFire SF3P 3-prong flash hider",
+  "credit": "DSH · AR-559",
+  "file": "ar-559-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-561",
+  "en": "B.E. Meyers 249F flash hider",
+  "credit": "DSH · AR-561",
+  "file": "ar-561-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-563",
+  "en": "Dead Air KeyMo flash hider",
+  "credit": "DSH · AR-563",
+  "file": "ar-563-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-566",
+  "en": "SilencerCo ASR flash hider",
+  "credit": "DSH · AR-566",
+  "file": "ar-566-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-567",
+  "en": "SureFire SF4P 4-prong flash hider",
+  "credit": "DSH · AR-567",
+  "file": "ar-567-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-568",
+  "en": "VG6 Precision Epsilon 556 muzzle brake",
+  "credit": "DSH · AR-568",
+  "file": "ar-568-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-577",
+  "en": "BCMGUNFIGHTER Compensator Mod 0",
+  "credit": "DSH · AR-577",
+  "file": "ar-577-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-560",
+  "en": "SureFire WARCOMP-556 flash hider",
+  "credit": "AR-560",
+  "file": "ar-560-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-562",
+  "en": "Daniel Defense flash suppressor",
+  "credit": "AR-562",
+  "file": "ar-562-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-565",
+  "en": "Noveske KX3 flash suppressor",
+  "credit": "bazaryan3D · AR-565",
+  "file": "ar-565-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-569",
+  "en": "YHM Phantom QD muzzle brake",
+  "credit": "B4by_dR1v3R · AR-569",
+  "file": "ar-569-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-580",
+  "en": "Q Cherry Bomb muzzle brake",
+  "credit": "Andruxa-snajper · AR-580",
+  "file": "ar-580-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-594",
+  "en": "HUXWRX FLOW 556 Ti suppressor",
+  "credit": "阿大 · AR-594",
+  "file": "ar-594-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-601",
+  "en": "KAC 5.56 QDC/CRS-PRT suppressor",
+  "credit": "makerTAC · AR-601",
+  "file": "ar-601-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-608",
+  "en": "SilencerCo Velos LBP 556 suppressor on an ASR flash hider",
+  "credit": "AR-608",
+  "file": "ar-608-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-575",
+  "en": "Precision Armament M4-72 Severe-Duty compensator",
+  "credit": "DSH · AR-575",
+  "file": "ar-575-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-576",
+  "en": "Strike Industries J-Comp V2 compensator",
+  "credit": "DSH · AR-576",
+  "file": "ar-576-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-578",
+  "en": "Lantac Dragon DGN556B muzzle brake",
+  "credit": "DSH · AR-578",
+  "file": "ar-578-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-579",
+  "en": "Precision Armament Hypertap muzzle brake",
+  "credit": "DSH · AR-579",
+  "file": "ar-579-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-581",
+  "en": "SilencerCo ASR muzzle brake",
+  "credit": "DSH · AR-581",
+  "file": "ar-581-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-582",
+  "en": "SureFire SFMB-556 SOCOM muzzle brake",
+  "credit": "DSH · AR-582",
+  "file": "ar-582-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-583",
+  "en": "Ultradyne Apollo Max muzzle brake",
+  "credit": "DSH · AR-583",
+  "file": "ar-583-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-584",
+  "en": "VG6 Precision Gamma 556 muzzle brake",
+  "credit": "DSH · AR-584",
+  "file": "ar-584-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-585",
+  "en": "Walker Defense Research NERO 556 brake / compensator",
+  "credit": "DSH · AR-585",
+  "file": "ar-585-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-589",
+  "en": "Kaw Valley Precision Linear Comp",
+  "credit": "DSH · AR-589",
+  "file": "ar-589-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-590",
+  "en": "Ultradyne Athena linear compensator",
+  "credit": "DSH · AR-590",
+  "file": "ar-590-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-596",
+  "en": "CGS Hyperion suppressor on a 1/2x28 thread adapter",
+  "credit": "AR-596",
+  "file": "ar-596-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-598",
+  "en": "Dead Air Sandman-S suppressor on a KeyMo flash hider",
+  "credit": "DSH · AR-598",
+  "file": "ar-598-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-599",
+  "en": "Dead Air Sandman-X suppressor on a KeyMo flash hider",
+  "credit": "DSH · AR-599",
+  "file": "ar-599-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-600",
+  "en": "EchoCore Sector 556 suppressor on a direct-thread mount",
+  "credit": "AR-600",
+  "file": "ar-600-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-602",
+  "en": "Otter Creek Labs Polonium 556 suppressor on a direct-thread adapter",
+  "credit": "DSH · AR-602",
+  "file": "ar-602-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-597",
+  "en": "Dead Air Nomad-30 suppressor on a HUB direct-thread mount",
+  "credit": "VerusIndustries · AR-597",
+  "file": "ar-597-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-603",
+  "en": "PTR Vent 3 suppressor on a direct-thread adapter",
+  "credit": "DSH · AR-603",
+  "file": "ar-603-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-604",
+  "en": "Rugged Razor 762 suppressor on an R3 flash hider",
+  "credit": "DSH · AR-604",
+  "file": "ar-604-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-605",
+  "en": "Silencer Central Banish 223 suppressor, direct thread",
+  "credit": "DSH · AR-605",
+  "file": "ar-605-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-606",
+  "en": "SilencerCo Omega 300 suppressor on an ASR flash hider",
+  "credit": "DSH · AR-606",
+  "file": "ar-606-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-607",
+  "en": "SilencerCo Omega 36M suppressor, long, on an ASR flash hider",
+  "credit": "AR-607",
+  "file": "ar-607-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-611",
+  "en": "YHM Turbo T3 suppressor on a Phantom QD brake",
+  "credit": "AR-611",
+  "file": "ar-611-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-610",
+  "en": "SureFire SOCOM556-RC4 suppressor",
+  "credit": "DSH · AR-610",
+  "file": "ar-610-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-592",
+  "en": "SureFire Warden Fast-Attach blast regulator",
+  "credit": "DSH · AR-592",
+  "file": "ar-592-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-942",
+  "en": "SureFire WARCOMP-556-CTN closed-tine flash hider (1/2-28)",
+  "credit": "DSH · AR-942",
+  "file": "ar-942-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-953",
+  "en": "SIG MCX-SPEAR LT QD flash hider",
+  "credit": "AR-953",
+  "file": "ar-953-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-845",
+  "en": "Noveske Pig Pen flash hider",
+  "credit": "AR-845",
+  "file": "ar-845-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-850",
+  "en": "Gemtech ETM 5.56 flash hider",
+  "credit": "AR-850",
+  "file": "ar-850-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-846",
+  "en": "HUXWRX Blastphemy-L blast deflector",
+  "credit": "AR-846",
+  "file": "ar-846-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-847",
+  "en": "HUXWRX FLOW 556K suppressor",
+  "credit": "AR-847",
+  "file": "ar-847-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-849",
+  "en": "KAC 5.56 QDC flash eliminator",
+  "credit": "AR-849",
+  "file": "ar-849-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-848",
+  "en": "TTI GM Interceptor comp",
+  "credit": "AR-848",
+  "file": "ar-848-muzzle.glb"
+ },
+ {
+  "cat": "muzzle",
+  "id": "ar-851",
+  "en": "Springfield SAINT 4-prong flash hider",
+  "credit": "AR-851",
+  "file": "ar-851-muzzle.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-748",
+  "en": "Magpul MBUS 3",
+  "credit": "xylvnking · AR-748",
+  "file": "ar-748-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-748",
+  "en": "Magpul MBUS 3",
+  "credit": "xylvnking · AR-748",
+  "file": "ar-748-sightsfront.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-749",
+  "en": "Magpul MBUS Gen 2",
+  "credit": "Socksthecat · AR-749",
+  "file": "ar-749-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-749",
+  "en": "Magpul MBUS Gen 2",
+  "credit": "Socksthecat · AR-749",
+  "file": "ar-749-sightsfront.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-750",
+  "en": "Magpul MBUS Pro",
+  "credit": "AR-750",
+  "file": "ar-750-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-750",
+  "en": "Magpul MBUS Pro",
+  "credit": "AR-750",
+  "file": "ar-750-sightsfront.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-751",
+  "en": "Daniel Defense A1.5 fixed sights",
+  "credit": "AR-751",
+  "file": "ar-751-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-751",
+  "en": "Daniel Defense A1.5 fixed sights",
+  "credit": "AR-751",
+  "file": "ar-751-sightsfront.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-752",
+  "en": "FAB Defense FBS and RBS flip-up sights",
+  "credit": "DSH · AR-752",
+  "file": "ar-752-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-752",
+  "en": "FAB Defense FBS and RBS flip-up sights",
+  "credit": "DSH · AR-752",
+  "file": "ar-752-sightsfront.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-754",
+  "en": "Magpul MBUS Pro Offset 45° sights",
+  "credit": "AR-754",
+  "file": "ar-754-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-754",
+  "en": "Magpul MBUS Pro Offset 45° sights",
+  "credit": "AR-754",
+  "file": "ar-754-sightsfront.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-755",
+  "en": "Troy Folding BattleSight (HK-style front)",
+  "credit": "DSH · AR-755",
+  "file": "ar-755-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-755",
+  "en": "Troy Folding BattleSight (HK-style front)",
+  "credit": "DSH · AR-755",
+  "file": "ar-755-sightsfront.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-760",
+  "en": "Scalarworks PEAK/01 fixed sights",
+  "credit": "DSH · AR-760",
+  "file": "ar-760-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-760",
+  "en": "Scalarworks PEAK/01 fixed sights",
+  "credit": "DSH · AR-760",
+  "file": "ar-760-sightsfront.glb"
+ },
+ {
+  "cat": "sights",
+  "id": "ar-956",
+  "en": "MCX folding sights",
+  "credit": "AR-956",
+  "file": "ar-956-sights.glb"
+ },
+ {
+  "cat": "sights-front",
+  "id": "ar-956",
+  "en": "MCX folding sights",
+  "credit": "AR-956",
+  "file": "ar-956-sightsfront.glb"
+ },
+ {
+  "cat": "bipod",
+  "id": "ar-685",
+  "en": "Harris S-BRM bipod",
+  "credit": "AR-685",
+  "file": "ar-685-bipod.glb"
+ },
+ {
+  "cat": "bipod",
+  "id": "ar-684",
+  "en": "Atlas BT10 V8 bipod",
+  "credit": "DSH · AR-684",
+  "file": "ar-684-bipod.glb"
+ },
+ {
+  "cat": "bipod",
+  "id": "ar-686",
+  "en": "Magpul Bipod for 1913 Picatinny rail",
+  "credit": "DSH · AR-686",
+  "file": "ar-686-bipod.glb"
+ },
+ {
+  "cat": "bipod",
+  "id": "ar-687",
+  "en": "Magpul MOE Bipod, sling stud",
+  "credit": "AR-687",
+  "file": "ar-687-bipod.glb"
+ },
+ {
+  "cat": "bipod",
+  "id": "ar-690",
+  "en": "MDT CKYE-POD Gen3 Single Pull bipod",
+  "credit": "DSH · AR-690",
+  "file": "ar-690-bipod.glb"
+ },
+ {
+  "cat": "bipod",
+  "id": "ar-691",
+  "en": "MDT GRND-POD bipod",
+  "credit": "davinci · AR-691",
+  "file": "ar-691-bipod.glb"
+ },
+ {
+  "cat": "bipod",
+  "id": "ar-695",
+  "en": "Grip Pod GPS-02 grip bipod",
+  "credit": "DSH · AR-695",
+  "file": "ar-695-bipod.glb"
+ },
+ {
+  "cat": "bipod",
+  "id": "ar-697",
+  "en": "Spartan Javelin Lite bipod with Picatinny adapter",
+  "credit": "DSH · AR-697",
+  "file": "ar-697-bipod.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-275",
+  "en": "Modular M-LOK hand stop",
+  "credit": "Maverick0197 · AR-275",
+  "file": "ar-275-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-278",
+  "en": "Arisaka Finger Stop, M-LOK",
+  "credit": "DSH · AR-278",
+  "file": "ar-278-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-279",
+  "en": "Arisaka Hand Stop, M-LOK",
+  "credit": "DSH · AR-279",
+  "file": "ar-279-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-287",
+  "en": "Arisaka Indexer M-LOK hand stop",
+  "credit": "Shirley Productions · AR-287",
+  "file": "ar-287-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-282",
+  "en": "Emissary Development Handbrake X, M-LOK",
+  "credit": "James · AR-282",
+  "file": "ar-282-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-285",
+  "en": "Slate Black Industries Slate Stop, M-LOK",
+  "credit": "AR-285",
+  "file": "ar-285-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-286",
+  "en": "Strike Industries LINK Angled Handstop",
+  "credit": "DSH · AR-286",
+  "file": "ar-286-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-281",
+  "en": "Die Free Co Tiger Claw hand stop",
+  "credit": "DSH · AR-281",
+  "file": "ar-281-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-292",
+  "en": "Magpul M-LOK Barricade Stop",
+  "credit": "DSH · AR-292",
+  "file": "ar-292-handstop.glb"
+ },
+ {
+  "cat": "handstop",
+  "id": "ar-532",
+  "en": "Viridian HS1 laser hand stop",
+  "credit": "DSH · AR-532",
+  "file": "ar-532-handstop.glb"
+ },
+ {
+  "cat": "optic-overlay",
+  "id": "ar-301",
+  "en": "overlay for ar-301",
+  "credit": "",
+  "file": "source-006.glb"
+ },
+ {
+  "cat": "optic-overlay",
+  "id": "ar-355",
+  "en": "overlay for ar-355",
+  "credit": "",
+  "file": "source-031.glb"
+ }
+]
