@@ -198,7 +198,7 @@ function colocar(fusil, extra) {
   if (!REF) REF = { guarda: serie(HUECOS[0].grupos.g), canon: serie(/^barrel_low/) };
   const g = caja(de("guarda")), c = caja(de("canon").filter((o) => !o.isMesh || /^barrel_low/.test(o.name)));
   if (g.isEmpty()) return;
-  const k = 1 / ESC, punta = Math.max(c.isEmpty() ? REF.canon.max.x : c.max.x, g.max.x);
+  const k = 1 / ESC, punta = Math.max(c.isEmpty() ? REF.canon.max.x : c.max.x, g.max.x + 4.6 * ESC); // la bocacha entra 4 u. en el cañón: que no se meta en el guardamanos
   de("bocacha").forEach((o) => (o.position.x += (punta - REF.canon.max.x) * k));
   // cañón de serie bajo un guardamanos más largo: se alarga hasta la bocacha (como hace la web de referencia)
   const cs = mallas.find((m) => /^barrel_low/.test(m.name) && m.visible);

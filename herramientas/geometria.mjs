@@ -32,3 +32,19 @@ export const caja = (pts) => pts.reduce((b, p) => (p.forEach((c, i) => { b[0][i]
 export const pisa = (pts, vox, d) => { let n = 0; for (const p of pts) if (vox.has(clave(p[0] + d[0], p[1] + d[1], p[2] + d[2]))) n++; return n / pts.length; };
 export const menos = (pts, max = 15000) => pts.length <= max ? pts : pts.filter((_, i) => i % Math.ceil(pts.length / max) === 0);
 
+
+// «Sólido» de una pieza por columnas verticales: en cada columna (x, z) la pieza ocupa desde su superficie más baja hasta la más
+// alta. Así cuentan como lleno los modelos huecos o abiertos y el espacio bajo un asa o un arco (donde no cabe otra pieza).
+export function solido(pts) {
+  const col = new Map();
+  for (const p of pts) { const k = Math.round(p[0] / RES) * 100000 + Math.round(p[2] / RES), y = p[1], c = col.get(k);
+    if (c) { if (y < c[0]) c[0] = y; if (y > c[1]) c[1] = y; } else col.set(k, [y, y]); }
+  return col;
+}
+// parte de los puntos (desplazados d) que quedan metidos en el sólido s (con 2 celdas de margen arriba y abajo)
+export function metido(pts, s, d = [0, 0, 0]) {
+  let n = 0;
+  for (const p of pts) { const c = s.get(Math.round((p[0] + d[0]) / RES) * 100000 + Math.round((p[2] + d[2]) / RES)), y = p[1] + d[1];
+    if (c && y > c[0] + 2 * RES && y < c[1] - 2 * RES) n++; }
+  return n / pts.length;
+}
