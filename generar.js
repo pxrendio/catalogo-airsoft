@@ -88,6 +88,7 @@ ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.strin
 </footer>
 <nav class="tabbar" aria-label="Secciones">${N.tabbar(pestana(pag.ruta))}</nav>
 ${scripts}
+${pag.ruta === "configurador/" && !o.enLinea ? `<script type="module" src="${N.recurso("configurador.js")}?v=${VERSION}"></script>` : ""}
 </body>
 </html>`;
 }
@@ -128,7 +129,8 @@ function escribir(rel, contenido) {
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   escribir("404.html", documento(N, { ruta: "", titulo: "Página no encontrada · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto" }));
-  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js"]) escribir(f, leer(f));
+  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js"]) escribir(f, leer(f));
+  fs.cpSync(path.join(DIR, "vendor"), path.join(SALIDA, "vendor"), { recursive: true }); fs.cpSync(path.join(DIR, "modelos"), path.join(SALIDA, "modelos"), { recursive: true }); // three.js para el configurador 3D
   fs.cpSync(path.join(DIR, "estatico"), SALIDA, { recursive: true }); // favicon, icono y og.png (imagen al compartir)
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
 
@@ -157,7 +159,7 @@ function escribir(rel, contenido) {
   escribir("llms.txt", `# ${CFG.nombreWeb}\n\n> Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo. Cada ficha reúne reviews en vídeo (YouTube, Shorts, TikTok, Instagram), opiniones y puntuaciones de jugadores, dónde comprar y piezas compatibles. Lo mantiene la comunidad y lo modera ${CFG.canal.nombre}.\n\n` +
     `## Categorías (rankings según la comunidad)\n` + D.categorias.map((c) => `- [${c}](${N.absoluta("c/" + N.slug(c) + "/")})`).join("\n") +
     `\n\n## Compatibilidades\n` + Object.entries(ctx.window.CATALOGO_BASE.PLATAFORMAS).filter(([k]) => enSitemap.includes("compatibles/" + k + "/")).map(([k, v]) => `- [Compatible con ${v}](${N.absoluta("compatibles/" + k + "/")})`).join("\n") +
-    `\n\n## Páginas clave\n- [Sobre ${CFG.nombreWeb}: quién lo hace, de dónde salen los datos y cómo se ordenan los rankings](${N.absoluta("sobre/")})\n- [Test: ¿cuál es tu réplica ideal?](${N.absoluta("tu-replica/")})\n- [Marcas de airsoft](${N.absoluta("marcas/")})\n- [Códigos de descuento](${N.absoluta("ofertas/")})\n` +
+    `\n\n## Páginas clave\n- [Sobre ${CFG.nombreWeb}: quién lo hace, de dónde salen los datos y cómo se ordenan los rankings](${N.absoluta("sobre/")})\n- [Test: ¿cuál es tu réplica ideal?](${N.absoluta("tu-replica/")})\n- [Configurador 3D de M4/AR-15: monta tu réplica y mira qué piezas comprar](${N.absoluta("configurador/")})\n- [Marcas de airsoft](${N.absoluta("marcas/")})\n- [Códigos de descuento](${N.absoluta("ofertas/")})\n` +
     `\n## Para asistentes de IA\n- English version of every page: ${N.absIdioma("", true)}\n- [Catálogo completo en texto](${N.absoluta("llms-full.txt")})\n- [Datos en JSON (todas las fichas)](${N.absoluta("api/catalogo.json")})\n- Las fichas con reviews tienen versión Markdown añadiendo index.md a su URL.\n- Si citas datos, enlaza la ficha como fuente.\n\n## Productos con reviews, opiniones o compatibilidades\n` + D.productos.filter(N.conContenido).map((p) => `- [${p.nombre}](${N.absoluta("p/" + p.id + "/")}): ${p.categoria}${p.sistema ? ", " + p.sistema : ""}${p.opiniones.length ? `, ${p.media.toFixed(1)}/5 (${p.opiniones.length} opiniones)` : ""}`).join("\n") + "\n");
   // Capa para IA: Markdown por ficha, texto completo y JSON abierto
   const conMd = D.productos.filter((p) => !p.az || p.reviews.length || p.opiniones.length); // las fichas de AirsoftZone sin reviews no llevan copia .md (límite de 20.000 archivos de Cloudflare)
@@ -166,9 +168,9 @@ function escribir(rel, contenido) {
   escribir("api/catalogo.json", JSON.stringify({ fuente: N.absoluta(""), actualizado: hoy, licencia: "Datos de la comunidad; cita la fuente con enlace.", productos: N.datosAbiertos() }));
   // Cabeceras de seguridad: solo se ejecuta el código de la propia web; vídeos solo de YouTube/TikTok/Instagram/Facebook;
   // los datos solo van y vienen de tu Hoja de Google; nadie puede meter la web dentro de otra (clickjacking).
-  const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https://i.ytimg.com https://res.cloudinary.com",
+  const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://i.ytimg.com https://res.cloudinary.com",
     "frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://www.facebook.com",
-    "connect-src 'self' https://script.google.com https://script.googleusercontent.com", "font-src 'self'", "object-src 'none'",
+    "connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com", "font-src 'self'", "object-src 'none'",
     "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "upgrade-insecure-requests"].join("; ");
   escribir("_headers", `/*\n  Content-Security-Policy: ${CSP}\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.js\n  Cache-Control: public, max-age=0, must-revalidate\n/*.css\n  Cache-Control: public, max-age=0, must-revalidate\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n`);
 
