@@ -605,6 +605,7 @@
           ${buscador()}
           ${soldado()}
           <div class="lista grupos">${GRUPOS.map((g) => `<a class="fila" href="${href("g/" + g[0] + "/")}">${icono(g[3], "l")}<span class="fila-txt"><span class="t">${esc(L(...g[1]))}</span><span class="s">${esc(L(...g[2]))}</span></span><span class="cuenta">${prodGrupo(g).length}</span><span class="chev">›</span></a>`).join("")}</div>
+          <a class="promo test-promo" href="${href("configurador/")}"><span class="promo-t">${L("Configurador 3D de M4", "M4 3D configurator")}</span><span>${L("Monta tu M4 con mira, culata, bocacha y linterna, y mira qué piezas comprar.", "Build your M4 with optic, stock, muzzle and light, and see which parts to buy.")}</span></a>
           <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
           ${conReview.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conReview)) : ""}
           <p class="mas-enlaces"><a href="${href("marcas/")}">${L("Marcas", "Brands")}</a> · <a href="${href("colabora/")}">${L("¿Haces reviews o tienes tienda? Colabora", "Make reviews or run a shop? Contribute")}</a></p>`,
@@ -1078,6 +1079,16 @@
           ${ps.length < 3 ? `<form class="busca anadir-comp"><input name="anadir_comp" list="lista-productos" placeholder="${L("Añadir producto a la comparación…", "Add a product to compare…")}" aria-label="${L("Añadir producto a la comparación", "Add a product to compare")}" autocomplete="off"></form>` : ""}` };
     }
 
+    // ---------- configurador 3D (lo pinta configurador.js en el navegador) ----------
+    function pagConfigurador() {
+      return { ruta: "configurador/", indexar: true,
+        titulo: L(`Configurador 3D de M4 de airsoft: monta tu réplica | ${nombreWeb}`, `Airsoft M4 3D configurator: build your replica | ${nombreWeb}`),
+        descripcion: L("Monta una M4 de airsoft en 3D: cambia la mira, la culata, la bocacha y la linterna, y mira qué piezas comprar y en qué réplicas encajan.", "Build an airsoft M4 in 3D: swap the optic, stock, muzzle and light, and see which parts to buy and which replicas they fit."),
+        html: `${migas([[L("Configurador 3D", "3D configurator"), null]])}<header class="titular"><p class="sobre">${L("Configurador 3D", "3D configurator")}</p><h1>M4</h1></header>
+          <p class="lead">${L("Gírala, cambia las piezas y al final te decimos qué comprar.", "Spin it, swap parts and we'll tell you what to buy.")}</p>
+          <div id="conf" class="conf"><noscript>${L("Activa JavaScript para ver la réplica en 3D.", "Turn on JavaScript to see the replica in 3D.")}</noscript></div>` };
+    }
+
     // ---------- enrutado ----------
     function pagina(ruta, orden) {
       const [camino, query] = String(ruta || "").split("?");
@@ -1097,6 +1108,7 @@
       if (t[0] === "tu-replica") return pagTest(par);
       if (t[0] === "g") return pagGrupo(t[1], orden);
       if (t[0] === "marcas") return pagMarcas();
+      if (t[0] === "configurador") return pagConfigurador();
       return null;
     }
     function todasLasRutas() {
@@ -1105,7 +1117,7 @@
       D.categorias.forEach((c) => { const s = slug(c); r.push("c/" + s + "/"); sistemasDe(porCategoria(s)).forEach((x) => r.push("c/" + s + "/" + slug(x) + "/")); });
       Object.keys(D.marcas).forEach((m) => r.push("marca/" + m + "/"));
       Object.keys(PLAT).forEach((k) => { if (D.productos.some((p) => p.plataformas.includes(k))) r.push("compatibles/" + k + "/"); });
-      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/");
+      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "configurador/");
       GRUPOS.forEach((g) => r.push("g/" + g[0] + "/"));
       paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
       return r;

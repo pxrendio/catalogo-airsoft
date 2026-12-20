@@ -1,0 +1,4 @@
+three.js 0.187.0 (licencia MIT) empaquetado con esbuild en un solo archivo, con OrbitControls,
+RoomEnvironment, GLTFLoader y mergeGeometries. Lo usa solo el configurador 3D (configurador.js).
+Para regenerarlo: npm i three@0.187.0 esbuild y empaquetar un archivo que haga
+export * from "three" + los addons (examples/jsm) con: npx esbuild entrada.js --bundle --format=esm --minify

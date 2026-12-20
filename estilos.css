@@ -486,6 +486,43 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .flecha:hover { background: var(--naranja); color: #fff; }
 .flecha[hidden] { display: none; }
 @media (max-width: 720px) { .flecha { display: none; } .carrusel { cursor: auto; } }
+
+/* ---- configurador 3D ---- */
+.conf { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 20px; align-items: start; margin-bottom: 30px; }
+.conf-vista { position: sticky; top: 64px; height: min(70vh, 620px); border-radius: 18px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 30%, #3a3a3c, #121214); }
+html.claro .conf-vista { background: radial-gradient(120% 90% at 50% 30%, #fafafa, #d9d9d6); }
+.conf-vista canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.conf-centrar { position: absolute; top: 12px; right: 12px; border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600;
+  background: var(--vidrio); color: var(--texto); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); cursor: pointer; }
+.conf-ayuda { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: var(--s1); pointer-events: none; }
+.conf-huecos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.conf-huecos button { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; border: 0; border-radius: 12px; padding: 8px 12px;
+  font: inherit; background: var(--celda); color: var(--texto); cursor: pointer; box-shadow: inset 0 0 0 1px transparent; text-align: left; }
+.conf-huecos button .s { font-size: 12px; color: var(--s1); }
+.conf-huecos button .t { font-size: 14px; font-weight: 600; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conf-huecos button[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--naranja); }
+.conf-base { margin-bottom: 10px; font-size: 14px; color: var(--s1); }
+.conf-base select { margin-left: 6px; font: inherit; color: var(--texto); background: var(--celda); border: 1px solid var(--sep); border-radius: 10px; padding: 6px 8px; max-width: 100%; }
+.conf-op[aria-disabled] { opacity: .5; cursor: not-allowed; }
+.conf-no { color: var(--rojo); }
+.conf-op { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.conf-check { color: var(--naranja); font-weight: 700; visibility: hidden; }
+.conf-op.on .conf-check { visibility: visible; }
+.conf-compra h2 { font-size: 22px; margin: 24px 0 10px; }
+.conf-compra h3 { font-size: 15px; color: var(--s1); font-weight: 600; margin: 20px 0 8px; text-transform: uppercase; letter-spacing: .02em; }
+.conf-compra .nota { margin: 8px 4px 0; }
+.conf-botones { margin-top: 16px; }
+@media (max-width: 860px) {
+  .conf { grid-template-columns: 1fr; }
+  .conf-vista { position: relative; top: 0; height: 52vh; }
+}
+.conf-carga { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 14px; color: var(--s1); pointer-events: none; }
+/* con ratón no se puede arrastrar la fila de huecos: en ordenador van en varias líneas */
+@media (pointer: fine) {
+  .conf-huecos { flex-wrap: wrap; overflow: visible; }
+  .conf-huecos button { max-width: 100%; }
+}
 /* Fotos de producto (catálogo de AirsoftZone): fondo blanco para que el recorte de la tienda no desentone en modo noche */
 .foto-prod { width: 128px; height: 128px; flex: none; object-fit: contain; background: #fff; border-radius: 22px; padding: 6px; }
 .portada-t img.foto-t { object-fit: contain; background: #fff; }
