@@ -486,3 +486,8 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .flecha:hover { background: var(--naranja); color: #fff; }
 .flecha[hidden] { display: none; }
 @media (max-width: 720px) { .flecha { display: none; } .carrusel { cursor: auto; } }
+/* Fotos de producto (catálogo de AirsoftZone): fondo blanco para que el recorte de la tienda no desentone en modo noche */
+.foto-prod { width: 128px; height: 128px; flex: none; object-fit: contain; background: #fff; border-radius: 22px; padding: 6px; }
+.portada-t img.foto-t { object-fit: contain; background: #fff; }
+@media (max-width: 600px) { .foto-prod { width: 96px; height: 96px; border-radius: 18px; } }
+.foto-fila { width: 40px; height: 40px; flex: none; object-fit: contain; background: #fff; border-radius: 10px; }
