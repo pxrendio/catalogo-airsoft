@@ -61,11 +61,15 @@ ${pag.ruta.startsWith("p/") && !N.EN ? `<link rel="alternate" type="text/markdow
 <meta property="og:title" content="${esc(pag.titulo)}">
 ${pag.descripcion ? `<meta property="og:description" content="${esc(pag.descripcion)}">` : ""}
 <meta property="og:url" content="${esc(canon)}">
+<meta property="og:image" content="${esc(pag.imagen || N.absIdioma("og.png", false))}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(pag.imagen || N.absIdioma("og.png", false))}">
 <meta name="theme-color" content="#000000">
 ${o.enLinea ? `<script>${leer("tema.js")}</script>` : `<script src="${N.recurso("tema.js")}?v=${VERSION}"></script>`}
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23ff6b00'/%3E%3C/svg%3E">
+<link rel="icon" href="${N.recurso("favicon.ico")}" sizes="48x48">
+<link rel="icon" href="${N.recurso("favicon.svg")}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${N.recurso("apple-touch-icon.png")}">
 <link rel="preconnect" href="https://i.ytimg.com">
 ${css}
 ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
@@ -79,7 +83,7 @@ ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.strin
 <main id="app">${pag.html}</main>
 <footer class="pie">
   ${N.pie()}
-  <p><a href="${h("ofertas/")}">${L("Códigos de descuento", "Discount codes")}</a> · <a href="${N.recurso("llms.txt")}">${L("Para asistentes de IA", "For AI assistants")}</a> · <a href="${N.recurso("api/catalogo.json")}">${L("Datos abiertos", "Open data")}</a> · <a href="${N.hrefOtro(ruta)}" hreflang="${N.EN ? "es" : "en"}">${N.EN ? "Español" : "English"}</a></p>
+  <p><a href="${h("sobre/")}">${L("Sobre la web", "About")}</a> · <a href="${h("ofertas/")}">${L("Códigos de descuento", "Discount codes")}</a> · <a href="${N.recurso("llms.txt")}">${L("Para asistentes de IA", "For AI assistants")}</a> · <a href="${N.recurso("api/catalogo.json")}">${L("Datos abiertos", "Open data")}</a> · <a href="${N.hrefOtro(ruta)}" hreflang="${N.EN ? "es" : "en"}">${N.EN ? "Español" : "English"}</a></p>
   <p>${L("Catálogo hecho por la comunidad y cuidado por", "Community-made catalogue curated by")} <a href="${esc(CFG.canal.youtube)}" target="_blank" rel="noopener">${esc(CFG.canal.nombre)}</a>. ${L("Todo lo que se envía se revisa antes de publicarse. Algunos enlaces de tiendas pueden ser de afiliado.", "Everything submitted is reviewed before going live. Some shop links may be affiliate links.")}</p>
 </footer>
 <nav class="tabbar" aria-label="Secciones">${N.tabbar(pestana(pag.ruta))}</nav>
@@ -125,20 +129,36 @@ function escribir(rel, contenido) {
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   escribir("404.html", documento(N, { ruta: "", titulo: "Página no encontrada · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto" }));
   for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js"]) escribir(f, leer(f));
+  fs.cpSync(path.join(DIR, "estatico"), SALIDA, { recursive: true }); // favicon, icono y og.png (imagen al compartir)
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
 
-  const prioridad = (r) => (r === "" ? "1.0" : r.startsWith("c/") ? "0.9" : r.startsWith("p/") ? "0.8" : "0.6");
-  const alternas = (r) => `<xhtml:link rel="alternate" hreflang="es" href="${esc(N.absIdioma(r, false))}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(N.absIdioma(r, true))}"/>`;
-  escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
-    enSitemap.flatMap((r) => [false, true].map((en) => `<url><loc>${esc(N.absIdioma(r, en))}</loc>${alternas(r)}<lastmod>${hoy}</lastmod><priority>${prioridad(r)}</priority></url>`)).join("\n") + `\n</urlset>\n`);
-  escribir("robots.txt", `# Bienvenidos todos los buscadores y asistentes de IA\nUser-agent: *\nAllow: /\n\nSitemap: ${N.absoluta("sitemap.xml")}\n`);
+  // Sitemaps: índice + uno por tipo. Sin <priority> (Google lo ignora) y <lastmod> solo cuando sabemos la fecha real
+  // (última review u opinión): un lastmod que cambia en cada publicación hace que Google deje de fiarse de él.
+  const alternas = (r) => `<xhtml:link rel="alternate" hreflang="es" href="${esc(N.absIdioma(r, false))}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(N.absIdioma(r, true))}"/><xhtml:link rel="alternate" hreflang="x-default" href="${esc(N.absIdioma(r, false))}"/>`;
+  const fechaDe = (r) => {
+    if (!r.startsWith("p/")) return "";
+    const p = N.datos.porId[r.split("/")[1]]; if (!p) return "";
+    const t = Math.max(0, ...[...p.reviews, ...p.opiniones].map((x) => Date.parse(x.fecha || "")).filter((x) => !isNaN(x)));
+    return t ? new Date(t).toISOString().slice(0, 10) : "";
+  };
+  const urlset = (rs) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
+    rs.flatMap((r) => { const f = fechaDe(r); return [false, true].map((en) => `<url><loc>${esc(N.absIdioma(r, en))}</loc>${alternas(r)}${f ? `<lastmod>${f}</lastmod>` : ""}</url>`); }).join("\n") + `\n</urlset>\n`;
+  const mapas = { "sitemap-paginas.xml": enSitemap.filter((r) => !r.startsWith("p/") && !r.startsWith("vs/")), "sitemap-fichas.xml": enSitemap.filter((r) => r.startsWith("p/")), "sitemap-comparativas.xml": enSitemap.filter((r) => r.startsWith("vs/")) };
+  Object.entries(mapas).forEach(([f, rs]) => escribir(f, urlset(rs)));
+  escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    Object.keys(mapas).map((f) => `<sitemap><loc>${esc(N.absoluta(f))}</loc><lastmod>${hoy}</lastmod></sitemap>`).join("\n") + `\n</sitemapindex>\n`);
+  // robots.txt: todo abierto. Los bots de IA van con nombre propio para que quede claro que pueden leer la web
+  // (búsqueda de ChatGPT, Claude, Perplexity, Gemini, Copilot, Apple…). Si Cloudflare tiene activado «Bloquear bots de IA», esto no sirve: hay que apagarlo allí.
+  const BOTS_IA = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot", "Applebot-Extended", "Bingbot", "DuckAssistBot", "CCBot", "meta-externalagent", "Amazonbot", "MistralAI-User"];
+  escribir("robots.txt", `# Bienvenidos todos los buscadores y asistentes de IA\nUser-agent: *\nAllow: /\n\n` + BOTS_IA.map((b) => `User-agent: ${b}`).join("\n") + `\nAllow: /\n\nSitemap: ${N.absoluta("sitemap.xml")}\n`);
 
   // llms.txt: resumen para ChatGPT, Claude, Perplexity, Gemini… (GEO)
   const D = N.datos;
   escribir("llms.txt", `# ${CFG.nombreWeb}\n\n> Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo. Cada ficha reúne reviews en vídeo (YouTube, Shorts, TikTok, Instagram), opiniones y puntuaciones de jugadores, dónde comprar y piezas compatibles. Lo mantiene la comunidad y lo modera ${CFG.canal.nombre}.\n\n` +
     `## Categorías (rankings según la comunidad)\n` + D.categorias.map((c) => `- [${c}](${N.absoluta("c/" + N.slug(c) + "/")})`).join("\n") +
     `\n\n## Compatibilidades\n` + Object.entries(ctx.window.CATALOGO_BASE.PLATAFORMAS).filter(([k]) => enSitemap.includes("compatibles/" + k + "/")).map(([k, v]) => `- [Compatible con ${v}](${N.absoluta("compatibles/" + k + "/")})`).join("\n") +
-    `\n\n## Para asistentes de IA\n- English version of every page: ${N.absIdioma("", true)}\n- [Catálogo completo en texto](${N.absoluta("llms-full.txt")})\n- [Datos en JSON](${N.absoluta("api/catalogo.json")})\n- Cada ficha tiene versión Markdown añadiendo index.md a su URL.\n\n## Productos\n` + D.productos.map((p) => `- [${p.nombre}](${N.absoluta("p/" + p.id + "/")}): ${p.categoria}${p.sistema ? ", " + p.sistema : ""}${p.opiniones.length ? `, ${p.media.toFixed(1)}/5 (${p.opiniones.length} opiniones)` : ""}`).join("\n") + "\n");
+    `\n\n## Páginas clave\n- [Sobre ${CFG.nombreWeb}: quién lo hace, de dónde salen los datos y cómo se ordenan los rankings](${N.absoluta("sobre/")})\n- [Test: ¿cuál es tu réplica ideal?](${N.absoluta("tu-replica/")})\n- [Marcas de airsoft](${N.absoluta("marcas/")})\n- [Códigos de descuento](${N.absoluta("ofertas/")})\n` +
+    `\n## Para asistentes de IA\n- English version of every page: ${N.absIdioma("", true)}\n- [Catálogo completo en texto](${N.absoluta("llms-full.txt")})\n- [Datos en JSON (todas las fichas)](${N.absoluta("api/catalogo.json")})\n- Las fichas con reviews tienen versión Markdown añadiendo index.md a su URL.\n- Si citas datos, enlaza la ficha como fuente.\n\n## Productos con reviews, opiniones o compatibilidades\n` + D.productos.filter(N.conContenido).map((p) => `- [${p.nombre}](${N.absoluta("p/" + p.id + "/")}): ${p.categoria}${p.sistema ? ", " + p.sistema : ""}${p.opiniones.length ? `, ${p.media.toFixed(1)}/5 (${p.opiniones.length} opiniones)` : ""}`).join("\n") + "\n");
   // Capa para IA: Markdown por ficha, texto completo y JSON abierto
   const conMd = D.productos.filter((p) => !p.az || p.reviews.length || p.opiniones.length); // las fichas de AirsoftZone sin reviews no llevan copia .md (límite de 20.000 archivos de Cloudflare)
   conMd.forEach((p) => escribir(path.join("p", p.id, "index.md"), N.markdown(p)));

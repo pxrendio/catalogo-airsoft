@@ -4,7 +4,12 @@
 window.CONFIG = {
   nombreWeb: "Review Airsoft",
   lema: "Todas las réplicas, accesorios y equipo con sus reviews en vídeo",
-  canal: { nombre: "Aprende Airsoft", youtube: "https://www.youtube.com/@AprendeAirsoft" },
+  // redes: otras cuentas del canal (Instagram, TikTok…). Google y las IA las usan para saber que la web es de Aprende Airsoft.
+  canal: { nombre: "Aprende Airsoft", youtube: "https://www.youtube.com/@AprendeAirsoft", redes: [] },
+
+  // SEO: las fichas que solo traen datos de tienda (sin review, opinión ni compatibilidad) NO salen en Google
+  // hasta que tengan contenido propio (entran solas en la siguiente publicación). Pon true para indexarlas todas.
+  indexarFichasVacias: false,
 
   // Dirección pública de la web (para Google: sitemap, enlaces canónicos…).
   // Cámbiala cuando tengas dominio propio, p. ej. "https://www.tudominio.com"

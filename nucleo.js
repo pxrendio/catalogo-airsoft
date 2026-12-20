@@ -68,6 +68,10 @@
     const CATEGORIAS = [...new Set([...BASE.productos.map((p) => p.categoria), ...CAT_FIJAS])]; // la gente solo puede elegir una de estas
 
     // Descripción escrita a partir de la ficha (productos de AirsoftZone): solo datos, nada copiado
+    // ¿La ficha tiene contenido propio? (review, opinión, compatibilidad, guía o build de la comunidad, o la creamos nosotros).
+    // Las fichas que solo traen datos de tienda (AirsoftZone) no se indexan hasta que lo tengan: evita miles de páginas
+    // casi iguales a la de la tienda, que en un dominio nuevo restan calidad a todo el sitio. CONFIG.indexarFichasVacias = true lo desactiva.
+    const conContenido = (p) => CFG.indexarFichasVacias === true || !p.az || !!(p.reviews.length || p.opiniones.length || p.compat.length || (p.refs || []).length || (p.guias || []).length || (p.builds || []).length);
     function descAuto(p) {
       const f = p.ficha || {}, d = [];
       if (f.arma) d.push(L("plataforma ", "platform ") + f.arma);
@@ -77,7 +81,7 @@
       if (f.rail) d.push(L("raíl ", "") + f.rail);
       if (f.rosca) d.push(L("rosca ", "thread ") + f.rosca);
       if (f.peso) d.push(f.peso >= 1000 ? String(+(f.peso / 1000).toFixed(2)).replace(".", EN ? "." : ",") + " kg" : f.peso + " g");
-      const tipo = p.sistema ? L(`${CAT(p.categoria)} · sistema ${p.sistema}`, `${CAT(p.categoria)} · ${V(p.sistema)} system`) : (p.hojaAz ? CAT(p.categoria) + " · " + p.hojaAz : CAT(p.categoria));
+      const tipo = p.sistema ? L(`${CAT(p.categoria)} · sistema ${p.sistema}`, `${CAT(p.categoria)} · ${V(p.sistema)} system`) : (p.hojaAz && EN ? CAT(p.categoria) + " · " + p.hojaAz : CAT(p.categoria));
       return `${tipo}${d.length ? ". " + d.join(", ").replace(/^./, (x) => x.toUpperCase()) : ""}.`;
     }
 
@@ -400,7 +404,7 @@
     const top3 = (arr) => ordenar(arr).slice(0, 3).map((p) => p.nombre).join(", ");
     const destacan = (arr) => !arr.length ? "" : (arr.some((p) => p.opiniones.length) ? L("Ahora mismo destacan ", "Current standouts: ") : L("Incluye modelos como ", "Includes models such as ")) + top3(arr) + ".";
     const seccion = (titulo, cuerpo, enlace) => `<section class="sec"><div class="sec-cab"><h2>${titulo}</h2>${enlace ? `<a href="${href(enlace[1])}">${esc(enlace[0])}</a>` : ""}</div>${cuerpo}</section>`;
-    const faq = (pares) => seccion(L("Preguntas frecuentes", "FAQ"), `<div class="lista">${pares.map(([q, a]) => `<details class="pregunta"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`);
+    const faq = (todas) => { const pares = todas.filter(([, a]) => a); return pares.length ? seccion(L("Preguntas frecuentes", "FAQ"), `<div class="lista">${pares.map(([q, a]) => `<details class="pregunta"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`) : ""; };
     const lupa = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>`;
     const buscador = (q) => `<form class="busca" action="${href("")}" method="get" role="search">${lupa}<input name="q" type="search" value="${esc(q || "")}" placeholder="${L("Réplicas, piezas, equipo…", "Replicas, parts, gear…")}" aria-label="${L("Buscar en el catálogo", "Search the catalogue")}"></form>`;
 
@@ -587,6 +591,34 @@
         jsonld: [migasLd([[nombre, null]], "g/" + k + "/")] };
     }
 
+    // Quién está detrás de la web (Google y los asistentes de IA lo usan para saber de quién es y si fiarse)
+    const organizacion = () => ({ "@context": "https://schema.org", "@type": "Organization", "@id": absIdioma("", false) + "#organizacion", name: nombreWeb, url: absoluta(""),
+      logo: absIdioma("icono-512.png", false), description: L("Catálogo de airsoft hecho por la comunidad y cuidado por " + ((CFG.canal || {}).nombre || nombreWeb) + ".", "Community-made airsoft catalogue curated by " + ((CFG.canal || {}).nombre || nombreWeb) + "."),
+      sameAs: [(CFG.canal || {}).youtube, ...(((CFG.canal || {}).redes) || [])].filter(Boolean) });
+
+    function pagSobre() {
+      const canal = (CFG.canal || {}).nombre || nombreWeb, yt = (CFG.canal || {}).youtube || "";
+      const nRev = D.productos.reduce((a, p) => a + p.reviews.length, 0);
+      const preguntas = [
+        [L(`¿Qué es ${nombreWeb}?`, `What is ${nombreWeb}?`), L(`Un catálogo de airsoft en español e inglés con ${D.productos.length} réplicas, accesorios y equipo. Cada ficha reúne reviews en vídeo, opiniones de jugadores, ficha técnica, piezas compatibles y dónde encontrarlo.`, `An airsoft catalogue in Spanish and English with ${D.productos.length} replicas, accessories and gear. Each page gathers video reviews, player ratings, specs, compatible parts and where to find it.`)],
+        [L("¿Quién lo hace?", "Who runs it?"), L(`Lo cuida ${canal}, un canal de YouTube de airsoft en español. Las opiniones, compatibilidades, guías y builds las envían los jugadores sin registrarse, y todo se revisa antes de publicarse.`, `It's curated by ${canal}, a Spanish airsoft YouTube channel. Ratings, compatible parts, guides and builds are sent in by players without signing up, and everything is reviewed before going live.`)],
+        [L("¿De dónde salen los datos técnicos?", "Where do the specs come from?"), L("De las webs de los fabricantes y del catálogo de la tienda AirsoftZone, con la que colaboramos. Cada ficha técnica enlaza su fuente. Los FPS son datos de referencia: cambian según la versión y el país.", "From manufacturers' websites and from the AirsoftZone shop catalogue, which we collaborate with. Each spec sheet links its source. FPS figures are reference values: they vary by version and country.")],
+        [L("¿Cómo se ordenan los rankings?", "How are the rankings sorted?"), L("Por la valoración media de los jugadores y, a igualdad, por número de reviews en vídeo. Ninguna marca ni tienda paga por salir más arriba.", "By average player rating and then by number of video reviews. No brand or shop pays to rank higher.")],
+        [L("¿Qué significa «Comprobado» en una compatibilidad?", "What does “Verified” mean on a compatible part?"), L(`Que ${canal} ha comprobado que esa pieza encaja. El resto son compatibilidades que aportan los jugadores: compruébalas siempre con medidas y versiones.`, `That ${canal} has checked the part fits. The rest are submitted by players: always check sizes and versions.`)],
+        [L("¿Vendéis algo?", "Do you sell anything?"), L("No. La web es para informarse. Algunos enlaces de tienda pueden ser de afiliado y hay códigos de descuento de tiendas colaboradoras (por ejemplo AIRSOFTSP en AirsoftZone).", "No. The site is for research. Some shop links may be affiliate links and there are discount codes from partner shops (e.g. AIRSOFTSP at AirsoftZone).")],
+        [L("¿Puedo citar o usar los datos?", "Can I quote or reuse the data?"), L("Sí, citando la fuente con un enlace. Hay una versión en texto para asistentes de IA (llms.txt), cada ficha en Markdown (index.md) y los datos abiertos en JSON.", "Yes, linking back as the source. There's a plain-text version for AI assistants (llms.txt), every product page in Markdown (index.md) and open data in JSON.")]
+      ];
+      return { ruta: "sobre/", indexar: true,
+        titulo: L(`Sobre ${nombreWeb}: quién lo hace y de dónde salen los datos`, `About ${nombreWeb}: who runs it and where the data comes from`),
+        descripcion: L(`${nombreWeb} es un catálogo de airsoft hecho por la comunidad y cuidado por ${canal}: ${D.productos.length} productos, ${nRev} reviews en vídeo, opiniones revisadas y compatibilidades.`, `${nombreWeb} is a community-made airsoft catalogue curated by ${canal}: ${D.productos.length} products, ${nRev} video reviews, moderated ratings and compatible parts.`),
+        html: `${migas([[L("Sobre la web", "About"), null]])}<header class="titular"><h1>${L(`Sobre ${nombreWeb}`, `About ${nombreWeb}`)}</h1></header>
+          <p class="lead">${esc(preguntas[0][1])}</p>
+          <div class="lista">${preguntas.slice(1).map(([q, a]) => `<div class="fila"><span class="fila-txt"><span class="t">${esc(q)}</span><span class="s">${esc(a)}</span></span></div>`).join("")}</div>
+          <p class="mas-enlaces">${yt ? `<a href="${esc(yt)}" target="_blank" rel="noopener">${esc(canal)} ${L("en YouTube", "on YouTube")}</a> · ` : ""}<a href="${href("colabora/")}">${L("Colabora", "Contribute")}</a> · <a href="${recurso("llms.txt")}">llms.txt</a> · <a href="${recurso("api/catalogo.json")}">JSON</a></p>`,
+        jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "AboutPage", name: L(`Sobre ${nombreWeb}`, `About ${nombreWeb}`), url: absoluta("sobre/"), about: { "@id": absIdioma("", false) + "#organizacion" } },
+          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] };
+    }
+
     function pagMarcas() {
       return { ruta: "marcas/", indexar: true, titulo: L(`Marcas de airsoft | ${nombreWeb}`, `Airsoft brands | ${nombreWeb}`),
         descripcion: L("Todas las marcas de airsoft del catálogo, con sus réplicas, accesorios y opiniones.", "Every airsoft brand in the catalogue, with their replicas, accessories and ratings."),
@@ -602,13 +634,14 @@
         descripcion: L(`Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo: reviews en vídeo, opiniones de jugadores, dónde comprar y qué piezas son compatibles.`,
           `Airsoft catalogue with ${D.productos.length} replicas, accessories and gear: video reviews, player ratings, where to find them and which parts are compatible.`),
         html: `<header class="titular"><p class="sobre">${L("Reviews · opiniones · compatibles", "Reviews · ratings · compatible parts")}</p><h1>${L("Explorar", "Explore")}</h1></header>
+          <p class="lead">${L(`Reviews en vídeo, opiniones de jugadores y piezas compatibles de ${D.productos.length} réplicas, accesorios y equipo de airsoft.`, `Video reviews, player ratings and compatible parts for ${D.productos.length} airsoft replicas, accessories and gear.`)}</p>
           ${buscador()}
           ${soldado()}
           <div class="lista grupos">${GRUPOS.map((g) => `<a class="fila" href="${href("g/" + g[0] + "/")}">${icono(g[3], "l")}<span class="fila-txt"><span class="t">${esc(L(...g[1]))}</span><span class="s">${esc(L(...g[2]))}</span></span><span class="cuenta">${prodGrupo(g).length}</span><span class="chev">›</span></a>`).join("")}</div>
           <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
           ${conReview.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conReview)) : ""}
           <p class="mas-enlaces"><a href="${href("marcas/")}">${L("Marcas", "Brands")}</a> · <a href="${href("colabora/")}">${L("¿Haces reviews o tienes tienda? Colabora", "Make reviews or run a shop? Contribute")}</a></p>`,
-        jsonld: [{ "@context": "https://schema.org", "@type": "WebSite", name: nombreWeb, url: absoluta(""), inLanguage: L("es-ES", "en"),
+        jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "WebSite", name: nombreWeb, url: absoluta(""), inLanguage: L("es-ES", "en"), publisher: { "@id": absIdioma("", false) + "#organizacion" },
           potentialAction: { "@type": "SearchAction", target: absoluta("?q={q}"), "query-input": "required name=q" } }]
       };
     }
@@ -660,11 +693,13 @@
     function pagMarca(s, orden) {
       const m = D.marcas[s]; if (!m) return null;
       const arr = D.productos.filter((p) => slug(p.marca) === s);
-      return pagLista({ ruta: "marca/" + s + "/", orden, arr, filtro: "marca=" + s, mig: [[L("Marcas", "Brands"), null], [m.nombre, null]],
+      const r = pagLista({ ruta: "marca/" + s + "/", orden, arr, filtro: "marca=" + s, mig: [[L("Marcas", "Brands"), null], [m.nombre, null]],
         h1: L(`${m.nombre}: réplicas y accesorios de airsoft`, `${m.nombre}: airsoft replicas and accessories`),
         titulo: L(`${m.nombre} airsoft: opiniones, reviews y catálogo | ${nombreWeb}`, `${m.nombre} airsoft: ratings, reviews and catalogue | ${nombreWeb}`),
         descripcion: L(`Todos los productos de ${m.nombre} para airsoft con opiniones de jugadores, reviews en vídeo y compatibilidades. ${destacan(arr)}`, `Every ${m.nombre} airsoft product with player ratings, video reviews and compatible parts. ${destacan(arr)}`),
         intro: L(`${plural(arr.length, "producto")} de ${m.nombre} en el catálogo, ordenados por la valoración de la comunidad.`, `${plural(arr.length, "product")} by ${m.nombre} in the catalogue, sorted by community rating.`) });
+      r.indexar = arr.length >= 10 || arr.some(conContenido); // marcas con 1-9 fichas de tienda sin contenido: no se indexan aún
+      return r;
     }
 
     function pagPlataforma(k, orden) {
@@ -722,15 +757,15 @@
       const mig = [[CAT(p.categoria), "c/" + p.catSlug + "/"], ...(p.sistema ? [[V(p.sistema), "c/" + p.catSlug + "/" + slug(p.sistema) + "/"]] : []), [p.nombre, null]];
       const plats = p.plataformas.map(PLATN).join(", ");
       const preguntas = EN ? [
-        [`What do players think of the ${p.nombre}?`, n ? `It averages ${p.media.toFixed(1)} out of 5 from ${plural(n, "rating")}.${prosTop.length ? " Most liked: " + prosTop.join("; ") + "." : ""}` : `No ratings yet. If you've used it, you can leave yours without signing up.`],
-        [`What is the ${p.nombre} compatible with?`, listaCompat.length ? `Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.` : `No compatible parts listed yet. You can suggest one from this page.`],
+        [`What do players think of the ${p.nombre}?`, n ? `It averages ${p.media.toFixed(1)} out of 5 from ${plural(n, "rating")}.${prosTop.length ? " Most liked: " + prosTop.join("; ") + "." : ""}` : ""],
+        [`What is the ${p.nombre} compatible with?`, listaCompat.length ? `Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.` : ""],
         ...(p.piezasTop.length ? [[`What are the best upgrades for the ${p.nombre}?`, `According to ${plural(p.builds.length, "community build")}, the parts that work best are: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + plural(x.n, "build") + ")").join(", ")}.`]] : []),
         ...(tiendas.length ? [[`Where to buy the ${p.nombre}?`, `You can find it at ${tiendas.map((t) => t.nombre + (t.codigo ? " (code " + t.codigo + ")" : "")).join(", ")}.`]] : []),
         ...(p.ficha && (p.ficha.fps || p.ficha.julios) ? [[`How powerful is the ${p.nombre}?`, `Reference figure: ${filasFicha(p.ficha)[0][1]}. It can vary by version and country.`]] : []),
         ...(p.sistema && SIS[p.sistema] ? [[`What system does the ${p.nombre} use?`, `It's ${SIS[p.sistema]}.`]] : [])
       ] : [
-        [`¿Qué opinan los jugadores de ${p.nombre}?`, n ? `Tiene una media de ${p.media.toFixed(1)} sobre 5 con ${plural(n, "opinión", "opiniones")}.${prosTop.length ? " Lo más valorado: " + prosTop.join("; ") + "." : ""}` : `Todavía no tiene opiniones. Si la has usado, puedes dejar la tuya sin registrarte.`],
-        [`¿Con qué es compatible ${p.nombre}?`, listaCompat.length ? `Según su plataforma (${plats}), es compatible con ${listaCompat.join(", ")}, entre otros. Comprueba siempre medidas y versiones.` : `Aún no hay compatibilidades registradas. Puedes proponer una desde esta ficha.`],
+        [`¿Qué opinan los jugadores de ${p.nombre}?`, n ? `Tiene una media de ${p.media.toFixed(1)} sobre 5 con ${plural(n, "opinión", "opiniones")}.${prosTop.length ? " Lo más valorado: " + prosTop.join("; ") + "." : ""}` : ""],
+        [`¿Con qué es compatible ${p.nombre}?`, listaCompat.length ? `Según su plataforma (${plats}), es compatible con ${listaCompat.join(", ")}, entre otros. Comprueba siempre medidas y versiones.` : ""],
         ...(p.guias.some((g) => g.tipo === "fallo") ? [[`¿Qué fallos tiene ${p.nombre} y cómo se arreglan?`, p.guias.filter((g) => g.tipo === "fallo").slice(0, 3).map((g) => g.titulo + (g.solucion ? ": " + g.solucion.slice(0, 160) : "")).join(" · ")]] : []),
         ...(p.piezasTop.length ? [[`¿Qué mejoras le van bien a ${p.nombre}?`, `Según ${plural(p.builds.length, "build")} de la comunidad, las piezas que mejor funcionan son: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + plural(x.n, "build") + ")").join(", ")}.`]] : []),
         ...(tiendas.length ? [[`¿Dónde comprar ${p.nombre}?`, `Puedes buscarla en ${tiendas.map((t) => t.nombre + (t.codigo ? " (código " + t.codigo + ")" : "")).join(", ")}.`]] : []),
@@ -739,10 +774,12 @@
       ];
       const desc = (EN
         ? `${p.nombre}: ${n ? `${p.media.toFixed(1)}★ from ${plural(n, "rating")}, ` : ""}${p.reviews.length ? plural(p.reviews.length, "video review") + ", " : "review, "}ratings, where to buy and compatible parts. ${p.descripcion}`
-        : `${p.nombre}: ${n ? `${p.media.toFixed(1)}★ con ${plural(n, "opinión", "opiniones")}, ` : ""}${p.reviews.length ? plural(p.reviews.length, "review") + " en vídeo, " : "review, "}opiniones, dónde comprar y piezas compatibles. ${p.descripcion}`).slice(0, 158);
+        : `${p.nombre}: ${n ? `${p.media.toFixed(1)}★ con ${plural(n, "opinión", "opiniones")}, ` : ""}${p.reviews.length ? plural(p.reviews.length, "review") + " en vídeo, " : "review, "}opiniones, dónde comprar y piezas compatibles. ${p.descripcion}`).replace(/\s+/g, " ");
+      const descCorta = desc.length <= 158 ? desc : desc.slice(0, 157).replace(/[\s,.;:·–-]+[^\s]*$/, "") + "…";
 
       const ld = { "@context": "https://schema.org", "@type": "Product", name: p.nombre, brand: { "@type": "Brand", name: p.marca },
         category: "Airsoft > " + CAT(p.categoria), description: p.descripcion || p.nombre, url: absoluta("p/" + p.id + "/") };
+      if (p.foto && urlSegura(p.foto)) ld.image = p.foto;
       const tec = filasFicha(p.ficha);
       if (tec.length) ld.additionalProperty = tec.map(([k, v]) => ({ "@type": "PropertyValue", name: k, value: v }));
       if (p.ficha && p.ficha.peso) ld.weight = { "@type": "QuantitativeValue", value: p.ficha.peso, unitCode: "GRM" };
@@ -759,10 +796,10 @@
         uploadDate: fechaIso(v.fecha), embedUrl: "https://www.youtube.com/embed/" + i.yt, contentUrl: "https://www.youtube.com/watch?v=" + i.yt }));
 
       return {
-        ruta: "p/" + p.id + "/", indexar: true,
+        ruta: "p/" + p.id + "/", indexar: conContenido(p),
         titulo: L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, `${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
-        descripcion: desc,
-        jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
+        descripcion: descCorta, imagen: p.foto && urlSegura(p.foto) ? p.foto : (p.reviews.map((v) => video(v.url).yt).filter(Boolean).map((y) => "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg")[0] || ""),
+        jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.filter(([, a]) => a).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
         html: `${migas(mig)}
           <header class="app-cab">${p.foto && urlSegura(p.foto) ? `<img class="foto-prod" src="${esc(p.foto)}" alt="${esc(p.nombre)}" width="160" height="160" loading="eager" referrerpolicy="no-referrer">` : icono(p.categoria, "xxl")}
             <div class="app-info"><h1>${esc(p.nombre)}</h1><p class="s">${L("Review, opiniones y compatibles", "Review, ratings and compatible parts")} · ${esc(CAT(p.categoria))}</p>
@@ -1097,6 +1134,7 @@
       if (t[0] === "tu-replica") return pagTest(par);
       if (t[0] === "g") return pagGrupo(t[1], orden);
       if (t[0] === "marcas") return pagMarcas();
+      if (t[0] === "sobre") return pagSobre();
       return null;
     }
     function todasLasRutas() {
@@ -1105,7 +1143,7 @@
       D.categorias.forEach((c) => { const s = slug(c); r.push("c/" + s + "/"); sistemasDe(porCategoria(s)).forEach((x) => r.push("c/" + s + "/" + slug(x) + "/")); });
       Object.keys(D.marcas).forEach((m) => r.push("marca/" + m + "/"));
       Object.keys(PLAT).forEach((k) => { if (D.productos.some((p) => p.plataformas.includes(k))) r.push("compatibles/" + k + "/"); });
-      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/");
+      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "sobre/");
       GRUPOS.forEach((g) => r.push("g/" + g[0] + "/"));
       paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
       return r;
@@ -1143,7 +1181,7 @@
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 
-    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefOtro, absOtro, absIdioma, recurso, L, EN, CAT, V, slug, norm, esc, get datos() { return D; } };
+    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefOtro, absOtro, absIdioma, recurso, L, EN, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
   }
 
   const api = { crear, esc, slug, norm, marcaNorm, texto, enlace, clave, sistemaNorm };
