@@ -160,7 +160,12 @@ function plano(raizM) {
   return g;
 }
 const cargar = (f, cat) => (cache[f] ||= new Promise((ok, mal) => cargador.load(`${N.recurso("modelos/" + f + ".glb")}`, (g) => {
-  const p = plano(g.scene); p.traverse((m) => aplicarAcabado(m, cat)); ok(p); }, undefined, mal)));
+  const p = plano(g.scene); p.traverse((m) => aplicarAcabado(m, cat));
+  if (GIRADAS.some((id) => f.includes(id))) { // modelada al revés: media vuelta sobre su eje vertical (la web de referencia hace lo mismo)
+    const b = new T.Box3().setFromObject(p), m = new T.Matrix4().makeRotationY(Math.PI).setPosition(b.min.x + b.max.x, 0, b.min.z + b.max.z);
+    p.traverse((o) => o.isMesh && (o.geometry.applyMatrix4(m), o.geometry.computeBoundingSphere())); }
+  ok(p); }, undefined, mal)));
+const GIRADAS = ["ar-277"]; // empuñadura Strike Industries LINK (también en herramientas/geometria.mjs)
 let turno = 0;
 async function montar() {
   const yo = ++turno, carga = raiz.querySelector(".conf-carga");

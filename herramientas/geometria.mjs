@@ -24,8 +24,13 @@ export async function puntos(f, filtro = () => true) {
       }
     }
   }
+  if (GIRADAS.some((id) => f.includes(id))) { // modelada al revés: media vuelta sobre su eje vertical (igual que el configurador)
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of out) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }
+    for (const p of out) { p[0] = x0 + x1 - p[0]; p[2] = z0 + z1 - p[2]; }
+  }
   return out;
 }
+export const GIRADAS = ["ar-277"];
 export const clave = (x, y, z) => (Math.round(x / RES) + 1000) * 4e6 + (Math.round(y / RES) + 1000) * 2000 + (Math.round(z / RES) + 1000);
 export const voxeles = (pts) => new Set(pts.map((p) => clave(...p)));
 export const caja = (pts) => pts.reduce((b, p) => (p.forEach((c, i) => { b[0][i] = Math.min(b[0][i], c); b[1][i] = Math.max(b[1][i], c); }), b), [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]);
