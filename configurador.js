@@ -124,7 +124,7 @@ let hueco = HUECOS[0].id;
 
 // ---------- escena ----------
 raiz.innerHTML = `<div class="conf-vista"><canvas aria-label="${L("Réplica en 3D: arrastra para girarla", "3D replica: drag to rotate")}"></canvas>
-  <span class="conf-carga">${L("Cargando modelo 3D…", "Loading 3D model…")}</span><button type="button" class="conf-centrar">${L("Centrar", "Reset view")}</button><span class="conf-ayuda">${L("Arrastra para girar · pellizca para acercar", "Drag to rotate · pinch to zoom")}</span></div>
+  <span class="conf-marca" aria-hidden="true">${esc((CFG.urlSitio || "https://reviewairsoft.com").replace(/^https?:\/\/(www\.)?/, ""))}</span><span class="conf-carga">${L("Cargando modelo 3D…", "Loading 3D model…")}</span><button type="button" class="conf-centrar">${L("Centrar", "Reset view")}</button><span class="conf-ayuda">${L("Arrastra para girar · pellizca para acercar", "Drag to rotate · pinch to zoom")}</span></div>
   <div class="conf-panel"><div class="conf-huecos" role="tablist"></div><div class="lista conf-ops"></div>
   <section class="conf-compra"></section>
 </div>`; // créditos de los modelos: en Instagram (lo pidió Saul)
@@ -307,7 +307,7 @@ function fotoBuild() {
   let y = 1480;
   for (const [k, v] of piezas) { g.fillStyle = "#9a9a9f"; g.font = `500 30px ${fuente}`; g.fillText(k, 80, y);
     g.fillStyle = "#fff"; g.font = `600 34px ${fuente}`; const t = v.length > 34 ? v.slice(0, 33) + "…" : v; g.fillText(t, 380, y); y += 56; }
-  g.globalAlpha = 0.6; g.fillStyle = "#fff"; g.font = `600 30px ${fuente}`; g.textAlign = "center"; g.fillText(MARCA, W / 2, H - 70); g.globalAlpha = 1;
+  g.globalAlpha = 0.75; g.fillStyle = "#fff"; g.font = `700 34px ${fuente}`; g.textAlign = "center"; g.fillText(MARCA, W / 2, H - 70); g.globalAlpha = 1;
   return new Promise((ok) => c.toBlob(ok, "image/png"));
 }
 async function compartirFoto(boton) {
