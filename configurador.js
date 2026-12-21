@@ -13,7 +13,6 @@ const L = N.L, esc = window.CatalogoNucleo.esc;
 const raiz = document.getElementById("conf");
 
 // ---------- créditos ----------
-const CEDIDO = ["EZ Dryfire", "https://ezdryfire.com/loadout/"];
 
 // ---------- puntos de montaje y compatibilidades ----------
 // El guardamanos elegido dice qué tipo de raíl hay (Picatinny, M-LOK o KeyMod) y cada pieza dice qué tipo usa.
@@ -128,12 +127,7 @@ raiz.innerHTML = `<div class="conf-vista"><canvas aria-label="${L("Réplica en 3
   <span class="conf-carga">${L("Cargando modelo 3D…", "Loading 3D model…")}</span><button type="button" class="conf-centrar">${L("Centrar", "Reset view")}</button><span class="conf-ayuda">${L("Arrastra para girar · pellizca para acercar", "Drag to rotate · pinch to zoom")}</span></div>
   <div class="conf-panel"><div class="conf-huecos" role="tablist"></div><div class="lista conf-ops"></div>
   <section class="conf-compra"></section>
-  <details class="nota conf-creditos"><summary>${L("Créditos 3D", "3D credits")}</summary></details></div>`;
-// Créditos plegados al pie (las licencias CC BY de los modelos piden nombrar a cada autor donde se usa): EZ Dryfire y los
-// autores originales de cada pieza según su propia lista (catalogo.json → credit «autor · código»).
-{ const autores = [...new Set(EZ.map((p) => (p.credit || "").split(" · ")[0]).filter((a) => a && !/^(AR|FG)-\d/.test(a)))].sort((a, b) => a.localeCompare(b));
-  raiz.querySelector(".conf-creditos").insertAdjacentHTML("beforeend", `<p>${L("Fusil y piezas en 3D cedidos por", "Rifle and parts 3D models kindly provided by")}
-    <a href="${CEDIDO[1]}" rel="noopener" target="_blank">${esc(CEDIDO[0])}</a>. ${L("Modelos originales de", "Original models by")} ${esc(autores.join(", "))}.</p>`); }
+</div>`; // créditos de los modelos: en Instagram (lo pidió Saul)
 const canvas = raiz.querySelector("canvas");
 const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
 // Aspecto como la web de referencia (configurador-aspecto.js): estudio PMREM, foco con sombra PCF y luces que siguen a la cámara,
