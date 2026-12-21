@@ -639,6 +639,7 @@
           ${soldado()}
           <div class="lista grupos">${GRUPOS.map((g) => `<a class="fila" href="${href("g/" + g[0] + "/")}">${icono(g[3], "l")}<span class="fila-txt"><span class="t">${esc(L(...g[1]))}</span><span class="s">${esc(L(...g[2]))}</span></span><span class="cuenta">${prodGrupo(g).length}</span><span class="chev">›</span></a>`).join("")}</div>
           <a class="promo test-promo" href="${href("configurador/")}"><span class="promo-t">${L("Configurador 3D de M4", "M4 3D configurator")}</span><span>${L("Monta tu M4 con mira, culata, bocacha y linterna, y mira qué piezas comprar.", "Build your M4 with optic, stock, muzzle and light, and see which parts to buy.")}</span></a>
+          <a class="promo test-promo" href="${href("editar-videos/")}"><span class="promo-t">${L("¿Grabas tus partidas?", "Do you film your games?")}</span><span>${L("Consejos para editar tus vídeos de airsoft y nuestro editor gratis para GoPro, DJI y RunCam.", "Tips to edit your airsoft videos and our free editor for GoPro, DJI and RunCam.")}</span></a>
           <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
           ${conReview.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conReview)) : ""}
           <p class="mas-enlaces"><a href="${href("marcas/")}">${L("Marcas", "Brands")}</a> · <a href="${href("colabora/")}">${L("¿Haces reviews o tienes tienda? Colabora", "Make reviews or run a shop? Contribute")}</a></p>`,
@@ -1126,6 +1127,53 @@
           <div id="conf" class="conf"><noscript>${L("Activa JavaScript para ver la réplica en 3D.", "Turn on JavaScript to see the replica in 3D.")}</noscript></div>` };
     }
 
+    // ---------- guía: cómo editar tus vídeos de airsoft + descarga del editor gratuito ----------
+    const EDITOR_REPO = "https://github.com/pxrendio/editor-gameplays-airsoft";
+    const EDITOR_ZIP = EDITOR_REPO + "/archive/refs/heads/main.zip";
+    function pagEditar() {
+      const consejos = [
+        [L("Graba con dos cámaras si puedes", "Record with two cameras if you can"), L("Una en el casco o el pecho (GoPro, DJI…) para ver la partida y otra en la réplica (RunCam Scope Cam) para los disparos de lejos. Si solo tienes una, también vale: la de casco es la más versátil.", "One on your helmet or chest (GoPro, DJI…) to show the game and one on the replica (RunCam Scope Cam) for long shots. One camera is fine too: a head cam is the most versatile.")],
+        [L("Empieza por lo mejor", "Open with your best moment"), L("Los 3 primeros segundos deciden si alguien se queda. Abre con una kill, una carrera o un momento gracioso y luego cuenta el contexto.", "The first 3 seconds decide whether people stay. Open with a kill, a rush or a funny moment, then give the context.")],
+        [L("Corta sin piedad", "Cut ruthlessly"), L("Fuera las esperas en base, los paseos y los minutos sin contacto. Una partida de 3 horas suele dar 8–15 minutos buenos. Si dudas de un trozo, quítalo.", "Drop the waiting at spawn, the walks and the minutes without contact. A 3-hour game usually gives 8–15 good minutes. If you doubt a clip, cut it.")],
+        [L("Cambia a la cámara de mira al disparar", "Switch to the scope cam when you shoot"), L("Cámara de cuerpo para moverte y la de mira justo en el disparo y el impacto. Es lo que más engancha en un gameplay de airsoft.", "Body cam while moving, scope cam right on the shot and the hit. That's what makes an airsoft gameplay gripping.")],
+        [L("Cuida el sonido", "Look after the sound"), L("Narra con un micro decente y baja el sonido del juego mientras hablas. El ruido del viento y de los golpes en la cámara cansa más que una imagen regular.", "Narrate with a decent mic and duck the game audio while you talk. Wind noise and bumps on the camera tire viewers more than average footage.")],
+        [L("Color con moderación", "Go easy on colour"), L("Un poco más de contraste y saturación ayuda en bosque y días grises. Usa el mismo estilo en toda la partida para que no parezcan vídeos distintos.", "A bit more contrast and saturation helps in woodland and on grey days. Use the same look for the whole game so it doesn't feel like different videos.")],
+        [L("Kill counter, hit marker y cámara lenta, sin pasarse", "Kill counter, hit marker and slow-mo, in moderation"), L("Ayudan a ver el impacto (en airsoft el BB casi no se ve), pero si los pones en cada disparo pierden fuerza. Resérvalos para las kills buenas.", "They help show the hit (BBs are hard to see), but on every shot they lose impact. Save them for the good kills.")],
+        [L("Pixela las caras de otros jugadores", "Blur other players' faces"), L("No todo el mundo quiere salir en internet, sobre todo menores y gente sin gafas o máscara. Pixelar caras te evita problemas y quejas.", "Not everyone wants to be online, especially minors and people without goggles or a mask. Blurring faces avoids trouble and complaints.")],
+        [L("Saca verticales de cada partida", "Get vertical clips from every game"), L("De un gameplay largo salen varios Shorts, Reels o TikToks de 15–40 segundos: una kill, una jugada o un fallo gracioso. Mira arriba y cuerpo abajo funciona muy bien.", "One long gameplay gives several 15–40 s Shorts, Reels or TikToks: a kill, a play or a funny fail. Scope cam on top and body cam below works great.")],
+        [L("Música sin copyright y miniatura clara", "Copyright-free music and a clear thumbnail"), L("Usa música libre de derechos para que no te bloqueen el vídeo. En la miniatura, una imagen limpia de acción con 2–4 palabras grandes.", "Use royalty-free music so your video isn't blocked. For the thumbnail, a clean action frame with 2–4 big words.")],
+        [L("Exporta en la calidad original", "Export at the original quality"), L("Edita con copias ligeras si tu PC va justo, pero exporta a la resolución con la que grabaste (1080p o 4K). YouTube trata mejor los vídeos de más calidad.", "Edit with light proxies if your PC is slow, but export at the resolution you recorded (1080p or 4K). YouTube handles higher-quality uploads better.")]
+      ];
+      const pasos = [
+        [L("Descárgalo", "Download it"), L("Pulsa «Descargar el editor (zip)». Es gratis, sin registro y de código abierto.", "Click “Download the editor (zip)”. It's free, no sign-up and open source.")],
+        [L("Descomprímelo", "Unzip it"), L("Clic derecho en el zip → «Extraer todo…» → elige tu disco duro externo o una carpeta con espacio → «Extraer». No lo abras desde dentro del zip. Si usas disco externo, que esté en exFAT o NTFS (no FAT32).", "Right-click the zip → “Extract All…” → choose your external drive or a folder with space → “Extract”. Don't run it from inside the zip. External drives must be exFAT or NTFS (not FAT32).")],
+        [L("Ábrelo con doble clic", "Open it with a double-click"), L("Entra en la carpeta «editor-gameplays-airsoft-main» y haz doble clic en ABRIR_EDITOR.bat. La primera vez se prepara solo: descarga unos 120 MB (necesita internet esa vez) y tarda unos minutos. No cierres la ventana negra mientras editas.", "Open the “editor-gameplays-airsoft-main” folder and double-click ABRIR_EDITOR.bat. The first time it sets itself up: it downloads about 120 MB (internet needed that once) and takes a few minutes. Keep the black window open while you edit.")],
+        [L("Si Windows avisa, es normal", "If Windows warns you, that's normal"), L("Si sale «Windows protegió su PC», pulsa «Más información» → «Ejecutar de todas formas». Si pregunta «¿Desea ejecutar este archivo?», pulsa «Ejecutar». Solo pasa la primera vez.", "If you see “Windows protected your PC”, click “More info” → “Run anyway”. If it asks “Do you want to run this file?”, click “Run”. It only happens the first time.")],
+        [L("Crea tu partida", "Create your game"), L("«Nueva partida» → ponle nombre y elige la carpeta de cada cámara que usaste (solo GoPro/DJI, solo RunCam o las dos; las que no tengas, vacías) → «Crear y analizar». Sincroniza las cámaras solo por el sonido de los disparos.", "“New game” → name it and pick each camera's folder (GoPro/DJI only, RunCam only or both; leave the rest empty) → “Create and analyse”. It syncs the cameras by itself from the gunshot sounds.")],
+        [L("Revisa y exporta", "Review and export"), L("Enter para ver cada fragmento, A para aceptar, X para descartar y K en cada kill. Elige color, nombre y logo, narra con R y pulsa «Exportar». Los vídeos salen en proyectos\\<tu partida>\\exportados.", "Enter to watch each clip, A to keep, X to drop and K on each kill. Pick colour, name and logo, narrate with R and click “Export”. Videos are saved in proyectos\\<your game>\\exportados.")],
+        [L("Actualízalo con un doble clic", "Update with a double-click"), L("Cuando el editor avise de versión nueva, ciérralo y haz doble clic en ACTUALIZAR.bat. Tus partidas, tu música y lo ya instalado no se tocan.", "When the editor says there's a new version, close it and double-click ACTUALIZAR.bat. Your games, music and installed files stay as they are.")]
+      ];
+      const lista = (arr, num) => `<div class="lista guia">${arr.map(([t, s], i) => `<div class="fila">${num ? `<span class="paso">${i + 1}</span>` : ""}<span class="fila-txt"><span class="t">${esc(t)}</span><span class="s">${esc(s)}</span></span></div>`).join("")}</div>`;
+      const titulo = L("Cómo editar tus vídeos de airsoft: consejos y editor gratis", "How to edit your airsoft videos: tips and a free editor");
+      return { ruta: "editar-videos/", indexar: true,
+        titulo: `${titulo} | ${nombreWeb}`,
+        descripcion: L("Consejos para editar gameplays de airsoft (cámaras, cortes, sonido, color, verticales) y un editor gratis para Windows que sincroniza GoPro, DJI y RunCam solo. Tutorial de descarga paso a paso.", "Tips for editing airsoft gameplays (cameras, cuts, sound, colour, vertical clips) and a free Windows editor that syncs GoPro, DJI and RunCam by itself. Step-by-step download guide."),
+        html: `${migas([[L("Editar vídeos", "Edit videos"), null]])}<header class="titular"><p class="sobre">${L("Guía para creadores", "Creator guide")}</p><h1>${L("Cómo editar tus vídeos de airsoft", "How to edit your airsoft videos")}</h1></header>
+          <p class="lead">${L("Consejos que usamos en nuestros gameplays y un editor gratis, hecho por nosotros, que hace casi todo el trabajo pesado.", "Tips we use in our own gameplays and a free editor we built that does most of the heavy lifting.")}</p>
+          ${seccion(L("Consejos de edición", "Editing tips"), lista(consejos, false))}
+          <section class="sec" id="descargar"><div class="sec-cab"><h2>${L("Editor de Gameplays de Airsoft (gratis)", "Airsoft Gameplay Editor (free)")}</h2></div>
+          <div class="promo editor-promo"><span class="promo-t">${L("Monta tu gameplay casi solo", "Edit your gameplay almost by itself")}</span>
+            <span>${L("Para Windows 10/11. Sincroniza tu GoPro, DJI o RunCam por el sonido, parte la partida por intensidad, cambia a la mira al disparar, marca kills y exporta para YouTube y en vertical para Shorts, Reels y TikTok. Funciona con una sola cámara o con varias, desde un disco externo y sin instalar nada.", "For Windows 10/11. Syncs your GoPro, DJI or RunCam by sound, splits the game by intensity, switches to the scope cam on each shot, marks kills and exports for YouTube and vertical for Shorts, Reels and TikTok. Works with one camera or several, from an external drive, with nothing to install.")}</span>
+            <a class="pill grande" href="${EDITOR_ZIP}" rel="noopener">${L("Descargar el editor (zip)", "Download the editor (zip)")}</a>
+            <a class="enlace-repo" href="${EDITOR_REPO}" target="_blank" rel="noopener">${L("Ver el código y las novedades en GitHub", "See the code and what's new on GitHub")}</a></div>
+          <img class="captura" src="${recurso("editor/editor.webp")}" width="1200" height="675" loading="lazy" alt="${L("Pantalla del Editor de Gameplays de Airsoft con los fragmentos de la partida", "Airsoft Gameplay Editor screen showing the game clips")}"></section>
+          ${seccion(L("Cómo descargarlo e instalarlo, paso a paso", "How to download and set it up, step by step"), lista(pasos, true))}
+          <p class="nota">${L("Requisitos: Windows 10 u 11 de 64 bits, internet solo la primera vez y unos 300 MB libres (más un 3–5 % del tamaño de tus vídeos). ¿Un fallo o una idea? Cuéntalo con el botón «💬 Opinión» del editor o en", "Requirements: 64-bit Windows 10 or 11, internet only the first time and about 300 MB free (plus 3–5% of your footage size). Found a bug or have an idea? Use the “💬 Feedback” button in the editor or")} <a href="${EDITOR_REPO}/issues/new/choose" target="_blank" rel="noopener">GitHub</a>.</p>`,
+        jsonld: [migasLd([[L("Editar vídeos", "Edit videos"), null]], "editar-videos/"),
+          { "@context": "https://schema.org", "@type": "SoftwareApplication", name: L("Editor de Gameplays de Airsoft", "Airsoft Gameplay Editor"), operatingSystem: "Windows 10, Windows 11", applicationCategory: "MultimediaApplication", downloadUrl: EDITOR_ZIP, url: EDITOR_REPO, isAccessibleForFree: true, license: EDITOR_REPO + "/blob/main/LICENSE", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@id": absIdioma("", false) + "#organizacion" } },
+          { "@context": "https://schema.org", "@type": "HowTo", name: L("Cómo descargar e instalar el Editor de Gameplays de Airsoft", "How to download and set up the Airsoft Gameplay Editor"), step: pasos.map(([t, s], i) => ({ "@type": "HowToStep", position: i + 1, name: t, text: s })) }] };
+    }
+
     // ---------- enrutado ----------
     function pagina(ruta, orden) {
       const [camino, query] = String(ruta || "").split("?");
@@ -1147,6 +1195,7 @@
       if (t[0] === "marcas") return pagMarcas();
       if (t[0] === "sobre") return pagSobre();
       if (t[0] === "configurador") return pagConfigurador();
+      if (t[0] === "editar-videos") return pagEditar();
       return null;
     }
     function todasLasRutas() {
@@ -1155,7 +1204,7 @@
       D.categorias.forEach((c) => { const s = slug(c); r.push("c/" + s + "/"); sistemasDe(porCategoria(s)).forEach((x) => r.push("c/" + s + "/" + slug(x) + "/")); });
       Object.keys(D.marcas).forEach((m) => r.push("marca/" + m + "/"));
       Object.keys(PLAT).forEach((k) => { if (D.productos.some((p) => p.plataformas.includes(k))) r.push("compatibles/" + k + "/"); });
-      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "sobre/", "configurador/");
+      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "sobre/", "configurador/", "editar-videos/");
       GRUPOS.forEach((g) => r.push("g/" + g[0] + "/"));
       paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
       return r;
