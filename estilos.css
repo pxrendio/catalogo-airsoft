@@ -528,3 +528,4 @@ html.claro .conf-vista { background: radial-gradient(120% 90% at 50% 30%, #fafaf
 .portada-t img.foto-t { object-fit: contain; background: #fff; }
 @media (max-width: 600px) { .foto-prod { width: 96px; height: 96px; border-radius: 18px; } }
 .foto-fila { width: 40px; height: 40px; flex: none; object-fit: contain; background: #fff; border-radius: 10px; }
+.conf-botones { display: flex; flex-wrap: wrap; gap: 10px; }

@@ -281,8 +281,43 @@ function compra() {
     ${sel.bocacha !== "none" ? `<p class="nota">${L("Comprueba que tu réplica tiene rosca de 14 mm a izquierdas (CCW), la de casi todas las M4.", "Check your replica has a 14 mm counter-clockwise (CCW) thread, like almost every M4.")}</p>` : ""}
     <h3>${L("Réplicas como la tuya", "Replicas like yours")} (${L("guardamanos", "handguard")} ${esc(L(...TIPOS[rail()]))})</h3>
     <div class="lista">${bases.map((p) => `<a class="fila" href="${N.href("p/" + p.id + "/")}">${N.icono(p.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)}</span></span><span class="chev">›</span></a>`).join("")}</div>
-    <div class="conf-botones"><button type="button" class="pill grande conf-copiar">${L("Copiar enlace de mi configuración", "Copy link to my build")}</button></div>`;
+    <div class="conf-botones"><button type="button" class="pill grande conf-foto">${L("Compartir foto de mi réplica", "Share a photo of my build")}</button>
+    <button type="button" class="pill grande conf-copiar">${L("Copiar enlace de mi configuración", "Copy link to my build")}</button></div>`;
+  raiz.querySelector(".conf-foto").onclick = (e) => compartirFoto(e.currentTarget);
   raiz.querySelector(".conf-copiar").onclick = (e) => navigator.clipboard.writeText(location.href).then(() => (e.target.textContent = L("Enlace copiado", "Link copied")));
+}
+
+// ---------- foto para compartir (historia de Instagram, WhatsApp...) ----------
+// Imagen vertical 1080×1920: la réplica tal como la ves (renderizada a 1080 px), las piezas elegidas y una marca de agua
+// discreta con la web. En el móvil abre el menú de compartir del sistema; si no se puede, se descarga el PNG.
+const MARCA = (CFG.urlSitio || "https://reviewairsoft.com").replace(/^https?:\/\/(www\.)?/, "");
+function fotoBuild() {
+  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), fondo = g.createRadialGradient(W / 2, H * 0.42, 50, W / 2, H * 0.42, H * 0.75);
+  fondo.addColorStop(0, "#3a3a3c"); fondo.addColorStop(1, "#0d0d0f"); g.fillStyle = fondo; g.fillRect(0, 0, W, H);
+  // render a 1080×1080 con la cámara actual y vuelta al tamaño de la pantalla
+  const aspecto = cam.aspect; R.setPixelRatio(1); R.setSize(W, W, false); cam.aspect = 1; cam.updateProjectionMatrix();
+  const antes = cam.position.clone(); cam.position.sub(ctl.target).multiplyScalar(1.3).add(ctl.target); // un poco más lejos: que quepa entera
+  luces.actualizar(cam, ctl.target); R.render(escena, cam); g.drawImage(canvas, 0, 330, W, W); cam.position.copy(antes);
+  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(canvas.clientWidth, canvas.clientHeight, false); cam.aspect = aspecto; cam.updateProjectionMatrix();
+  const fuente = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  g.fillStyle = "#fff"; g.font = `700 76px ${fuente}`; g.fillText(L("Mi M4", "My M4"), 80, 210);
+  g.fillStyle = "#ff7a1a"; g.font = `600 34px ${fuente}`; g.fillText(L("Montada en el configurador 3D", "Built in the 3D configurator"), 80, 268);
+  const piezas = HUECOS.filter((h) => !op(h).serie && sel[h.id] !== "none").map((h) => [L(...h.t), nombre(op(h))]).slice(0, 7);
+  let y = 1480;
+  for (const [k, v] of piezas) { g.fillStyle = "#9a9a9f"; g.font = `500 30px ${fuente}`; g.fillText(k, 80, y);
+    g.fillStyle = "#fff"; g.font = `600 34px ${fuente}`; const t = v.length > 34 ? v.slice(0, 33) + "…" : v; g.fillText(t, 380, y); y += 56; }
+  g.globalAlpha = 0.6; g.fillStyle = "#fff"; g.font = `600 30px ${fuente}`; g.textAlign = "center"; g.fillText(MARCA, W / 2, H - 70); g.globalAlpha = 1;
+  return new Promise((ok) => c.toBlob(ok, "image/png"));
+}
+async function compartirFoto(boton) {
+  const txt = boton.textContent; boton.textContent = L("Preparando foto…", "Preparing photo…");
+  try {
+    const blob = await fotoBuild(), file = new File([blob], "mi-replica-reviewairsoft.png", { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: L("Mi réplica", "My build"), text: location.href });
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  } catch (e) { if (e.name !== "AbortError") console.error(e); }
+  boton.textContent = txt; pedir();
 }
 
 montar(); panel();
