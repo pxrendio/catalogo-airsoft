@@ -13,8 +13,6 @@ const L = N.L, esc = window.CatalogoNucleo.esc;
 const raiz = document.getElementById("conf");
 
 // ---------- créditos ----------
-const CEDIDO = ["EZ Dryfire", "https://ezdryfire.com/loadout/"];
-const AUTORES = "IVA, notcplkerry, haoliu95, Black Cat Red Earth, ForgeGrid, 3DYAROSLAV2, eNse7en, mbvisuals1";
 
 // ---------- puntos de montaje y compatibilidades ----------
 // El guardamanos elegido dice qué tipo de raíl hay (Picatinny, M-LOK o KeyMod) y cada pieza dice qué tipo usa.
@@ -129,8 +127,7 @@ raiz.innerHTML = `<div class="conf-vista"><canvas aria-label="${L("Réplica en 3
   <span class="conf-carga">${L("Cargando modelo 3D…", "Loading 3D model…")}</span><button type="button" class="conf-centrar">${L("Centrar", "Reset view")}</button><span class="conf-ayuda">${L("Arrastra para girar · pellizca para acercar", "Drag to rotate · pinch to zoom")}</span></div>
   <div class="conf-panel"><div class="conf-huecos" role="tablist"></div><div class="lista conf-ops"></div>
   <section class="conf-compra"></section>
-  <p class="nota conf-creditos"><strong>${L("Fusil y piezas en 3D cedidos por", "Rifle and parts 3D models kindly provided by")} <a href="${CEDIDO[1]}" rel="noopener" target="_blank">${esc(CEDIDO[0])}</a>.</strong>
-  ${L("Modelos originales de", "Original models by")} ${esc(AUTORES)}.</p></div>`;
+</div>`; // créditos de los modelos: en Instagram (lo pidió Saul)
 const canvas = raiz.querySelector("canvas");
 const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
 // Aspecto como la web de referencia (configurador-aspecto.js): estudio PMREM, foco con sombra PCF y luces que siguen a la cámara,
