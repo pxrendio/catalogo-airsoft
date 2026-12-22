@@ -52,6 +52,10 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 - **Tienda patrocinada en todas las fichas:** `config.js` → `tiendasGlobales`.
 - **Ver la web en tu PC sin publicar:** `node generar.js --vista` y abre `vista-previa.html`.
 
+## Votos
+- **¿Te gusta? Sí / No** (cada ficha) y **Votación de la semana** (portada): sin registro, uno por navegador y sin aprobación. Se guardan en la pestaña **votos** de la Hoja, igual que los de las comparativas; los Sí / No llevan la clave `me-gusta-vs-no-me-gusta-vs-ID`.
+- Las parejas de la semana están en `config.js` → `votaciones`. Cambia sola cada lunes.
+
 ## Inglés y español
 - Español en `/`, inglés en `/en/` (mismas rutas). Cada página enlaza su versión en el otro idioma (botón ES/EN arriba, `hreflang` y sitemap con alternativas).
 - Las traducciones del catálogo base están en `datos/ingles.js`. Si añades un producto a `datos/catalogo.js`, pon su traducción ahí (si no, en inglés sale el texto en español).

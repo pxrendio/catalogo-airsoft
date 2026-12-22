@@ -242,7 +242,10 @@
         b.onclick = async () => {
           if (localStorage.getItem("voto-" + k)) return;
           localStorage.setItem("voto-" + k, b.dataset.votar); s.classList.add("votado"); b.classList.add("mio");
-          s.querySelector("p.s").textContent = L("¡Gracias por votar! El resultado se actualiza en un minuto.", "Thanks for voting! Results update within a minute.");
+          b.dataset.n = +b.dataset.n + 1; // el resultado se ve al momento, sin esperar a la Hoja
+          const bs = [...s.querySelectorAll("[data-votar]")], total = bs.reduce((a, x) => a + +x.dataset.n, 0);
+          bs.forEach((x) => { const pc = Math.round(x.dataset.n * 100 / total) + "%"; x.querySelector("i").style.width = pc; x.querySelector(".s").textContent = pc.replace("%", " %"); });
+          s.querySelector("p.s").textContent = L(`¡Gracias por votar! ${total} ${total === 1 ? "voto" : "votos"}.`, `Thanks for voting! ${total} ${total === 1 ? "vote" : "votes"}.`);
           if (CFG.urlHoja) try { await fetch(CFG.urlHoja, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ tipo: "votos", datos: { comparacion: k, eleccion: b.dataset.votar }, _t: 9999 }) }); } catch (e) {}
         }; });

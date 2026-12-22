@@ -5,7 +5,20 @@ window.CONFIG = {
   nombreWeb: "Review Airsoft",
   lema: "Todas las réplicas, accesorios y equipo con sus reviews en vídeo",
   // redes: otras cuentas del canal (Instagram, TikTok…). Google y las IA las usan para saber que la web es de Aprende Airsoft.
-  canal: { nombre: "Aprende Airsoft", youtube: "https://www.youtube.com/@AprendeAirsoft", redes: [] },
+  canal: { nombre: "Aprende Airsoft", youtube: "https://www.youtube.com/@airsoftspoficial",
+    redes: ["https://www.instagram.com/airsoftsp/", "https://www.instagram.com/aprendeairsoft/", "https://www.tiktok.com/@airsoftsp"] },
+
+  // Votación de la semana (portada): parejas de ids de ficha. Cambia sola cada lunes y, al acabar la lista, vuelve a empezar.
+  votaciones: [
+    ["g-g-sr25-s-e2-apc-m-lok", "ares-sr-25"],
+    ["tokyo-marui-mp5a5-next-gen", "krytac-kriss-vector"],
+    ["novritsch-ssg24", "tokyo-marui-vsr-10-pro-sniper"],
+    ["akriva-t56", "tokyo-marui-akm-gbbr"],
+    ["tokyo-marui-hk416d-next-gen", "vfc-hk416a5"],
+    ["novritsch-ssp28", "tokyo-marui-glock-17-gen-4"],
+    ["action-army-aap-01-assassin", "tokyo-marui-hi-capa-5-1"],
+    ["tokyo-marui-mp7a1", "asg-cz-scorpion-evo-3-a1"]
+  ],
 
   // SEO: las fichas que solo traen datos de tienda (sin review, opinión ni compatibilidad) NO salen en Google
   // hasta que tengan contenido propio (entran solas en la siguiente publicación). Pon true para indexarlas todas.

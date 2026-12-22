@@ -35,6 +35,7 @@
   const TIPOS_GUIA = ["fallo", "modificacion", "mantenimiento"];
   const ROLES = ["CQB", "Asalto", "DMR", "Francotirador", "Apoyo", "Milsim", "Speedsoft", "Todo terreno"];
   const ROLES_EN = { Asalto: "Assault", Francotirador: "Sniper", Apoyo: "Support", "Todo terreno": "All-round" };
+  const GUSTA = "me-gusta-vs-no-me-gusta-vs-"; // clave de los votos Sí / No de una ficha: GUSTA + id
 
   const SISTEMAS = {
     "AEG": "eléctrico (AEG): funciona con batería y un gearbox con motor, pistón y muelle",
@@ -239,8 +240,10 @@
       productos.forEach((p) => { const s = slug(p.marca); if (s && p.marca !== "VARIOS") (marcas[s] = marcas[s] || { nombre: V(p.marca), n: 0 }).n++; });
       // Votos «¿Cuál elegirías?»: { "a-vs-b": { a: 3, b: 5 } } (la Hoja los cuenta; aquí solo se validan)
       const votos = {};
-      if (r.votos && typeof r.votos === "object") Object.keys(r.votos).slice(0, 5000).forEach((k) => {
-        const ids = k.split("-vs-"); if (!ids.every((id) => porId[id])) return;
+      if (r.votos && typeof r.votos === "object") Object.keys(r.votos).slice(0, 20000).forEach((k) => {
+        // «me-gusta-vs-no-me-gusta-vs-ID» = Sí / No de una ficha: mismo formato que una comparación, así la Hoja lo cuenta sin cambios
+        const gusta = k.startsWith(GUSTA), ids = gusta ? ["me-gusta", "no-me-gusta"] : k.split("-vs-");
+        if (gusta ? !porId[k.slice(GUSTA.length)] : !ids.every((id) => porId[id])) return;
         votos[k] = {}; ids.forEach((id) => { const n = Math.floor(+r.votos[k][id]); if (n > 0 && n < 1e7) votos[k][id] = n; });
       });
       D = { productos, porId, categorias, marcas, ofertasGenerales, votos };
@@ -626,6 +629,15 @@
           <div class="nube">${Object.entries(D.marcas).sort((a, b) => b[1].n - a[1].n).map(([s, m]) => `<a href="${href("marca/" + s + "/")}">${esc(m.nombre)}</a>`).join("")}</div>` };
     }
 
+    // Votación de la semana: la pareja de config.js que toca (cambia los lunes)
+    function votacionSemana() {
+      const pares = (CFG.votaciones || []).map((par) => par.map((id) => D.porId[id])).filter((ps) => ps.length === 2 && ps.every(Boolean));
+      if (!pares.length) return "";
+      const ps = pares[Math.floor((Date.now() / 864e5 + 3) / 7) % pares.length].slice().sort((a, b) => (a.id < b.id ? -1 : 1));
+      return bloqueVoto(claveVs(ps[0].id, ps[1].id), ps.map((p) => [p.id, p.nombre]), L("Votación de la semana: ¿cuál elegirías?", "Vote of the week: which one would you pick?"),
+        `<a href="${href("comparar/")}?ids=${ps.map((p) => encodeURIComponent(p.id)).join(",")}">${L("Comparar las dos", "Compare both")}</a>`);
+    }
+
     function pagInicio(q, orden) {
       const conReview = recientes(D.productos).slice(0, 12);
       return {
@@ -637,6 +649,7 @@
           <p class="lead">${L(`Reviews en vídeo, opiniones de jugadores y piezas compatibles de ${D.productos.length} réplicas, accesorios y equipo de airsoft.`, `Video reviews, player ratings and compatible parts for ${D.productos.length} airsoft replicas, accessories and gear.`)}</p>
           ${buscador()}
           ${soldado()}
+          ${votacionSemana()}
           <div class="lista grupos">${GRUPOS.map((g) => `<a class="fila" href="${href("g/" + g[0] + "/")}">${icono(g[3], "l")}<span class="fila-txt"><span class="t">${esc(L(...g[1]))}</span><span class="s">${esc(L(...g[2]))}</span></span><span class="cuenta">${prodGrupo(g).length}</span><span class="chev">›</span></a>`).join("")}</div>
           <a class="promo test-promo" href="${href("configurador/")}"><span class="promo-t">${L("Configurador 3D de M4", "M4 3D configurator")}</span><span>${L("Monta tu M4 con mira, culata, bocacha y linterna, y mira qué piezas comprar.", "Build your M4 with optic, stock, muzzle and light, and see which parts to buy.")}</span></a>
           <a class="promo test-promo" href="${href("editar-videos/")}"><span class="promo-t">${L("¿Grabas tus partidas?", "Do you film your games?")}</span><span>${L("Consejos para editar tus vídeos de airsoft y nuestro editor gratis para GoPro, DJI y RunCam.", "Tips to edit your airsoft videos and our free editor for GoPro, DJI and RunCam.")}</span></a>
@@ -808,6 +821,7 @@
               <div class="acciones"><a class="pill grande" href="#reviews">${L("Ver reviews", "Watch reviews")}</a>
               <a class="pill grande gris" href="#opinar">${L("Opinar", "Rate it")}</a>
               <button class="pill grande gris btn-comparar" type="button" data-comparar="${esc(p.id)}">${L("Comparar", "Compare")}</button>${p.comunidad ? `<span class="s">${L("Añadido por la comunidad", "Added by the community")}</span>` : ""}</div></div></header>
+          ${p.id.includes("-vs-") ? "" : bloqueVoto(GUSTA + p.id, [["me-gusta", L("👍 Sí", "👍 Yes")], ["no-me-gusta", L("👎 No", "👎 No")]], L("¿Te gusta?", "Do you like it?"))}
           <div class="tira">
             <div><span class="k">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Valoraciones", "Ratings")}</span><b>${n ? p.media.toFixed(1) : "–"}</b><span class="estrellas">${estrellas(p.media)}</span></div>
             ${p.sistema ? `<a href="${href("c/" + p.catSlug + "/" + slug(p.sistema) + "/")}"><span class="k">${L("Sistema", "System")}</span><b>${esc(V(p.sistema))}</b><span>${L("Ver ranking", "See ranking")}</span></a>` : ""}
@@ -1037,6 +1051,14 @@
       return pares;
     }
     const votosDe = (k) => (D.votos && D.votos[k]) || {};
+    // Votación con barras: k = clave que guarda la Hoja, opciones = [[id, texto]]
+    function bloqueVoto(k, opciones, titulo, extra) {
+      const votos = votosDe(k), total = opciones.reduce((a, [id]) => a + (+votos[id] || 0), 0);
+      return `<section class="sec votar" data-comparacion="${esc(k)}"><div class="sec-cab"><h2>${titulo}</h2></div>
+        <div class="votos">${opciones.map(([id, nombre]) => { const n = +votos[id] || 0, pc = total ? Math.round(n * 100 / total) : 0;
+          return `<button class="voto" type="button" data-votar="${esc(id)}" data-n="${n}"><span class="t">${esc(nombre)}</span><span class="barra-voto"><i style="width:${pc}%"></i></span><span class="s">${total ? pc + " %" : L("Vota", "Vote")}</span></button>`; }).join("")}</div>
+        <p class="s">${total ? (EN ? plural(total, "vote") : plural(total, "voto")) : L("Sé el primero en votar. Sin registro.", "Be the first to vote. No sign-up.")}</p>${extra || ""}</section>`;
+    }
     const mejorPros = (p, campo) => p.opiniones.map((o) => o[campo]).filter(Boolean).slice(-2);
     const utilidadMedia = (p) => { const u = p.opiniones.filter((o) => +o.utilidad); return u.length ? u.reduce((a, o) => a + +o.utilidad, 0) / u.length : 0; };
     const numCompat = (p) => Object.values(compatibles(p)).reduce((a, m) => a + m.size, 0);
@@ -1065,11 +1087,7 @@
         const gana = (i) => num && nums[i] != null && nums[i] === max && nums.filter((x) => x === max).length < ps.length;
         return `<div class="comp-fila"><div class="comp-et">${et}</div>${ps.map((p, i) => `<div class="comp-c ${gana(i) ? "gana" : ""}">${ver(p)}</div>`).join("")}</div>`;
       }).join("");
-      const votos = votosDe(k), total = ps.reduce((a, p) => a + (+votos[p.id] || 0), 0);
-      const voto = `<section class="sec votar" data-comparacion="${esc(k)}"><div class="sec-cab"><h2>${L("¿Cuál elegirías?", "Which one would you pick?")}</h2></div>
-        <div class="votos">${ps.map((p) => { const n = +votos[p.id] || 0, pc = total ? Math.round(n * 100 / total) : 0;
-          return `<button class="voto" type="button" data-votar="${esc(p.id)}"><span class="t">${esc(p.nombre)}</span><span class="barra-voto"><i style="width:${pc}%"></i></span><span class="s">${total ? pc + " %" : L("Vota", "Vote")}</span></button>`; }).join("")}</div>
-        <p class="s">${total ? (EN ? plural(total, "vote") : plural(total, "voto")) : L("Sé el primero en votar. Sin registro.", "Be the first to vote. No sign-up.")}</p></section>`;
+      const voto = bloqueVoto(k, ps.map((p) => [p.id, p.nombre]), L("¿Cuál elegirías?", "Which one would you pick?"));
       return `<div class="comp" style="--n:${ps.length}"><div class="comp-fila comp-top"><div class="comp-et"></div>${cab}</div>${cuerpo}</div>${voto}`;
     }
 
