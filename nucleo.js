@@ -664,7 +664,7 @@
           ${soldado()}
           ${votacionSemana()}
           <div class="lista grupos">${GRUPOS.map((g) => `<a class="fila" href="${href("g/" + g[0] + "/")}">${icono(g[3], "l")}<span class="fila-txt"><span class="t">${esc(L(...g[1]))}</span><span class="s">${esc(L(...g[2]))}</span></span><span class="cuenta">${prodGrupo(g).length}</span><span class="chev">›</span></a>`).join("")}</div>
-          ${Object.keys(GUIAS).length ? seccion("Guías de airsoft", listaGuias([G_EMPEZAR, G_LEGAL, G_FPS, G_BOLAS]), ["Ver todas", "guias/"]) : ""}
+          ${Object.keys(GUIAS).length ? seccion("Guías de airsoft", listaGuias([G_EMPEZAR, G_PRECIO, G_LEGAL, G_GAFAS]), ["Ver todas", "guias/"]) : ""}
           <a class="promo test-promo" href="${href("configurador/")}"><span class="promo-t">${L("Configurador 3D de M4", "M4 3D configurator")}</span><span>${L("Monta tu M4 con mira, culata, bocacha y linterna, y mira qué piezas comprar.", "Build your M4 with optic, stock, muzzle and light, and see which parts to buy.")}</span></a>
           <a class="promo test-promo" href="${href("editar-videos/")}"><span class="promo-t">${L("¿Grabas tus partidas?", "Do you film your games?")}</span><span>${L("Consejos para editar tus vídeos de airsoft y nuestro editor gratis para GoPro, DJI y RunCam.", "Tips to edit your airsoft videos and our free editor for GoPro, DJI and RunCam.")}</span></a>
           <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
@@ -805,22 +805,24 @@
     const GUIAS = EN ? {} : raiz.GUIAS || {};
     const filaGuia = (s) => `<a class="fila" href="${href("guias/" + s + "/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${esc(GUIAS[s].h1)}</span><span class="s">${esc(GUIAS[s].corto)}</span></span><span class="chev">›</span></a>`;
     const listaGuias = (ss) => { const v = ss.filter((s) => GUIAS[s]); return v.length ? `<div class="lista guia">${v.map(filaGuia).join("")}</div>` : ""; };
-    const G_LEGAL = "airsoft-legal-espana-tarjeta-de-armas", G_FPS = "calculadora-fps-julios-airsoft", G_BOLAS = "que-peso-de-bolas-airsoft-usar", G_BAT = "bateria-airsoft-7-4-o-11-1-mosfet", G_HOP = "como-regular-el-hop-up", G_EMPEZAR = "que-replica-de-airsoft-comprar-para-empezar";
-    function guiasDe(cat, sis) {
+    const G_LEGAL = "airsoft-legal-espana-tarjeta-de-armas", G_FPS = "calculadora-fps-julios-airsoft", G_BOLAS = "que-peso-de-bolas-airsoft-usar", G_BAT = "bateria-airsoft-7-4-o-11-1-mosfet", G_HOP = "como-regular-el-hop-up", G_EMPEZAR = "que-replica-de-airsoft-comprar-para-empezar", G_GAFAS = "gafas-airsoft-antivaho", G_PRECIO = "mejores-replicas-airsoft-calidad-precio", G_SNIPER = "francotirador-airsoft-barato", G_AAP = "mejoras-aap-01";
+    function guiasDe(cat, sis, id) {
       const g = (grupoDe(cat) || [])[0], c = slug(cat);
-      if (g === "replicas") return [G_EMPEZAR, ...(sis === "AEG" ? [G_BAT] : []), G_HOP, G_BOLAS, G_LEGAL];
+      if (/aap-?01/.test(id)) return g === "replicas" ? [G_AAP, G_HOP, G_BOLAS, G_LEGAL] : [G_AAP];
+      if (g === "replicas") return [...(/^dmr/.test(c) ? [G_SNIPER] : c === "pistolas" ? [G_AAP] : [G_PRECIO]), G_EMPEZAR, ...(sis === "AEG" ? [G_BAT] : []), G_HOP, G_BOLAS, G_LEGAL];
       if (/^bater/.test(c) || c === "piezas-internas") return [G_BAT];
       if (/^hop-up/.test(c)) return [G_HOP, G_BOLAS];
       if (/^bolas/.test(c)) return [G_BOLAS, G_FPS];
-      if (/^hpa|^gafas/.test(c)) return [G_EMPEZAR];
+      if (/^gafas/.test(c)) return [G_GAFAS, G_EMPEZAR];
+      if (/^hpa/.test(c)) return [G_EMPEZAR];
       return [];
     }
     function pagGuias() {
       if (!Object.keys(GUIAS).length) return null;
       return { ruta: "guias/", indexar: true, titulo: "Guías de airsoft: empezar, ley, bolas, baterías y hop-up",
-        descripcion: "Guías cortas de airsoft en español y con fuentes: qué réplica comprar, tarjeta de armas, FPS a julios, peso de bolas, baterías y hop-up.",
+        descripcion: "Guías cortas de airsoft en español y con fuentes: qué réplica comprar, tarjeta de armas, gafas, FPS a julios, bolas, baterías y hop-up.",
         jsonld: [migasLd([["Guías", null]], "guias/"), { "@context": "https://schema.org", "@type": "ItemList", name: "Guías de airsoft", itemListElement: Object.keys(GUIAS).map((s, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("guias/" + s + "/"), name: GUIAS[s].h1 })) }],
-        html: `${migas([["Guías", null]])}<header class="titular"><h1>Guías de airsoft</h1></header><p class="lead">Respuestas cortas a lo que más se pregunta, con las fuentes enlazadas.</p>${listaGuias([G_EMPEZAR, G_LEGAL, G_FPS, G_BOLAS, G_BAT, G_HOP])}` };
+        html: `${migas([["Guías", null]])}<header class="titular"><h1>Guías de airsoft</h1></header><p class="lead">Respuestas cortas a lo que más se pregunta, con las fuentes enlazadas.</p>${listaGuias([G_EMPEZAR, G_PRECIO, G_LEGAL, G_GAFAS, G_FPS, G_BOLAS, G_BAT, G_HOP, G_SNIPER, G_AAP])}` };
     }
     function pagGuia(s) {
       const g = GUIAS[s]; if (!g) return null;
@@ -966,7 +968,7 @@
             ${Object.keys(grupos).length ? Object.entries(grupos).map(([cat, m]) => `<h3 class="sub">${icono(cat, "s")} ${esc(CAT(cat))}</h3>${carrusel([...m.values()].slice(0, 12).map((x) => x.o))}`).join("") : `<p class="vacio-peq">${L("Aún no hay piezas compatibles registradas.", "No compatible parts listed yet.")}</p>`}
             <details class="hoja"><summary>${L("Proponer una pieza compatible", "Suggest a compatible part")}</summary>${formCompat(p)}</details>`)}
 
-          ${((g) => g ? seccion("Guías útiles", g) : "")(listaGuias(guiasDe(p.categoria, p.sistema)))}
+          ${((g) => g ? seccion("Guías útiles", g) : "")(listaGuias(guiasDe(p.categoria, p.sistema, p.id)))}
           ${parecidos(p).length ? seccion(L("Alternativas", "Alternatives"), carrusel(parecidos(p))) : ""}
           ${(() => { const vs = parecidos(p).filter((o) => paresVs().has(claveVs(p.id, o.id))); return vs.length ? seccion(L("Comparativas", "Comparisons"), `<div class="lista">${vs.map((o) => `<a class="fila" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${icono(o.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)} vs ${esc(o.nombre)}</span><span class="s">${L("¿Cuál es mejor?", "Which is better?")}</span></span><span class="pill">${L("Ver", "View")}</span></a>`).join("")}</div>`) : ""; })()}
 
