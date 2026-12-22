@@ -566,3 +566,40 @@ html.claro .conf-marca { color: #000; opacity: .35; }
 .calc-fps { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; background: var(--celda); border-radius: var(--r); padding: 16px; }
 .calc-fps label { display: grid; gap: 6px; font-size: 15px; } .calc-fps input, .calc-fps select { font-size: 17px; padding: 10px; min-height: 44px; }
 .calc-fps output { font-size: 17px; flex-basis: 100%; } .calc-fps output b { font-size: 30px; }
+
+/* ---------- entrenador de tiro en seco ---------- */
+.tiro { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 20px; align-items: start; margin-bottom: 30px; }
+.tiro-col:first-child { position: sticky; top: 64px; }
+.tiro-marco { aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #08090a; }
+.tiro-pantalla { position: relative; width: 100%; height: 100%; background: #08090a; color: #fff; overflow: hidden; }
+.tiro-pantalla canvas { width: 100%; height: 100%; display: block; }
+.tiro-pantalla.jugando { position: fixed; inset: 0; z-index: 1000; cursor: none; }
+.tiro-pantalla.con-mandos { cursor: auto; }
+.tiro-quieto { overflow: hidden; } .tiro-quieto .tiro-col:first-child { z-index: 1001; } .tiro-quieto .tabbar { display: none; }
+/* el tamaño de letra de .tiro-pantalla lo pone tiro.js: 1em = 1 % del ancho, para que se lea igual desde lejos en cualquier tele */
+.tiro-hud { position: absolute; inset: 0; pointer-events: none; font-weight: 700; text-shadow: 0 .06em .5em rgba(0,0,0,.85); }
+.tiro-rep { position: absolute; left: 1em; top: .7em; font-size: 2.4em; font-variant-numeric: tabular-nums; }
+.tiro-marca { position: absolute; right: 1.6em; top: 1.3em; font-size: 1.4em; opacity: .55; font-weight: 600; }
+.tiro-centro { position: absolute; left: 4%; right: 4%; top: 32%; display: grid; gap: .8em; justify-items: center; text-align: center; }
+.tiro-centro b { font-size: 6.4em; line-height: 1; letter-spacing: -.01em; }
+.tiro-centro span { font-size: 2.3em; font-weight: 600; line-height: 1.25; }
+.tiro-aviso { position: absolute; left: 50%; bottom: 1.2em; transform: translateX(-50%); font-size: 4em; line-height: 1; padding: .3em .55em; border-radius: .25em; background: var(--naranja); color: #000; white-space: nowrap; text-shadow: none; visibility: hidden; }
+.tiro-aviso.on { visibility: visible; }
+.tiro-mandos { position: absolute; right: 2em; bottom: 2em; display: none; gap: 10px; }
+.jugando.con-mandos .tiro-mandos { display: flex; }
+.tiro-pantalla button { border: 0; border-radius: 999px; font: inherit; font-size: max(16px, 1.9em); font-weight: 700; padding: .55em 1.3em; min-height: 44px; background: rgba(60,60,64,.92); color: #fff; cursor: pointer; }
+.tiro-pantalla button:focus-visible, .tiro button:focus-visible { outline: 4px solid var(--azul); outline-offset: 2px; }
+.en-pausa canvas { opacity: .45; }
+.tiro-fin { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.6em; background: rgba(8,9,10,.86); text-align: center; }
+.tiro-fin[hidden] { display: none; }
+.tiro-fin > b { font-size: 7em; line-height: 1; } .tiro-fin p { font-size: 2.2em; margin: 0; color: rgba(235,235,245,.7); }
+.tiro-datos { display: flex; gap: 5em; } .tiro-datos span { display: grid; gap: .3em; font-size: max(13px, 1em); color: rgba(235,235,245,.7); } .tiro-datos span b { font-size: 3em; line-height: 1; color: #fff; }
+.tiro-fin-bot { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } .tiro-fin-bot button:first-child { background: var(--naranja); }
+.tiro-empezar { width: 100%; min-height: 54px; margin-top: 14px; font-size: 19px; cursor: pointer; }
+.tiro-resumen { text-align: center; margin: 10px 0 0; }
+.tiro-h { font-size: 15px; color: var(--s1); font-weight: 600; margin: 18px 4px 6px; }
+.tiro-seg button { flex: 1; border: 0; background: none; color: var(--texto); font: inherit; font-size: 14px; font-weight: 500; padding: 8px 10px; min-height: 40px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.tiro-seg button.on { background: var(--naranja); color: #000; font-weight: 700; }
+.tiro-paso { display: flex; align-items: center; gap: 6px; flex: none; } .tiro-paso b { min-width: 62px; text-align: center; font-variant-numeric: tabular-nums; }
+.tiro-paso button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--relleno); color: var(--texto); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+@media (max-width: 860px) { .tiro { grid-template-columns: minmax(0, 1fr); } .tiro-col:first-child { position: static; } }

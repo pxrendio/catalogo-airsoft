@@ -666,6 +666,7 @@
           <div class="lista grupos">${GRUPOS.map((g) => `<a class="fila" href="${href("g/" + g[0] + "/")}">${icono(g[3], "l")}<span class="fila-txt"><span class="t">${esc(L(...g[1]))}</span><span class="s">${esc(L(...g[2]))}</span></span><span class="cuenta">${prodGrupo(g).length}</span><span class="chev">›</span></a>`).join("")}</div>
           ${Object.keys(GUIAS).length ? seccion("Guías de airsoft", listaGuias([G_EMPEZAR, G_PRECIO, G_LEGAL, G_GAFAS]), ["Ver todas", "guias/"]) : ""}
           <a class="promo test-promo" href="${href("configurador/")}"><span class="promo-t">${L("Configurador 3D de M4", "M4 3D configurator")}</span><span>${L("Monta tu M4 con mira, culata, bocacha y linterna, y mira qué piezas comprar.", "Build your M4 with optic, stock, muzzle and light, and see which parts to buy.")}</span></a>
+          <a class="promo test-promo" href="${href("tiro-en-seco/")}"><span class="promo-t">${L("Entrena tiro en seco en la tele", "Dry-fire training on your TV")}</span><span>${L("Desenfunde, transiciones, reflejos y una casa táctica en 3D. Con pitidos, sin bolas y gratis.", "Draw, transitions, reflexes and a 3D shoot house. With beeps, no BBs, free.")}</span></a>
           <a class="promo test-promo" href="${href("editar-videos/")}"><span class="promo-t">${L("¿Grabas tus partidas?", "Do you film your games?")}</span><span>${L("Consejos para editar tus vídeos de airsoft y nuestro editor gratis para GoPro, DJI y RunCam.", "Tips to edit your airsoft videos and our free editor for GoPro, DJI and RunCam.")}</span></a>
           <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
           <a class="promo test-promo" href="${href("merece-la-pena/")}"><span class="promo-t">${L("¿Merece la pena?", "Is it worth it?")}</span><span>${L("Qué gusta y qué falla de cada réplica según los jugadores. Entra y di si estás de acuerdo.", "What players like and what fails on each replica. Go in and say if you agree.")}</span></a>
@@ -1303,6 +1304,38 @@
           { "@context": "https://schema.org", "@type": "HowTo", name: L("Cómo descargar e instalar el Editor de Gameplays de Airsoft", "How to download and set up the Airsoft Gameplay Editor"), step: pasos.map(([t, s], i) => ({ "@type": "HowToStep", position: i + 1, name: t, text: s })) }] };
     }
 
+    // ---------- entrenador de tiro en seco (lo pinta tiro.js en el navegador) ----------
+    function pagTiro() {
+      const conectar = [
+        [L("Ordenador con cable HDMI", "Computer over HDMI"), L("Lo más fiable y sin retraso. Abre esta página en el ordenador, enchúfalo a la tele o al proyector y pulsa Empezar.", "The most reliable way, with no lag. Open this page on the computer, plug it into the TV or projector and press Start.")],
+        [L("Compartir pantalla", "Screen sharing"), L("Desde Chrome, menú → Enviar → tu tele o Chromecast. Con iPhone o Mac, Duplicar pantalla a un Apple TV o una tele con AirPlay. Imagen y sonido pueden llegar con algo de retraso, pero llegan juntos.", "In Chrome, menu → Cast → your TV or Chromecast. On iPhone or Mac, mirror to an Apple TV or an AirPlay TV. Picture and sound may lag a little, but they arrive together.")],
+        [L("El navegador de la Smart TV", "Your smart TV's browser"), L("Entra en reviewairsoft.com/tiro-en-seco y maneja todo con el mando: flechas para elegir, OK para empezar o pausar y Atrás para salir. En teles antiguas puede no funcionar; usa entonces el cable.", "Go to reviewairsoft.com/en/tiro-en-seco and use the remote: arrows to choose, OK to start or pause, Back to exit. Older TVs may not run it; use a cable instead.")]
+      ];
+      const segura = [
+        [L("Sin bolas y sin cargador", "No BBs, no magazine"), L("Saca el cargador, vacía la recámara con un par de tiros a un sitio seguro y deja las bolas en otra habitación.", "Take the magazine out, clear the chamber with a couple of shots in a safe direction and leave the BBs in another room.")],
+        [L("Nunca dispares bolas a la pantalla", "Never fire BBs at the screen"), L("Una sola bola rompe una tele. Aquí se practica apuntando y apretando el gatillo en vacío.", "A single BB will break a TV. Here you practise aiming and pulling the trigger on an empty gun.")],
+        [L("Ojo con el gas y con los vecinos", "Mind the gas and the neighbours"), L("Con una réplica de gas basta con practicar sin gas. Y que no se te vea con ella desde la ventana.", "With a gas gun, practising without gas is enough. And don't let anyone see you with it through the window.")]
+      ];
+      const faq = [
+        [L("¿Qué es el tiro en seco?", "What is dry fire?"), L("Practicar con la réplica descargada: desenfundar, apuntar, cambiar de blanco y apretar el gatillo sin bolas. Sirve para ganar velocidad y soltura en casa, sin gastar munición.", "Practising with an unloaded replica: drawing, aiming, switching targets and pulling the trigger with no BBs. It builds speed and confidence at home without using ammo.")],
+        [L("¿La web detecta si acierto?", "Does the site detect my hits?"), L("No. Los pitidos y los blancos te marcan el ritmo y tú valoras si llegaste a tiempo con la mira en el blanco.", "No. The beeps and targets set the pace and you judge whether your sights were on target in time.")],
+        [L("¿A qué distancia de la tele me pongo?", "How far from the TV should I stand?"), L("Pon las pulgadas de tu pantalla y te lo dice. A esa distancia los blancos se ven del mismo tamaño que en la realidad. Con 55 pulgadas son unos 1,7 metros.", "Enter your screen size and it tells you. At that distance targets look the size they would in real life. For 55 inches it's about 1.7 metres.")]
+      ];
+      const lista = (arr) => `<div class="lista guia">${arr.map(([t, s]) => `<div class="fila"><span class="fila-txt"><span class="t">${esc(t)}</span><span class="s">${esc(s)}</span></span></div>`).join("")}</div>`;
+      return { ruta: "tiro-en-seco/", indexar: true, sinCatalogo: true,
+        titulo: L(`Entrenador de tiro en seco para airsoft | ${nombreWeb}`, `Airsoft dry-fire trainer for your TV | ${nombreWeb}`),
+        descripcion: L("Practica airsoft en casa con la tele o el proyector: desenfunde, transiciones, reflejos, recargas y casa táctica en 3D con pitidos. Gratis y sin registro.", "Practise airsoft at home on your TV or projector: draw, transitions, reflexes, reloads and a 3D shoot house with beeps. Free, no sign-up."),
+        html: `${migas([[L("Tiro en seco", "Dry fire"), null]])}<header class="titular"><p class="sobre">${L("Entrena en casa", "Train at home")}</p><h1>${L("Tiro en seco", "Dry fire")}</h1></header>
+          <p class="lead">${L("Ponlo en la tele o en el proyector, coge tu réplica sin bolas y sigue los pitidos.", "Put it on your TV or projector, grab your replica with no BBs and follow the beeps.")}</p>
+          <div id="tiro" class="tiro"><p class="nota">${L("Cargando el entrenador… Si no aparece, el navegador de tu tele es antiguo: abre esta página en el móvil o el ordenador y pásala a la tele.", "Loading the trainer… If it doesn't show up, your TV's browser is too old: open this page on a phone or computer and send it to the TV.")}</p></div>
+          ${seccion(L("Antes de empezar", "Before you start"), lista(segura))}
+          ${seccion(L("Cómo verlo en la tele o el proyector", "How to get it on your TV or projector"), lista(conectar))}
+          ${seccion(L("Preguntas", "Questions"), lista(faq))}`,
+        jsonld: [migasLd([[L("Tiro en seco", "Dry fire"), null]], "tiro-en-seco/"),
+          { "@context": "https://schema.org", "@type": "WebApplication", name: L("Entrenador de tiro en seco para airsoft", "Airsoft dry-fire trainer"), url: absoluta("tiro-en-seco/"), applicationCategory: "SportsApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@id": absIdioma("", false) + "#organizacion" } },
+          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] };
+    }
+
     // ---------- enrutado ----------
     function pagina(ruta, orden) {
       const [camino, query] = String(ruta || "").split("?");
@@ -1327,6 +1360,7 @@
       if (t[0] === "sobre") return pagSobre();
       if (t[0] === "configurador") return pagConfigurador();
       if (t[0] === "editar-videos") return pagEditar();
+      if (t[0] === "tiro-en-seco") return pagTiro();
       return null;
     }
     function todasLasRutas() {
@@ -1335,7 +1369,7 @@
       D.categorias.forEach((c) => { const s = slug(c); r.push("c/" + s + "/"); sistemasDe(porCategoria(s)).forEach((x) => r.push("c/" + s + "/" + slug(x) + "/")); });
       Object.keys(D.marcas).forEach((m) => r.push("marca/" + m + "/"));
       Object.keys(PLAT).forEach((k) => { if (D.productos.some((p) => p.plataformas.includes(k))) r.push("compatibles/" + k + "/"); });
-      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "merece-la-pena/", "sobre/", "configurador/", "editar-videos/");
+      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "merece-la-pena/", "sobre/", "configurador/", "editar-videos/", "tiro-en-seco/");
       GRUPOS.forEach((g) => r.push("g/" + g[0] + "/"));
       if (Object.keys(GUIAS).length) r.push("guias/", ...Object.keys(GUIAS).map((s) => "guias/" + s + "/"));
       paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
