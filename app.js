@@ -58,6 +58,7 @@
       if (s) s.innerHTML = `<label>${L("¿Cuánto es", "What is")} ${a} + ${b}? <span class="ayuda">${L("(para frenar a los bots)", "(to stop bots)")}</span><input name="_r" inputmode="numeric" required></label>`;
       f.onsubmit = (e) => { e.preventDefault(); enviar(f); };
     });
+    activarCalc();
     activarComparador();
     activarBuilds();
     activarSoldado();
@@ -69,6 +70,14 @@
       dl.innerHTML = N.datos.productos.map((o) => `<option value="${esc(o.nombre)}">`).join("");
       document.body.appendChild(dl);
     }
+  }
+
+  // ---------- calculadora de FPS a julios (guía) ----------
+  function activarCalc() {
+    const c = document.getElementById("calc-fps"); if (!c) return;
+    const calcular = () => { const v = parseFloat(c.fps.value) * 0.3048, j = 0.5 * (+c.g.value / 1000) * v * v;
+      c.querySelector("output").innerHTML = v > 0 ? `<b>${j.toFixed(2).replace(".", ",")} J</b>${j > 3.5 ? " Pasa del límite legal en España (3,5 J)." : ""}` : "<b>–</b>"; };
+    c.oninput = calcular; c.onsubmit = (e) => e.preventDefault(); calcular();
   }
 
   // ---------- builds: elegir piezas del catálogo y votar «me sirvió» ----------
