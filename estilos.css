@@ -422,6 +422,10 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .fila.ref .t { color: var(--texto); }
 .fila.ref a.t { color: var(--azul); }
 .fila.ref .codigo { font-size: 13px; }
+.fila.ref .t, .fila.ref .s { white-space: normal; overflow-wrap: anywhere; }
+.sello.web { background: var(--azul); }
+.no-vale { margin: 0 0 14px; }
+.op-aa { border-left: 3px solid var(--azul); padding-left: 12px; margin-bottom: 14px; } .op-aa p { margin: 4px 0 0; }
 .sello { flex: none; font-size: 12px; font-weight: 700; color: #fff; background: var(--verde); border-radius: 999px; padding: 3px 9px; }
 
 /* ---------- filtros por tipo y arreglos ---------- */

@@ -158,7 +158,7 @@
     "jing-gong-jg-p90": [null, "Budget P90."],
     "cyma-thompson-m1a1": [null, "WWII classic."],
     "tokyo-marui-mp5k-hc": [null, "High-cycle MP5K."],
-    "novritsch-ssg24": [null, "VSR-based spring sniper rifle."],
+    "novritsch-ssg24": [null, "Spring sniper rifle that shares parts with the Modify MOD24."],
     "novritsch-ssg10-a3": [null, "Novritsch VSR."],
     "novritsch-ssg96": [null, "Novritsch L96-style sniper rifle."],
     "tokyo-marui-vsr-10-pro-sniper": [null, "The original all VSRs are based on."],

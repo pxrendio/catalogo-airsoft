@@ -16,7 +16,10 @@ const leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
-for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+// Compatibilidades de internet: cada una con 2 webs distintas como mínimo, o no se publica
+for (const [id, c] of Object.entries(ctx.window.COMPATIBLES_WEB)) for (const [pieza, urls] of c.si)
+  if (new Set(urls.map((u) => new URL(u).hostname)).size < 2) throw new Error(`compatibles-web.js: ${id} / ${pieza} necesita 2 webs distintas`);
 const CFG = ctx.window.CONFIG;
 if (process.env.URL_SITIO) CFG.urlSitio = process.env.URL_SITIO;
 const { esc } = ctx.window.CatalogoNucleo;
@@ -34,7 +37,7 @@ async function datosRemotos() {
 function documento(N, pag, opciones) {
   const o = opciones || {};
   const canon = N.absoluta(pag.ruta);
-  const ARCH = ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/airsoftzone.js", "nucleo.js", "app.js"];
+  const ARCH = ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js", "app.js"];
   const scripts = o.enLinea
     ? ARCH.map((f) => `<script>${(f === "config.js" ? leer(f) + "\nwindow.CONFIG.modoHash=true;" : leer(f)).replace(/<\/script/gi, "<\\/script")}</script>`).join("\n")
     : ARCH.map((f) => `<script src="${N.recurso(f)}?v=${VERSION}" defer></script>`).join("\n");
@@ -129,7 +132,7 @@ function escribir(rel, contenido) {
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   escribir("404.html", documento(N, { ruta: "", titulo: "Página no encontrada · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto" }));
-  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js"]) escribir(f, leer(f));
+  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js"]) escribir(f, leer(f));
   fs.cpSync(path.join(DIR, "vendor"), path.join(SALIDA, "vendor"), { recursive: true }); fs.cpSync(path.join(DIR, "modelos"), path.join(SALIDA, "modelos"), { recursive: true }); // three.js para el configurador 3D
   fs.cpSync(path.join(DIR, "estatico"), SALIDA, { recursive: true }); // favicon, icono y og.png (imagen al compartir)
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)

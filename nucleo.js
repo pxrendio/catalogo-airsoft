@@ -51,7 +51,7 @@
     const PLAT = BASE.PLATAFORMAS;
     const nombreWeb = CFG.nombreWeb || "Catálogo Airsoft";
     // ---------- idioma: español en "/", inglés en "/en/" ----------
-    const EN = CFG.idioma === "en", X = raiz.CATALOGO_EN || {}, OPW = raiz.OPINIONES_WEB || {};
+    const EN = CFG.idioma === "en", X = raiz.CATALOGO_EN || {}, OPW = raiz.OPINIONES_WEB || {}, CPW = raiz.COMPATIBLES_WEB || {};
     const L = (es, en) => EN ? en : es;
     const V = (v) => (EN && X.VAL && X.VAL[v]) || v; // valor suelto (sistema, material, color, marca)
     const CAT = (c) => (EN && X.CAT && X.CAT[c]) || c;
@@ -72,7 +72,7 @@
     // ¿La ficha tiene contenido propio? (review, opinión, compatibilidad, guía o build de la comunidad, o la creamos nosotros).
     // Las fichas que solo traen datos de tienda (AirsoftZone) no se indexan hasta que lo tengan: evita miles de páginas
     // casi iguales a la de la tienda, que en un dominio nuevo restan calidad a todo el sitio. CONFIG.indexarFichasVacias = true lo desactiva.
-    const conContenido = (p) => CFG.indexarFichasVacias === true || !p.az || !!(p.reviews.length || p.opiniones.length || p.web || p.compat.length || (p.refs || []).length || (p.guias || []).length || (p.builds || []).length);
+    const conContenido = (p) => CFG.indexarFichasVacias === true || !p.az || !!(p.reviews.length || p.opiniones.length || p.web || p.compat.length || (p.conf || []).length || (p.refs || []).length || (p.guias || []).length || (p.builds || []).length);
     function descAuto(p) {
       const f = p.ficha || {}, d = [];
       if (f.arma) d.push(L("plataforma ", "platform ") + f.arma);
@@ -178,6 +178,18 @@
         if (referencia || !b || verificado) a.refs.push({ k, id: b ? b.id : "", nombre, marca, referencia, encaje, nota, verificado });
         if (b && !a.compat.some((y) => y.id === b.id)) { a.compat.push({ id: b.id, nota }); b.compat.push({ id: a.id, nota }); }
       });
+      // Confirmadas en 2 webs o más (datos/compatibles-web.js): salen en la réplica y también en la ficha de la pieza
+      productos.forEach((p) => { p.conf = []; p.noVale = (CPW[p.id] || {}).no || []; });
+      Object.keys(CPW).forEach((id) => { const a = prod(id); if (!a) return;
+        CPW[id].si.forEach(([pieza, f, notaEs, notaEn]) => {
+          const b = typeof pieza === "string" ? prod(pieza) : null, nota = L(notaEs || "", notaEn || "");
+          if (typeof pieza === "string" && !b) return;
+          a.conf.push({ id: b ? b.id : "", nombre: b ? "" : L(pieza[0], pieza[1]), f, nota });
+          if (!b) return;
+          b.conf.push({ id: a.id, f, nota });
+          const n2 = L("Confirmado en 2 webs", "Confirmed by 2 sites");
+          if (!a.compat.some((y) => y.id === b.id)) { a.compat.push({ id: b.id, nota: n2 }); b.compat.push({ id: a.id, nota: n2 }); }
+        }); });
       // Builds de la comunidad: piezas sacadas del catálogo (ids que existen), FPS/julios con sentido y votos «me sirvió»
       const utiles = {};
       if (r.utiles && typeof r.utiles === "object") Object.keys(r.utiles).slice(0, 20000).forEach((k) => {
@@ -608,7 +620,7 @@
         [L("¿Quién lo hace?", "Who runs it?"), L(`Lo cuida ${canal}, un canal de YouTube de airsoft en español. Las opiniones, compatibilidades, guías y builds las envían los jugadores sin registrarse, y todo se revisa antes de publicarse.`, `It's curated by ${canal}, a Spanish airsoft YouTube channel. Ratings, compatible parts, guides and builds are sent in by players without signing up, and everything is reviewed before going live.`)],
         [L("¿De dónde salen los datos técnicos?", "Where do the specs come from?"), L("De las webs de los fabricantes y del catálogo de la tienda AirsoftZone, con la que colaboramos. Cada ficha técnica enlaza su fuente. Los FPS son datos de referencia: cambian según la versión y el país.", "From manufacturers' websites and from the AirsoftZone shop catalogue, which we collaborate with. Each spec sheet links its source. FPS figures are reference values: they vary by version and country.")],
         [L("¿Cómo se ordenan los rankings?", "How are the rankings sorted?"), L("Por la valoración media de los jugadores y, a igualdad, por número de reviews en vídeo. Ninguna marca ni tienda paga por salir más arriba.", "By average player rating and then by number of video reviews. No brand or shop pays to rank higher.")],
-        [L("¿Qué significa «Comprobado» en una compatibilidad?", "What does “Verified” mean on a compatible part?"), L(`Que ${canal} ha comprobado que esa pieza encaja. El resto son compatibilidades que aportan los jugadores: compruébalas siempre con medidas y versiones.`, `That ${canal} has checked the part fits. The rest are submitted by players: always check sizes and versions.`)],
+        [L("¿Qué significa «Comprobado» en una compatibilidad?", "What does “Verified” mean on a compatible part?"), L(`Que ${canal} ha comprobado que esa pieza encaja. «2 webs» o más quiere decir que lo dicen al menos dos webs distintas, enlazadas, pero no lo hemos probado. El resto son compatibilidades que aportan los jugadores: compruébalas siempre con medidas y versiones.`, `That ${canal} has checked the part fits. “2 sites” or more means at least two different linked sites say so, but we haven't tested it. The rest are submitted by players: always check sizes and versions.`)],
         [L("¿Vendéis algo?", "Do you sell anything?"), L("No. La web es para informarse. Algunos enlaces de tienda pueden ser de afiliado y hay códigos de descuento de tiendas colaboradoras (por ejemplo AIRSOFTSP en AirsoftZone).", "No. The site is for research. Some shop links may be affiliate links and there are discount codes from partner shops (e.g. AIRSOFTSP at AirsoftZone).")],
         [L("¿Puedo citar o usar los datos?", "Can I quote or reuse the data?"), L("Sí, citando la fuente con un enlace. Hay una versión en texto para asistentes de IA (llms.txt), cada ficha en Markdown (index.md) y los datos abiertos en JSON.", "Yes, linking back as the source. There's a plain-text version for AI assistants (llms.txt), every product page in Markdown (index.md) and open data in JSON.")]
       ];
@@ -761,10 +773,24 @@
     // Resumen de lo que dicen foros y reviews, siempre con sus fuentes. No es una valoración de la web: no suma estrellas.
     const fechaLarga = (f) => new Date(f + "T12:00:00Z").toLocaleDateString(L("es-ES", "en-GB"), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     const vsDe = (p) => (CFG.votaciones || []).filter((par) => par.includes(p.id) && par.every((id) => D.porId[id]));
+    const CANAL = (CFG.canal || {}).nombre || nombreWeb;
+    const nombreConf = (c) => c.id ? D.porId[c.id].nombre : c.nombre;
+    const enlacesWeb = (f) => f.map((u) => `<a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace("www.", ""))}</a>`).join(" · ");
+    function bloqueConf(p) {
+      if (!p.conf.length && !p.noVale.length) return "";
+      const fila = (c) => `<div class="fila ref">${icono(c.id ? D.porId[c.id].categoria : "Otros accesorios")}<span class="fila-txt">${c.id ? `<a class="t" href="${href("p/" + c.id + "/")}">${esc(nombreConf(c))}</a>` : `<span class="t">${esc(c.nombre)}</span>`}
+        <span class="s">${c.nota ? esc(c.nota) + ". " : ""}${L("Lo dicen", "Listed by")}: ${enlacesWeb(c.f)}</span></span><span class="sello web">${new Set(c.f.map((u) => new URL(u).hostname)).size} ${L("webs", "sites")}</span></div>`;
+      const filas = p.conf.map(fila), VER = 8;
+      return `${filas.length ? `<h3 class="sub">${L("Confirmado en al menos 2 webs", "Confirmed by at least 2 sites")}</h3>
+        <p class="nota">${L("Dos o más webs distintas (fabricante, tiendas o guías) dicen que encajan. No significa que lo hayamos probado nosotros: mira tu versión antes de comprar.", "Two or more different sites (maker, shops or guides) say these fit. It doesn't mean we tested them: check your version before buying.")}</p>
+        <div class="lista refs">${filas.slice(0, VER).join("")}</div>${filas.length > VER ? `<details class="hoja"><summary>${L(`Ver las otras ${filas.length - VER}`, `Show the other ${filas.length - VER}`)}</summary><div class="lista refs">${filas.slice(VER).join("")}</div></details>` : ""}` : ""}
+        ${p.noVale.length ? `<h3 class="sub">${L("Ojo: esto no vale", "Careful: these don't fit")}</h3><ul class="motivos pegas no-vale">${p.noVale.map(([t, f]) => `<li>${esc(L(t[0], t[1]))} <span class="s">${enlacesWeb(f)}</span></li>`).join("")}</ul>` : ""}`;
+    }
     function bloqueWeb(p) {
       const w = p.web; if (!w) return "";
       const t = (x) => esc(L(x[0], x[1])), li = (arr, c) => `<ul class="motivos ${c || ""}">${arr.map((x) => `<li>${t(x)}</li>`).join("")}</ul>`;
       return seccion(`<span id="merece"></span>` + L(`¿Merece la pena ${esc(p.nombre)}?`, `Is the ${esc(p.nombre)} worth it?`), `<div class="op-web">
+        ${w.aa ? `<div class="op-aa"><b>${L("Opinión de", "Opinion from")} ${esc(CANAL)}</b><p>${t(w.aa)}</p></div>` : ""}
         <p class="op-web-v">${t(w.v)}</p>
         <h3>${L("Lo que más gusta", "What people like")}</h3>${li(w.si)}
         <h3>${L("Fallos y pegas", "Problems and downsides")}</h3>${li(w.no, "pegas")}
@@ -800,6 +826,8 @@
       const mig = [[CAT(p.categoria), "c/" + p.catSlug + "/"], ...(p.sistema ? [[V(p.sistema), "c/" + p.catSlug + "/" + slug(p.sistema) + "/"]] : []), [p.nombre, null]];
       const plats = p.plataformas.map(PLATN).join(", ");
       const w = p.web, tw = (x) => L(x[0], x[1]);
+      const confTxt = p.conf.length ? L(`Al menos dos webs distintas confirman que es compatible con: ${p.conf.slice(0, 8).map(nombreConf).join(", ")}.`, `At least two different sites confirm it fits: ${p.conf.slice(0, 8).map(nombreConf).join(", ")}.`)
+        + (p.noVale.length ? L(" No vale: ", " Doesn't fit: ") + p.noVale.map((x) => tw(x[0])).join(" ") : "") : "";
       const pregWeb = w ? [
         [L(`¿Merece la pena ${p.nombre}?`, `Is the ${p.nombre} worth it?`), tw(w.v)],
         [L(`¿Qué fallos o pegas tiene ${p.nombre}?`, `What problems does the ${p.nombre} have?`), w.no.map(tw).join(" ")],
@@ -807,14 +835,14 @@
       ] : [];
       const preguntas = EN ? [
         [`What do players think of the ${p.nombre}?`, n ? `It averages ${p.media.toFixed(1)} out of 5 from ${plural(n, "rating")}.${prosTop.length ? " Most liked: " + prosTop.join("; ") + "." : ""}` : ""],
-        [`What is the ${p.nombre} compatible with?`, listaCompat.length ? `Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.` : ""],
+        [`What is the ${p.nombre} compatible with?`, confTxt || listaCompat.length ? confTxt || `Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.` : ""],
         ...(p.piezasTop.length ? [[`What are the best upgrades for the ${p.nombre}?`, `According to ${plural(p.builds.length, "community build")}, the parts that work best are: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + plural(x.n, "build") + ")").join(", ")}.`]] : []),
         ...(tiendas.length ? [[`Where to buy the ${p.nombre}?`, `You can find it at ${tiendas.map((t) => t.nombre + (t.codigo ? " (code " + t.codigo + ")" : "")).join(", ")}.`]] : []),
         ...(p.ficha && (p.ficha.fps || p.ficha.julios) ? [[`How powerful is the ${p.nombre}?`, `Reference figure: ${filasFicha(p.ficha)[0][1]}. It can vary by version and country.`]] : []),
         ...(p.sistema && SIS[p.sistema] ? [[`What system does the ${p.nombre} use?`, `It's ${SIS[p.sistema]}.`]] : [])
       ] : [
         [`¿Qué opinan los jugadores de ${p.nombre}?`, n ? `Tiene una media de ${p.media.toFixed(1)} sobre 5 con ${plural(n, "opinión", "opiniones")}.${prosTop.length ? " Lo más valorado: " + prosTop.join("; ") + "." : ""}` : ""],
-        [`¿Con qué es compatible ${p.nombre}?`, listaCompat.length ? `Según su plataforma (${plats}), es compatible con ${listaCompat.join(", ")}, entre otros. Comprueba siempre medidas y versiones.` : ""],
+        [`¿Con qué es compatible ${p.nombre}?`, confTxt || listaCompat.length ? confTxt || `Según su plataforma (${plats}), es compatible con ${listaCompat.join(", ")}, entre otros. Comprueba siempre medidas y versiones.` : ""],
         ...(p.guias.some((g) => g.tipo === "fallo") ? [[`¿Qué fallos tiene ${p.nombre} y cómo se arreglan?`, p.guias.filter((g) => g.tipo === "fallo").slice(0, 3).map((g) => g.titulo + (g.solucion ? ": " + g.solucion.slice(0, 160) : "")).join(" · ")]] : []),
         ...(p.piezasTop.length ? [[`¿Qué mejoras le van bien a ${p.nombre}?`, `Según ${plural(p.builds.length, "build")} de la comunidad, las piezas que mejor funcionan son: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + plural(x.n, "build") + ")").join(", ")}.`]] : []),
         ...(tiendas.length ? [[`¿Dónde comprar ${p.nombre}?`, `Puedes buscarla en ${tiendas.map((t) => t.nombre + (t.codigo ? " (código " + t.codigo + ")" : "")).join(", ")}.`]] : []),
@@ -894,7 +922,7 @@
             ${p.builds.length ? `<div class="builds">${p.builds.slice(0, 20).map((b) => htmlBuild(b, p)).join("")}</div>` : `<p class="vacio-peq">${L("Aún no hay builds de esta réplica. ¿Cómo la tienes montada tú?", "No builds for this replica yet. How is yours set up?")}</p>`}
             <details class="hoja"><summary>${L("Compartir mi build", "Share my build")}</summary>${formBuild(p)}</details>`) : ""}
 
-          ${seccion(L("Compatible con ", "Compatible with ") + esc(p.nombre), `${p.refs.length ? `<h3 class="sub">${L("Piezas con referencia", "Parts with reference")}</h3>
+          ${seccion(L("Compatible con ", "Compatible with ") + esc(p.nombre), `${bloqueConf(p)}${p.refs.length ? `<h3 class="sub">${L("Piezas con referencia", "Parts with reference")}</h3>
             <div class="lista refs">${p.refs.slice().sort((x, y) => y.verificado - x.verificado).map(htmlRef).join("")}</div>` : ""}
             ${Object.keys(grupos).length ? Object.entries(grupos).map(([cat, m]) => `<h3 class="sub">${icono(cat, "s")} ${esc(CAT(cat))}</h3>${carrusel([...m.values()].slice(0, 12).map((x) => x.o))}`).join("") : `<p class="vacio-peq">${L("Aún no hay piezas compatibles registradas.", "No compatible parts listed yet.")}</p>`}
             <details class="hoja"><summary>${L("Proponer una pieza compatible", "Suggest a compatible part")}</summary>${formCompat(p)}</details>`)}
@@ -1286,11 +1314,13 @@
         ...filasFicha(p.ficha).map(([k, v]) => `- ${k}: ${v}`), ...(p.ficha && p.ficha.fuente ? [`- Fuente de la ficha técnica: ${p.ficha.fuente}`] : []),
         `- URL: ${absoluta("p/" + p.id + "/")}`, ""];
       if (p.web) { const w = p.web, li = (arr) => arr.map((x) => "- " + x[0]);
-        L.push(`## ¿Merece la pena ${p.nombre}?`, w.v[0], "", "### Lo que más gusta", ...li(w.si), "", "### Fallos y pegas", ...li(w.no), "", "### ¿Para quién es?", w.para[0], "", `Resumen de ${nombreWeb} a partir de foros y reviews (no son votos de la web), actualizado el ${w.fecha}. Fuentes:`, ...w.f.map(([n, u]) => `- [${n}](${u})`), ""); }
+        L.push(`## ¿Merece la pena ${p.nombre}?`, ...(w.aa ? [`Opinión de ${CANAL}: ${w.aa[0]}`, ""] : []), w.v[0], "", "### Lo que más gusta", ...li(w.si), "", "### Fallos y pegas", ...li(w.no), "", "### ¿Para quién es?", w.para[0], "", `Resumen de ${nombreWeb} a partir de foros y reviews (no son votos de la web), actualizado el ${w.fecha}. Fuentes:`, ...w.f.map(([n, u]) => `- [${n}](${u})`), ""); }
       if (p.reviews.length) L.push("## Reviews en vídeo", ...p.reviews.map((v) => `- ${video(v.url).red}${v.autor ? " · " + v.autor : ""}: ${v.url}`), "");
       if (p.opiniones.length) L.push("## Opiniones de jugadores", ...p.opiniones.slice(-20).map((o) => `- ${o.estrellas}/5${o.nivel ? " (" + o.nivel + ")" : ""}${o.pros ? ". A favor: " + o.pros : ""}${o.contras ? ". En contra: " + o.contras : ""}${o.texto ? ". " + o.texto : ""}`), "");
       if (tiendas.length) L.push("## Dónde comprar", ...tiendas.map((t) => `- ${t.nombre}${t.precio ? " · " + t.precio : ""}${t.codigo ? " · código " + t.codigo : ""}${t.nota ? " · " + t.nota : ""}${urlSegura(t.url) ? ": " + t.url : ""}`), "");
       if (p.guias.length) L.push("## Fallos, arreglos y modificaciones", ...p.guias.slice(0, 20).map((g) => `- [${g.tipo}] ${g.titulo}${g.problema ? ". Problema: " + g.problema : ""}${g.solucion ? ". Solución: " + g.solucion : ""}${g.piezas.length || g.otras.length ? ". Piezas: " + [...g.piezas.map((id) => D.porId[id].nombre), ...g.otras].join("; ") : ""}${g.video ? ". Vídeo: " + g.video : ""}`), "");
+      if (p.conf.length) L.push("## Compatibilidad confirmada en al menos 2 webs", ...p.conf.map((c) => `- ${nombreConf(c)}${c.nota ? " (" + c.nota + ")" : ""}. Fuentes: ${c.f.join(" , ")}`), "");
+      if (p.noVale.length) L.push("## No es compatible con", ...p.noVale.map(([t, f]) => `- ${t[0]} Fuentes: ${f.join(" , ")}`), "");
       if (p.refs.length) L.push("## Piezas compatibles con referencia", ...p.refs.map((r) => `- ${r.id ? D.porId[r.id].nombre : r.marca + " " + r.nombre}${r.referencia ? " · ref. " + r.referencia : ""}${r.encaje ? " · " + r.encaje : ""}${r.verificado ? " · comprobado por " + nombreWeb : ""}`), "");
       if (p.piezasTop.length) L.push("## Piezas que más funcionan (según las builds de la comunidad)", ...p.piezasTop.slice(0, 10).map(({ id, n }) => `- ${D.porId[id].nombre}: en ${plural(n, "build")} · ${absoluta("p/" + id + "/")}`), "");
       if (p.builds.length) L.push("## Builds de la comunidad", ...p.builds.slice(0, 20).map((b) => `- ${b.nombre}${b.rol ? " (" + b.rol + ")" : ""}${b.fps ? " · " + b.fps + " FPS" : ""}${b.julios ? " · " + b.julios + " J" : ""}${b.utiles ? " · " + plural(b.utiles, "voto «me sirvió»", "votos «me sirvió»") : ""}: ${b.piezas.map((id) => D.porId[id].nombre).join(", ")}${b.nota ? ". " + b.nota : ""}`), "");

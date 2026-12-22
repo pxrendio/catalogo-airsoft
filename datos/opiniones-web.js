@@ -3,6 +3,7 @@
 //  Resúmenes escritos por nosotros a partir de foros y reviews que hemos leído enteros.
 //  NO son votos ni reseñas de la web: no suman estrellas ni salen como valoración en Google.
 //  Reglas: solo lo que diga una fuente enlazada, con nuestras palabras; si hay poca información, decirlo.
+//  aa: opinión propia de Aprende Airsoft (opcional, con sus palabras)
 //  id → { fecha, v: veredicto, si: gusta, no: fallos y pegas, para: para quién, f: [[nombre, url]] }
 //  Cada texto va como [español, inglés].
 // ===================================================================
@@ -10,6 +11,7 @@
   const F = "https://airsoft-forums.uk/threads/", foro = "Airsoft Forums UK";
   window.OPINIONES_WEB = {
     "novritsch-ssp28": { fecha: "2026-12-22",
+      aa: ["Me ha ido muy bien y estoy súper contento con ella. El hop-up se regula desde arriba con una llave y levanta las bolas sin problema. También la he probado con HPA y cargadores de MP5, y va genial.", "It has worked really well for me and I'm very happy with it. The hop-up is adjusted from the top with a key and lifts BBs with no trouble. I've also run it on HPA with MP5 magazines, and it works great."],
       v: ["Impresiona a quien la prueba, pero en el foro que hemos leído la comparan con la AAP-01, que hace casi lo mismo. Todavía hay muy pocas opiniones independientes, así que la tuya cuenta mucho.",
         "It impresses people who try it, but the forum thread we read compares it with the AAP-01, which does nearly the same job. Independent opinions are still scarce, so yours really counts."],
       si: [["Un jugador que la probó en su campo, con la culata plegable, salió muy impresionado.", "A player who tried one at their local field, with the folding stock, came away very impressed."]],
@@ -80,6 +82,7 @@
       f: [[foro + ": ¿me compro otra VSR-10? (2025)", F + "should-i-buy-another-tm-vsr10-g-spec.53392/"], [foro + ": G-Spec o normal (2018)", F + "g-spec-or-standard-vsr-10.38809/"], [foro + ": análisis de la plataforma (2014)", F + "tokyo-marui-vsr-10-platform-review.17537/"]] },
 
     "akriva-t56": { fecha: "2026-12-22",
+      aa: ["Me parece más para recreadores que para jugar, por lo que pesa: el conjunto son casi 4 kilos. Aun así es GBB y mola un montón.", "I see it more for reenactors than for playing because of the weight: nearly 4 kilos all in. Even so, it is a GBB and it is really cool."],
       v: ["Por fuera convence a casi todos; por dentro genera dudas porque la marca es nueva y usa cargadores propios. Ojo: en el foro opinan sobre todo por fotos y vídeos, no por haberla tenido.",
         "Nearly everyone likes the outside; the inside raises doubts because the brand is new and uses its own magazines. Note: the forum is mostly judging photos and videos, not guns they own."],
       si: [["El acabado exterior y los detalles gustan mucho.", "The exterior finish and details are very well liked."],
@@ -126,6 +129,7 @@
       f: [[foro + ": opiniones sinceras de la 416 A5 (2024)", F + "umarex-hk416-a5-aeg-honest-opinions.52098/"], [foro + ": poner un gearbox Gate EON (2025)", F + "help-hk416-a5-aeg.53941/"]] },
 
     "g-g-sr25-s-e2-apc-m-lok": { fecha: "2026-12-22",
+      aa: ["Es divertida y dispara bastante rápido, aunque es larga y la mía solo tiene semi. Lo peor es que no he encontrado cargadores. Aún tengo que aprender a usarla: en la partida que he jugado, con la óptica, me costó.", "It's fun and shoots quite fast, although it's long and mine is semi only. The worst part is that I haven't found magazines. I still have to learn to use it: in the one game I've played with it, with the optic, I struggled."],
       v: ["Buena base de DMR con gearbox V2, para la que hay muchas piezas. El punto delicado son los cargadores y el hop-up, que son propios de G&G. En foros se habla de la SR25 de G&G en general, no solo de esta versión.",
         "A good DMR base with a V2 gearbox, which has plenty of parts. The delicate point is the magazines and hop-up, which are G&G's own. Forums talk about the G&G SR25 in general, not just this version."],
       si: [["Lleva gearbox V2, más fácil de mejorar que el V2.5 largo de otras SR25.", "It uses a V2 gearbox, easier to upgrade than the longer V2.5 in other SR25s."],
@@ -183,6 +187,53 @@
         ["A un usuario se le paró tras una doble alimentación; otro, con el mismo aviso, encontró tres dientes rotos en un engranaje.", "One user's stopped after a double feed; another, with the same warning, found three sheared gear teeth."],
         ["Las miras de serie quedan bajas; un punto rojo lo soluciona.", "The stock sights sit low; a red dot solves it."]],
       para: ["Quien juega en corto y quiere respuesta rápida de gatillo sin tocar nada.", "Close-quarters players who want a quick trigger without modifying anything."],
-      f: [[foro + ": ¿Scorpion EVO o Vector? (2018)", F + "cz-scorpion-evo-3-a1-or-krytac-kriss-vector.37656/"], [foro + ": Scorpion que deja de disparar (2017)", F + "asg-scorpion-not-working.32136/"], ["Gun Mart: review de la versión carabina (2017)", "https://www.gunmart.net/gun-reviews/airsoft-guns/bb-guns/asg-evo-3a1"]] }
+      f: [[foro + ": ¿Scorpion EVO o Vector? (2018)", F + "cz-scorpion-evo-3-a1-or-krytac-kriss-vector.37656/"], [foro + ": Scorpion que deja de disparar (2017)", F + "asg-scorpion-not-working.32136/"], ["Gun Mart: review de la versión carabina (2017)", "https://www.gunmart.net/gun-reviews/airsoft-guns/bb-guns/asg-evo-3a1"]] },
+
+    "tokyo-marui-mk23-socom": { fecha: "2026-12-22",
+      v: ["Sí, si buscas una pistola silenciosa y precisa: en los hilos que hemos leído es de las más queridas, y de serie ya cumple. Las pegas son el gatillo y los cargadores.",
+        "Yes, if you want a quiet, accurate pistol: it's among the best loved in the threads we read, and it performs well as it comes. The downsides are the trigger and the magazines."],
+      si: [["Es muy silenciosa con el silenciador puesto: un jugador cuenta que en partidas nocturnas no sabían de dónde les disparaba.", "Very quiet with the suppressor on: one player says opponents in a night game couldn't tell where the shots came from."],
+        ["Varios dueños dicen que de serie no necesita nada.", "Several owners say it needs nothing out of the box."],
+        ["Con un hop-up TDC y goma nueva, dos usuarios hablan de unos 50–60 m.", "With a TDC hop-up and a new rubber, two users quote around 50–60 m."]],
+      no: [["De serie, regular el hop-up es engorroso: hay que quitar la corredera. El TDC lo soluciona.", "Adjusting the stock hop-up is fiddly: the slide has to come off. A TDC mod fixes it."],
+        ["A algunos se les estropean o les pierden gas los cargadores; otros prefieren los de ASG.", "Some owners' magazines fail or leak; others prefer ASG ones."],
+        ["El láser y linterna que trae es casi decorativo, según varios usuarios.", "Several users call the included light and laser unit little more than decoration."]],
+      para: ["Secundaria de francotirador y quien juega al sigilo.", "Sniper's sidearm and players who like stealth."],
+      f: [[foro + ": review de un dueño", F + "tm-mk23-socom.3816/"], [foro + ": qué le habéis cambiado a la MK23", F + "tm-mk23-what-have-you-done-to-yours.34386/"], [foro + ": MK23 de ASG, de Marui o SSX23", F + "asg-mk-23-vs-tm-mk-23-vs-ssx23.51481/"]] },
+
+    "tokyo-marui-m4a1-mws-gbbr": { fecha: "2026-12-22",
+      v: ["Sí, si quieres un M4 de gas fiable y con buen acabado. En los hilos que hemos leído gusta mucho; la pega es que el retroceso es flojo y con frío hay que cuidar el gas.",
+        "Yes, if you want a reliable, well-finished gas M4. It's well liked in the threads we read; the catch is soft recoil and needing care with gas in the cold."],
+      si: [["El acabado Cerakote aguanta muy bien: un dueño con dos no tenía ni un arañazo tras más de un año.", "The Cerakote finish holds up very well: an owner of two had no scratches after more than a year."],
+        ["La goma de hop-up de serie basta para casi todo, según ese mismo dueño.", "The stock hop-up rubber is enough for almost everything, according to that same owner."],
+        ["Varios lo usan en invierno con gas más potente y los cargadores cerca del cuerpo.", "Several run it in winter with stronger gas and magazines kept close to the body."]],
+      no: [["Un usuario describe el retroceso como flojo.", "One user describes the recoil as weak."],
+        ["Los cargadores son duros de llenar de bolas.", "The magazines are stiff to load with BBs."],
+        ["De serie levanta hasta 0,28–0,30 g; para más peso hay que cambiar el tope del hop-up.", "It lifts up to 0.28–0.30 g as it comes; heavier BBs need a different hop-up nub."],
+        ["No todos los cañones «para MWS» encajan: a un dueño uno no le entró bien.", "Not every barrel sold “for MWS” fits: one owner's didn't go in properly."]],
+      para: ["Quien quiere gas para jugar de verdad y no solo para tirar en casa.", "Players who want a gas rifle to actually skirmish with, not just plink at home."],
+      f: [[foro + ": hilo de la MWS", F + "the-tm-mws-thread.37591/"], [foro + ": la MWS en invierno", F + "tm-mws-a-uk-winter-experience.55121/"]] },
+
+    "silverback-tac-41": { fecha: "2026-12-22",
+      v: ["Sí: quien la ha usado dice que solo con cambiar el muelle ya está lista para jugar. Ojo, hemos podido leer pocas opiniones completas.",
+        "Yes: those who have used it say a spring change is all it needs to be game-ready. Note that we could only read a few full opinions."],
+      si: [["El hop-up va por clics numerados, así que apuntas el número de cada peso y vuelves a él.", "The hop-up has numbered clicks, so you note the setting for each BB weight and go back to it."],
+        ["El cerrojo es corto y suave, y se saca fácil para cambiar el muelle.", "The bolt pull is short and smooth, and it comes out easily for spring changes."],
+        ["Un jugador acertaba a blancos del tamaño de una cabeza a unos 50 m con 0,43 g.", "One player was hitting head-sized targets at about 50 m with 0.43 g."]],
+      no: [["La rampa guarda unas 20 bolas: hay que llenarla antes de jugar y vaciarla al acabar.", "The feed ramp holds about 20 BBs: it has to be primed before play and emptied afterwards."],
+        ["Otro comprador también dice que la rampa y los cargadores dan algo de guerra.", "Another buyer also finds the feed ramp and magazines a bit of a pain."],
+        ["No trae anillas para la correa: hay que comprar enganches QD.", "It has no sling mounts: you need to buy QD ones."]],
+      para: ["Quien quiere un francotirador moderno sin montarlo pieza a pieza.", "Players who want a modern sniper rifle without building it part by part."],
+      f: [[foro + ": un día de juego con la TAC-41", F + "the-silverback-tac-41-challenge-is-it-a-youtube-grade-sniper-out-of-the-box.48857/"], ["Reviews.io: opinión de un comprador de la TAC-41P", "https://www.reviews.io/product-reviews/store/ampedairsoft/SBA-BLT-30OD"]] },
+
+    "g-g-arp-9": { fecha: "2026-12-22",
+      v: ["Sí para jugar en corto: es ligera, rápida y bien rematada. Cuenta con dos gastos casi seguros: cargadores midcap o de tambor, y más hueco para la batería.",
+        "Yes for close quarters: it's light, quick and well put together. Budget for two likely extras: midcap or drum magazines, and more battery space."],
+      si: [["Los compradores destacan la cadencia, la respuesta del gatillo y que no tiene holguras.", "Buyers highlight the rate of fire, the trigger response and the lack of wobble."],
+        ["Pesa poco y se encara bien, así que sirve de principal en interiores.", "It's light and shoulders well, so it works as an indoor primary."]],
+      no: [["Los hicap alimentan mal: a un dueño le fallaba a las 7 bolas y a otro le pasaba lo mismo con sus cinco cargadores.", "Hi-caps feed poorly: one owner's stopped after 7 BBs and another saw the same issue with his five magazines."],
+        ["El hueco de la batería es pequeño: una LiPo de 11,1 V entra muy justa o deja cables fuera, y se vende un extensor.", "Battery space is small: an 11.1 V LiPo is a very tight fit or leaves wires outside, and an extender is sold."]],
+      para: ["Quien juega CQB y quiere una eléctrica compacta con buen gatillo de serie.", "CQB players who want a compact electric gun with a good trigger as it comes."],
+      f: [[foro + ": cargadores que no alimentan", F + "arp-9-magazine-not-feeding-properly.52806/"], [foro + ": baterías para la ARP9", F + "arp9-batteries.45041/"], ["Replica Airguns: opiniones de compradores", "https://www.replicaairguns.ca/gg-arp-9-electronic-trigger-airsoft-rifle/reviews"]] }
   };
 })();

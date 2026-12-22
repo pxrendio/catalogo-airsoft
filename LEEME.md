@@ -58,7 +58,8 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 
 ## Inglés y español
 - Español en `/`, inglés en `/en/` (mismas rutas). Cada página enlaza su versión en el otro idioma (botón ES/EN arriba, `hreflang` y sitemap con alternativas).
-- **¿Merece la pena? (lo que se dice en internet):** los resúmenes con fuentes están en `datos/opiniones-web.js`. Para añadir otra réplica copia una entrada, cambia el id y escribe solo lo que digan las fuentes enlazadas. No cuentan como votos ni estrellas.
+- **¿Merece la pena? (lo que se dice en internet):** los resúmenes con fuentes están en `datos/opiniones-web.js`. Para añadir otra réplica copia una entrada, cambia el id y escribe solo lo que digan las fuentes enlazadas. No cuentan como votos ni estrellas. La opinión de Aprende Airsoft va en el campo `aa`.
+- **Compatibilidades confirmadas en 2 webs:** están en `datos/compatibles-web.js`. Cada pieza de `si` necesita enlaces de dos webs distintas que nombren esa réplica; si falta una, `node generar.js` se para. En `no` va lo que no encaja. «Comprobado» sigue siendo solo lo que habéis probado vosotros.
 - Las traducciones del catálogo base están en `datos/ingles.js`. Si añades un producto a `datos/catalogo.js`, pon su traducción ahí (si no, en inglés sale el texto en español).
 
 ## Dominio propio (reviewairsoft.com)

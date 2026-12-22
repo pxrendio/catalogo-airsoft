@@ -151,7 +151,7 @@
     [S, "Cyma", "Thompson M1A1", "AEG", ["aeg"], "Clásico de la Segunda Guerra Mundial."],
     [S, "Tokyo Marui", "MP5K HC", "AEG", ["aeg", "mp5-aeg"], "MP5K de alta cadencia."],
     // ---- DMR y francotirador ----
-    [D, "Novritsch", "SSG24", "Muelle", ["vsr10", "hopup-vsr", "rail-picatinny"], "Francotirador de muelle basado en VSR."],
+    [D, "Novritsch", "SSG24", "Muelle", ["rail-picatinny"], "Francotirador de muelle que comparte piezas con el Modify MOD24."],
     [D, "Novritsch", "SSG10 A3", "Muelle", ["vsr10", "hopup-vsr", "rail-picatinny"], "VSR de Novritsch."],
     [D, "G&G", "GR25 SPR", "AEG", ["aeg", "sr25-gg", "hopup-aeg", "rail-picatinny"], "DMR eléctrico de la familia SR25 con cañón largo."],
     [D, "G&G", "SSG-1", "AEG", ["aeg", "hopup-aeg", "rail-picatinny"], "Fusil de francotirador eléctrico de G&G."],
