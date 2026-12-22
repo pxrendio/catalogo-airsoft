@@ -58,6 +58,7 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 
 ## Inglés y español
 - Español en `/`, inglés en `/en/` (mismas rutas). Cada página enlaza su versión en el otro idioma (botón ES/EN arriba, `hreflang` y sitemap con alternativas).
+- **¿Merece la pena? (lo que se dice en internet):** los resúmenes con fuentes están en `datos/opiniones-web.js`. Para añadir otra réplica copia una entrada, cambia el id y escribe solo lo que digan las fuentes enlazadas. No cuentan como votos ni estrellas.
 - Las traducciones del catálogo base están en `datos/ingles.js`. Si añades un producto a `datos/catalogo.js`, pon su traducción ahí (si no, en inglés sale el texto en español).
 
 ## Dominio propio (reviewairsoft.com)

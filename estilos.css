@@ -541,3 +541,11 @@ html.claro .conf-marca { color: #000; opacity: .35; }
 .editor-promo { margin-top: 8px; }
 .editor-promo .enlace-repo { color: #fff; opacity: .75; font-size: 14px; text-decoration: underline; margin-top: 4px; justify-self: start; }
 .captura { display: block; width: 100%; height: auto; margin-top: 14px; border-radius: var(--r); box-shadow: var(--sombra); }
+/* resumen de foros y reviews */
+.op-web { background: var(--celda); border-radius: var(--r); padding: 16px; }
+.op-web .motivos { font-size: 15px; gap: 8px; }
+.motivos.pegas li::before { content: '− '; color: var(--rojo); }
+.op-web h3 { font-size: 17px; margin: 16px 0 6px; }
+.op-web p { margin: 0 0 10px; } .op-web-v { font-size: 17px; }
+.op-web .pill { max-width: 100%; white-space: normal; text-align: center; }
+.op-web .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }

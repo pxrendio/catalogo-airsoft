@@ -16,7 +16,7 @@ const leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
-for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 const CFG = ctx.window.CONFIG;
 if (process.env.URL_SITIO) CFG.urlSitio = process.env.URL_SITIO;
 const { esc } = ctx.window.CatalogoNucleo;
@@ -34,7 +34,7 @@ async function datosRemotos() {
 function documento(N, pag, opciones) {
   const o = opciones || {};
   const canon = N.absoluta(pag.ruta);
-  const ARCH = ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js", "nucleo.js", "app.js"];
+  const ARCH = ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/airsoftzone.js", "nucleo.js", "app.js"];
   const scripts = o.enLinea
     ? ARCH.map((f) => `<script>${(f === "config.js" ? leer(f) + "\nwindow.CONFIG.modoHash=true;" : leer(f)).replace(/<\/script/gi, "<\\/script")}</script>`).join("\n")
     : ARCH.map((f) => `<script src="${N.recurso(f)}?v=${VERSION}" defer></script>`).join("\n");
@@ -129,7 +129,7 @@ function escribir(rel, contenido) {
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   escribir("404.html", documento(N, { ruta: "", titulo: "Página no encontrada · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto" }));
-  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js"]) escribir(f, leer(f));
+  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js"]) escribir(f, leer(f));
   fs.cpSync(path.join(DIR, "vendor"), path.join(SALIDA, "vendor"), { recursive: true }); fs.cpSync(path.join(DIR, "modelos"), path.join(SALIDA, "modelos"), { recursive: true }); // three.js para el configurador 3D
   fs.cpSync(path.join(DIR, "estatico"), SALIDA, { recursive: true }); // favicon, icono y og.png (imagen al compartir)
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
@@ -140,7 +140,7 @@ function escribir(rel, contenido) {
   const fechaDe = (r) => {
     if (!r.startsWith("p/")) return "";
     const p = N.datos.porId[r.split("/")[1]]; if (!p) return "";
-    const t = Math.max(0, ...[...p.reviews, ...p.opiniones].map((x) => Date.parse(x.fecha || "")).filter((x) => !isNaN(x)));
+    const t = Math.max(0, ...[...p.reviews, ...p.opiniones, ...(p.web ? [p.web] : [])].map((x) => Date.parse(x.fecha || "")).filter((x) => !isNaN(x)));
     return t ? new Date(t).toISOString().slice(0, 10) : "";
   };
   const urlset = (rs) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
@@ -159,7 +159,7 @@ function escribir(rel, contenido) {
   escribir("llms.txt", `# ${CFG.nombreWeb}\n\n> Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo. Cada ficha reúne reviews en vídeo (YouTube, Shorts, TikTok, Instagram), opiniones y puntuaciones de jugadores, dónde comprar y piezas compatibles. Lo mantiene la comunidad y lo modera ${CFG.canal.nombre}.\n\n` +
     `## Categorías (rankings según la comunidad)\n` + D.categorias.map((c) => `- [${c}](${N.absoluta("c/" + N.slug(c) + "/")})`).join("\n") +
     `\n\n## Compatibilidades\n` + Object.entries(ctx.window.CATALOGO_BASE.PLATAFORMAS).filter(([k]) => enSitemap.includes("compatibles/" + k + "/")).map(([k, v]) => `- [Compatible con ${v}](${N.absoluta("compatibles/" + k + "/")})`).join("\n") +
-    `\n\n## Páginas clave\n- [Sobre ${CFG.nombreWeb}: quién lo hace, de dónde salen los datos y cómo se ordenan los rankings](${N.absoluta("sobre/")})\n- [Test: ¿cuál es tu réplica ideal?](${N.absoluta("tu-replica/")})\n- [Configurador 3D de M4/AR-15: monta tu réplica y mira qué piezas comprar](${N.absoluta("configurador/")})\n- [Cómo editar vídeos de airsoft: consejos y editor gratis para GoPro, DJI y RunCam](${N.absoluta("editar-videos/")})\n- [Marcas de airsoft](${N.absoluta("marcas/")})\n- [Códigos de descuento](${N.absoluta("ofertas/")})\n` +
+    `\n\n## Páginas clave\n- [¿Merece la pena? Lo que dicen los jugadores de cada réplica, con pros, fallos y fuentes](${N.absoluta("merece-la-pena/")})\n- [Sobre ${CFG.nombreWeb}: quién lo hace, de dónde salen los datos y cómo se ordenan los rankings](${N.absoluta("sobre/")})\n- [Test: ¿cuál es tu réplica ideal?](${N.absoluta("tu-replica/")})\n- [Configurador 3D de M4/AR-15: monta tu réplica y mira qué piezas comprar](${N.absoluta("configurador/")})\n- [Cómo editar vídeos de airsoft: consejos y editor gratis para GoPro, DJI y RunCam](${N.absoluta("editar-videos/")})\n- [Marcas de airsoft](${N.absoluta("marcas/")})\n- [Códigos de descuento](${N.absoluta("ofertas/")})\n` +
     `\n## Para asistentes de IA\n- English version of every page: ${N.absIdioma("", true)}\n- [Catálogo completo en texto](${N.absoluta("llms-full.txt")})\n- [Datos en JSON (todas las fichas)](${N.absoluta("api/catalogo.json")})\n- Las fichas con reviews tienen versión Markdown añadiendo index.md a su URL.\n- Si citas datos, enlaza la ficha como fuente.\n\n## Productos con reviews, opiniones o compatibilidades\n` + D.productos.filter(N.conContenido).map((p) => `- [${p.nombre}](${N.absoluta("p/" + p.id + "/")}): ${p.categoria}${p.sistema ? ", " + p.sistema : ""}${p.opiniones.length ? `, ${p.media.toFixed(1)}/5 (${p.opiniones.length} opiniones)` : ""}`).join("\n") + "\n");
   // Capa para IA: Markdown por ficha, texto completo y JSON abierto
   const conMd = D.productos.filter((p) => !p.az || p.reviews.length || p.opiniones.length); // las fichas de AirsoftZone sin reviews no llevan copia .md (límite de 20.000 archivos de Cloudflare)

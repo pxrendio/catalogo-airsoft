@@ -145,7 +145,7 @@
     "we-m4-open-bolt-gbbr": [null, "Budget gas M4."],
     "ghk-cargador-ak-gbbr": ["AK GBBR magazine", "Gas magazine for GHK AKs."],
     "tokyo-marui-cargador-m4-mws": ["M4 MWS magazine", "Gas magazine for the M4 GBBR."],
-    "tokyo-marui-mp5a5-next-gen": [null, "Recoil Shock MP5."],
+    "tokyo-marui-mp5a5-next-gen": [null, "Recoil Shock MP5. It uses its own magazines, not those of other electric MP5s."],
     "jing-gong-jg-mp5a4": [null, "Budget MP5."],
     "cyma-cm-041-mp5": [null, "Budget metal MP5."],
     "vfc-umarex-hk-mp5a5": [null, "Licensed MP5."],

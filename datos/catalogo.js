@@ -131,7 +131,7 @@
     [C, "GHK", "Cargador AK GBBR", "GBB", [], "Cargador de gas para AK GHK."],
     [C, "Tokyo Marui", "Cargador M4 MWS", "GBB", ["m4-gbbr"], "Cargador de gas para M4 GBBR."],
     // ---- Subfusiles ----
-    [S, "Tokyo Marui", "MP5A5 Next Gen", "AEG", ["aeg", "mp5-aeg"], "MP5 Recoil Shock."],
+    [S, "Tokyo Marui", "MP5A5 Next Gen", "AEG", ["aeg"], "MP5 Recoil Shock. Usa cargadores propios, no los de otras MP5 eléctricas."],
     [S, "Jing Gong (JG)", "MP5A4", "AEG", ["aeg", "mp5-aeg", "gearbox-v2", "hopup-aeg"], "MP5 económico."],
     [S, "Cyma", "CM.041 MP5", "AEG", ["aeg", "mp5-aeg", "gearbox-v2", "hopup-aeg"], "MP5 económico de metal."],
     [S, "VFC / Umarex", "HK MP5A5", "AEG", ["aeg", "mp5-aeg", "gearbox-v2", "hopup-aeg"], "MP5 licenciado."],

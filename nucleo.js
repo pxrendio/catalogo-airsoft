@@ -51,7 +51,7 @@
     const PLAT = BASE.PLATAFORMAS;
     const nombreWeb = CFG.nombreWeb || "Catálogo Airsoft";
     // ---------- idioma: español en "/", inglés en "/en/" ----------
-    const EN = CFG.idioma === "en", X = raiz.CATALOGO_EN || {};
+    const EN = CFG.idioma === "en", X = raiz.CATALOGO_EN || {}, OPW = raiz.OPINIONES_WEB || {};
     const L = (es, en) => EN ? en : es;
     const V = (v) => (EN && X.VAL && X.VAL[v]) || v; // valor suelto (sistema, material, color, marca)
     const CAT = (c) => (EN && X.CAT && X.CAT[c]) || c;
@@ -72,7 +72,7 @@
     // ¿La ficha tiene contenido propio? (review, opinión, compatibilidad, guía o build de la comunidad, o la creamos nosotros).
     // Las fichas que solo traen datos de tienda (AirsoftZone) no se indexan hasta que lo tengan: evita miles de páginas
     // casi iguales a la de la tienda, que en un dominio nuevo restan calidad a todo el sitio. CONFIG.indexarFichasVacias = true lo desactiva.
-    const conContenido = (p) => CFG.indexarFichasVacias === true || !p.az || !!(p.reviews.length || p.opiniones.length || p.compat.length || (p.refs || []).length || (p.guias || []).length || (p.builds || []).length);
+    const conContenido = (p) => CFG.indexarFichasVacias === true || !p.az || !!(p.reviews.length || p.opiniones.length || p.web || p.compat.length || (p.refs || []).length || (p.guias || []).length || (p.builds || []).length);
     function descAuto(p) {
       const f = p.ficha || {}, d = [];
       if (f.arma) d.push(L("plataforma ", "platform ") + f.arma);
@@ -232,6 +232,7 @@
         p.texto = norm([...p.refs.map((x) => x.referencia + " " + x.nombre + " " + x.marca), p.marca, p.modelo, p.categoria, p.sistema, p.material, p.color, p.descripcion, ...p.plataformas.map((x) => PLAT[x] || x), ...enTxt, ...extraEn,
           ...(X.VAL ? valores(p.material + "/" + p.color).map((v) => X.VAL[v]) : [])].filter(Boolean).join(" "));
         p.modeloOrig = p.modelo;
+        p.web = OPW[p.id] || null; // resumen con fuentes de datos/opiniones-web.js
         if (EN && t) { if (t[0]) p.modelo = t[0]; if (t[1]) p.descripcion = t[1]; }
         p.nombre = (p.marca === "VARIOS" ? p.modelo : V(p.marca) + " " + p.modelo).trim(); // «Varios» no es una marca: no se pone delante
       });
@@ -635,7 +636,7 @@
       if (!pares.length) return "";
       const ps = pares[Math.floor((Date.now() / 864e5 + 3) / 7) % pares.length].slice().sort((a, b) => (a.id < b.id ? -1 : 1));
       return bloqueVoto(claveVs(ps[0].id, ps[1].id), ps.map((p) => [p.id, p.nombre]), L("Votación de la semana: ¿cuál elegirías?", "Vote of the week: which one would you pick?"),
-        `<a href="${href("comparar/")}?ids=${ps.map((p) => encodeURIComponent(p.id)).join(",")}">${L("Comparar las dos", "Compare both")}</a>`);
+        `<a href="${href("vs/" + claveVs(ps[0].id, ps[1].id) + "/")}">${L("Comparar las dos", "Compare both")}</a>`);
     }
 
     function pagInicio(q, orden) {
@@ -654,6 +655,7 @@
           <a class="promo test-promo" href="${href("configurador/")}"><span class="promo-t">${L("Configurador 3D de M4", "M4 3D configurator")}</span><span>${L("Monta tu M4 con mira, culata, bocacha y linterna, y mira qué piezas comprar.", "Build your M4 with optic, stock, muzzle and light, and see which parts to buy.")}</span></a>
           <a class="promo test-promo" href="${href("editar-videos/")}"><span class="promo-t">${L("¿Grabas tus partidas?", "Do you film your games?")}</span><span>${L("Consejos para editar tus vídeos de airsoft y nuestro editor gratis para GoPro, DJI y RunCam.", "Tips to edit your airsoft videos and our free editor for GoPro, DJI and RunCam.")}</span></a>
           <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
+          <a class="promo test-promo" href="${href("merece-la-pena/")}"><span class="promo-t">${L("¿Merece la pena?", "Is it worth it?")}</span><span>${L("Qué gusta y qué falla de cada réplica según los jugadores. Entra y di si estás de acuerdo.", "What players like and what fails on each replica. Go in and say if you agree.")}</span></a>
           ${conReview.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conReview)) : ""}
           <p class="mas-enlaces"><a href="${href("marcas/")}">${L("Marcas", "Brands")}</a> · <a href="${href("colabora/")}">${L("¿Haces reviews o tienes tienda? Colabora", "Make reviews or run a shop? Contribute")}</a></p>`,
         jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "WebSite", name: nombreWeb, url: absoluta(""), inLanguage: L("es-ES", "en"), publisher: { "@id": absIdioma("", false) + "#organizacion" },
@@ -756,6 +758,32 @@
       return r.map(([k, v]) => [k, String(v)]);
     }
 
+    // Resumen de lo que dicen foros y reviews, siempre con sus fuentes. No es una valoración de la web: no suma estrellas.
+    const fechaLarga = (f) => new Date(f + "T12:00:00Z").toLocaleDateString(L("es-ES", "en-GB"), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const vsDe = (p) => (CFG.votaciones || []).filter((par) => par.includes(p.id) && par.every((id) => D.porId[id]));
+    function bloqueWeb(p) {
+      const w = p.web; if (!w) return "";
+      const t = (x) => esc(L(x[0], x[1])), li = (arr, c) => `<ul class="motivos ${c || ""}">${arr.map((x) => `<li>${t(x)}</li>`).join("")}</ul>`;
+      return seccion(`<span id="merece"></span>` + L(`¿Merece la pena ${esc(p.nombre)}?`, `Is the ${esc(p.nombre)} worth it?`), `<div class="op-web">
+        <p class="op-web-v">${t(w.v)}</p>
+        <h3>${L("Lo que más gusta", "What people like")}</h3>${li(w.si)}
+        <h3>${L("Fallos y pegas", "Problems and downsides")}</h3>${li(w.no, "pegas")}
+        <h3>${L("¿Para quién es?", "Who is it for?")}</h3><p>${t(w.para)}</p>
+        <p class="s">${L("Resumen nuestro de lo que cuentan jugadores en internet, no son votos de esta web. Actualizado el", "Our own summary of what players say online, not votes from this site. Updated on")} <time datetime="${esc(w.fecha)}">${fechaLarga(w.fecha)}</time>. ${L("Fuentes", "Sources")}: ${w.f.map(([n, u]) => `<a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(L(n, new URL(u).hostname.replace("www.", "") + (/\(\d{4}[^)]*\)$/.test(n) ? " " + n.match(/\([^(]*\)$/)[0] : "")))}</a>`).join(" · ")}</p>
+        <p class="acciones"><a class="pill grande" href="#opinar">${L("¿La tienes? Da tu opinión", "Own one? Share your opinion")}</a>${vsDe(p).map((par) => { const o = D.porId[par.find((id) => id !== p.id)];
+          return `<a class="pill grande gris" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${L("Comparar con", "Compare with")} ${esc(o.nombre)}</a>`; }).join("")}</p></div>`);
+    }
+    function pagMerece() {
+      const ps = D.productos.filter((p) => p.web), nombre = L("¿Merece la pena?", "Is it worth it?"), anyo = new Date().getFullYear();
+      return { ruta: "merece-la-pena/", indexar: true,
+        titulo: L(`¿Qué réplica de airsoft merece la pena? Opiniones y fallos (${anyo})`, `Which airsoft replicas are worth it? Opinions and problems (${anyo})`),
+        descripcion: L(`Lo que dicen los jugadores de ${ps.length} réplicas de airsoft: qué gusta, qué falla y para quién es cada una. Resumen con fuentes, y puedes votar.`, `What players say about ${ps.length} airsoft replicas: what they like, what fails and who each one is for. Sourced summaries, and you can vote.`),
+        jsonld: [migasLd([[nombre, null]], "merece-la-pena/"), { "@context": "https://schema.org", "@type": "ItemList", name: nombre, itemListElement: ps.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) }],
+        html: `${migas([[nombre, null]])}<header class="titular"><h1>${L("¿Qué réplica de airsoft merece la pena?", "Which airsoft replicas are worth it?")}</h1></header>
+          <p class="lead">${L("Hemos leído foros y reviews y resumimos qué gusta y qué falla de cada réplica, con enlace a las fuentes. ¿No estás de acuerdo? Entra y vota.", "We read forums and reviews and sum up what people like and what fails on each replica, with links to the sources. Disagree? Go in and vote.")}</p>
+          ${[...new Set(ps.map((p) => p.categoria))].map((c) => seccion(esc(CAT(c)), `<div class="lista guia">${ps.filter((p) => p.categoria === c).map((p) => `<a class="fila" href="${href("p/" + p.id + "/")}">${icono(c)}<span class="fila-txt"><span class="t">${esc(p.nombre)}</span><span class="s">${esc(L(...p.web.v))}</span></span><span class="chev">›</span></a>`).join("")}</div>`)).join("")}` };
+    }
+
     function pagProducto(id) {
       const p = D.porId[id]; if (!p) return null;
       const n = p.opiniones.length;
@@ -771,6 +799,12 @@
       const prosTop = p.opiniones.map((o) => o.pros).filter(Boolean).slice(-2);
       const mig = [[CAT(p.categoria), "c/" + p.catSlug + "/"], ...(p.sistema ? [[V(p.sistema), "c/" + p.catSlug + "/" + slug(p.sistema) + "/"]] : []), [p.nombre, null]];
       const plats = p.plataformas.map(PLATN).join(", ");
+      const w = p.web, tw = (x) => L(x[0], x[1]);
+      const pregWeb = w ? [
+        [L(`¿Merece la pena ${p.nombre}?`, `Is the ${p.nombre} worth it?`), tw(w.v)],
+        [L(`¿Qué fallos o pegas tiene ${p.nombre}?`, `What problems does the ${p.nombre} have?`), w.no.map(tw).join(" ")],
+        [L(`¿Para quién es ${p.nombre}?`, `Who is the ${p.nombre} for?`), tw(w.para)]
+      ] : [];
       const preguntas = EN ? [
         [`What do players think of the ${p.nombre}?`, n ? `It averages ${p.media.toFixed(1)} out of 5 from ${plural(n, "rating")}.${prosTop.length ? " Most liked: " + prosTop.join("; ") + "." : ""}` : ""],
         [`What is the ${p.nombre} compatible with?`, listaCompat.length ? `Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.` : ""],
@@ -790,7 +824,8 @@
       const desc = (EN
         ? `${p.nombre}: ${n ? `${p.media.toFixed(1)}★ from ${plural(n, "rating")}, ` : ""}${p.reviews.length ? plural(p.reviews.length, "video review") + ", " : "review, "}ratings, where to buy and compatible parts. ${p.descripcion}`
         : `${p.nombre}: ${n ? `${p.media.toFixed(1)}★ con ${plural(n, "opinión", "opiniones")}, ` : ""}${p.reviews.length ? plural(p.reviews.length, "review") + " en vídeo, " : "review, "}opiniones, dónde comprar y piezas compatibles. ${p.descripcion}`).replace(/\s+/g, " ");
-      const descCorta = desc.length <= 158 ? desc : desc.slice(0, 157).replace(/[\s,.;:·–-]+[^\s]*$/, "") + "…";
+      const descFin = w ? L(`¿Merece la pena ${p.nombre}? `, `Is the ${p.nombre} worth it? `) + tw(w.v) : desc;
+      const descCorta = descFin.length <= 158 ? descFin : descFin.slice(0, 157).replace(/[\s,.;:·–-]+[^\s]*$/, "") + "…";
 
       const ld = { "@context": "https://schema.org", "@type": "Product", name: p.nombre, brand: { "@type": "Brand", name: p.marca },
         category: "Airsoft > " + CAT(p.categoria), description: p.descripcion || p.nombre, url: absoluta("p/" + p.id + "/") };
@@ -812,9 +847,10 @@
 
       return {
         ruta: "p/" + p.id + "/", indexar: conContenido(p),
-        titulo: L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, `${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
+        titulo: w ? L(`${p.nombre}: opiniones, fallos y si merece la pena`, `${p.nombre} review: pros, problems and is it worth it?`)
+          : L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, `${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
         descripcion: descCorta, imagen: p.foto && urlSegura(p.foto) ? p.foto : (p.reviews.map((v) => video(v.url).yt).filter(Boolean).map((y) => "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg")[0] || ""),
-        jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.filter(([, a]) => a).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
+        jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [...pregWeb, ...preguntas].filter(([, a]) => a).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
         html: `${migas(mig)}
           <header class="app-cab">${p.foto && urlSegura(p.foto) ? `<img class="foto-prod" src="${esc(p.foto)}" alt="${esc(p.nombre)}" width="160" height="160" loading="eager" referrerpolicy="no-referrer">` : icono(p.categoria, "xxl")}
             <div class="app-info"><h1>${esc(p.nombre)}</h1><p class="s">${L("Review, opiniones y compatibles", "Review, ratings and compatible parts")} · ${esc(CAT(p.categoria))}</p>
@@ -833,6 +869,7 @@
             ${utilidad ? `<div><span class="k">${L("Utilidad", "Usefulness")}</span><b>${utilidad.toFixed(1)}</b><span>${L("de 5", "of 5")}</span></div>` : ""}
           </div>
           ${p.descripcion ? `<p class="lead">${esc(p.descripcion)}</p>` : ""}
+          ${bloqueWeb(p)}
 
           ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `${chipsTipo(largos.map((v) => v.tipo || "review"), TIPO_VIDEO_TXT)}<div class="videos filtrable">${largos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
             <details class="hoja"><summary>${L("Añadir un vídeo", "Add a video")}</summary>${formReview(p)}</details>`)}
@@ -1048,6 +1085,7 @@
       const pares = new Map();
       D.productos.filter((p) => p.reviews.length || p.opiniones.length).forEach((p) =>
         parecidos(p).forEach((o) => { const k = claveVs(p.id, o.id); if (!pares.has(k)) pares.set(k, [p.id, o.id].sort()); }));
+      (CFG.votaciones || []).filter((par) => par.every((id) => D.porId[id])).forEach((par) => pares.set(claveVs(...par), par.slice().sort()));
       return pares;
     }
     const votosDe = (k) => (D.votos && D.votos[k]) || {};
@@ -1076,7 +1114,9 @@
         ["Color", (p) => esc(valores(p.color).map(V).join(", ") || "–"), null],
         [L("Plataforma", "Platform"), (p) => p.plataformas.filter((x) => x !== "jugador").map((x) => esc(PLATN(x))).join("<br>") || "–", null],
         [L("Puntos fuertes", "Pros"), (p) => mejorPros(p, "pros").map((x) => `<span class="pros">+ ${esc(x)}</span>`).join("<br>") || "–", null],
-        [L("Puntos flojos", "Cons"), (p) => mejorPros(p, "contras").map((x) => `<span class="contras">− ${esc(x)}</span>`).join("<br>") || "–", null]
+        [L("Puntos flojos", "Cons"), (p) => mejorPros(p, "contras").map((x) => `<span class="contras">− ${esc(x)}</span>`).join("<br>") || "–", null],
+        ...(ps.some((p) => p.web) ? [[L("Gusta (según foros y reviews)", "Liked (forums and reviews)"), "si", "pros", "+"], [L("Pegas (según foros y reviews)", "Downsides (forums and reviews)"), "no", "contras", "−"]].map(([et, c, cl, sg]) =>
+          [et, (p) => p.web ? p.web[c].map((x) => `<span class="${cl}">${sg} ${esc(L(...x))}</span>`).join("<br>") + `<br><a class="s" href="${href("p/" + p.id + "/")}#merece">${L("Ver fuentes", "See sources")}</a>` : "–", null]) : [])
       ];
       const cab = ps.map((p) => { const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b))[0];
         return `<div class="comp-cab">${icono(p.categoria, "l")}<a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
@@ -1096,11 +1136,12 @@
       if (nA && nB) { const [m, o] = a.puntuacion >= b.puntuacion ? [a, b] : [b, a];
         fr.push(L(`Según la comunidad, ${m.nombre} está mejor valorada (${m.media.toFixed(1)} frente a ${o.media.toFixed(1)}).`, `According to the community, the ${m.nombre} is rated higher (${m.media.toFixed(1)} vs ${o.media.toFixed(1)}).`)); }
       else if (nA || nB) { const c = nA ? a : b; fr.push(L(`Solo ${c.nombre} tiene valoraciones por ahora (${c.media.toFixed(1)} de 5).`, `Only the ${c.nombre} has ratings so far (${c.media.toFixed(1)} of 5).`)); }
-      else fr.push(L("Todavía no hay valoraciones de ninguna de las dos: mira sus reviews en vídeo y vota abajo.", "Neither has ratings yet: watch their video reviews and vote below."));
+      else fr.push(L("Todavía no hay valoraciones de ninguna de las dos en la web: sé el primero en votar.", "Neither has ratings on this site yet: be the first to vote."));
       const cA = numCompat(a), cB = numCompat(b);
       if (cA !== cB) { const [m, o] = cA > cB ? [a, b] : [b, a]; fr.push(L(`Si te importan las piezas y accesorios, ${m.nombre} tiene más compatibles en el catálogo (${Math.max(cA, cB)} frente a ${Math.min(cA, cB)}).`, `If parts and accessories matter, the ${m.nombre} has more compatible items in the catalogue (${Math.max(cA, cB)} vs ${Math.min(cA, cB)}).`)); }
       if (a.sistema && a.sistema === b.sistema && SIS[a.sistema]) fr.push(L(`Las dos son de sistema ${SIS[a.sistema]}.`, `Both are ${SIS[a.sistema]}.`));
       else if (a.sistema && b.sistema && a.sistema !== b.sistema) fr.push(L(`${a.nombre} es ${V(a.sistema)} y ${b.nombre} es ${V(b.sistema)}: elige según cómo juegas.`, `The ${a.nombre} is ${V(a.sistema)} and the ${b.nombre} is ${V(b.sistema)}: pick based on how you play.`));
+      [a, b].filter((p) => p.web).forEach((p) => fr.push(`${p.nombre}: ${L(...p.web.v)}`));
       const rv = [a, b].filter((p) => p.reviews.length);
       if (rv.length) fr.push(L(`Tienes review en vídeo de ${rv.map((p) => p.nombre).join(" y ")} más abajo.`, `There's a video review of the ${rv.map((p) => p.nombre).join(" and ")} below.`));
       return fr.join(" ");
@@ -1113,7 +1154,7 @@
       const mig = [[L("Comparar", "Compare"), "comparar/"], [`${a.nombre} vs ${b.nombre}`, null]];
       return { ruta: "vs/" + k + "/", indexar: true,
         titulo: L(`${a.nombre} vs ${b.nombre} (${anyo}): ¿cuál es mejor? | ${nombreWeb}`, `${a.nombre} vs ${b.nombre} (${anyo}): which is better? | ${nombreWeb}`),
-        descripcion: (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, `${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
+        descripcion: a.web && b.web ? L(`¿${a.nombre} o ${b.nombre}? Qué gusta y qué falla de cada una según foros y reviews, diferencias y votación.`, `${a.nombre} or ${b.nombre}? What players like and what fails on each one, the differences and a vote.`).slice(0, 158) : (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, `${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
         jsonld: [migasLd(mig, "vs/" + k + "/"), { "@context": "https://schema.org", "@type": "ItemList", name: `${a.nombre} vs ${b.nombre}`, itemListElement: [a, b].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: L(`¿Qué es mejor, ${a.nombre} o ${b.nombre}?`, `Which is better, the ${a.nombre} or the ${b.nombre}?`), acceptedAnswer: { "@type": "Answer", text: resumen } }] }],
         html: `${migas(mig)}<header class="titular"><p class="sobre">${L("Comparativa", "Comparison")}</p><h1>${esc(a.nombre)} <span class="vs">vs</span> ${esc(b.nombre)}</h1></header>
@@ -1211,6 +1252,7 @@
       if (t[0] === "tu-replica") return pagTest(par);
       if (t[0] === "g") return pagGrupo(t[1], orden);
       if (t[0] === "marcas") return pagMarcas();
+      if (t[0] === "merece-la-pena") return pagMerece();
       if (t[0] === "sobre") return pagSobre();
       if (t[0] === "configurador") return pagConfigurador();
       if (t[0] === "editar-videos") return pagEditar();
@@ -1222,7 +1264,7 @@
       D.categorias.forEach((c) => { const s = slug(c); r.push("c/" + s + "/"); sistemasDe(porCategoria(s)).forEach((x) => r.push("c/" + s + "/" + slug(x) + "/")); });
       Object.keys(D.marcas).forEach((m) => r.push("marca/" + m + "/"));
       Object.keys(PLAT).forEach((k) => { if (D.productos.some((p) => p.plataformas.includes(k))) r.push("compatibles/" + k + "/"); });
-      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "sobre/", "configurador/", "editar-videos/");
+      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "merece-la-pena/", "sobre/", "configurador/", "editar-videos/");
       GRUPOS.forEach((g) => r.push("g/" + g[0] + "/"));
       paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
       return r;
@@ -1243,6 +1285,8 @@
         `- Valoración de la comunidad: ${p.opiniones.length ? `${p.media.toFixed(1)}/5 (${plural(p.opiniones.length, "opinión", "opiniones")})` : "sin opiniones todavía"}`,
         ...filasFicha(p.ficha).map(([k, v]) => `- ${k}: ${v}`), ...(p.ficha && p.ficha.fuente ? [`- Fuente de la ficha técnica: ${p.ficha.fuente}`] : []),
         `- URL: ${absoluta("p/" + p.id + "/")}`, ""];
+      if (p.web) { const w = p.web, li = (arr) => arr.map((x) => "- " + x[0]);
+        L.push(`## ¿Merece la pena ${p.nombre}?`, w.v[0], "", "### Lo que más gusta", ...li(w.si), "", "### Fallos y pegas", ...li(w.no), "", "### ¿Para quién es?", w.para[0], "", `Resumen de ${nombreWeb} a partir de foros y reviews (no son votos de la web), actualizado el ${w.fecha}. Fuentes:`, ...w.f.map(([n, u]) => `- [${n}](${u})`), ""); }
       if (p.reviews.length) L.push("## Reviews en vídeo", ...p.reviews.map((v) => `- ${video(v.url).red}${v.autor ? " · " + v.autor : ""}: ${v.url}`), "");
       if (p.opiniones.length) L.push("## Opiniones de jugadores", ...p.opiniones.slice(-20).map((o) => `- ${o.estrellas}/5${o.nivel ? " (" + o.nivel + ")" : ""}${o.pros ? ". A favor: " + o.pros : ""}${o.contras ? ". En contra: " + o.contras : ""}${o.texto ? ". " + o.texto : ""}`), "");
       if (tiendas.length) L.push("## Dónde comprar", ...tiendas.map((t) => `- ${t.nombre}${t.precio ? " · " + t.precio : ""}${t.codigo ? " · código " + t.codigo : ""}${t.nota ? " · " + t.nota : ""}${urlSegura(t.url) ? ": " + t.url : ""}`), "");
