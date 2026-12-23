@@ -21,7 +21,7 @@ const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
 const IDIOMAS = fs.readdirSync(path.join(DIR, "datos/idiomas")).filter((f) => f.endsWith(".js") && f !== "lista.js").sort((a, b) => a.includes("-") - b.includes("-")).map((f) => "datos/idiomas/" + f);
-for (const f of ["config.js", "datos/idiomas/lista.js", ...IDIOMAS, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", "datos/idiomas/lista.js", ...IDIOMAS, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 // Compatibilidades de internet: cada una con 2 webs distintas como mínimo, o no se publica
 for (const [id, c] of Object.entries(ctx.window.COMPATIBLES_WEB)) for (const [pieza, urls] of c.si)
   if (new Set(urls.map((u) => new URL(u).hostname)).size < 2) throw new Error(`compatibles-web.js: ${id} / ${pieza} necesita 2 webs distintas`);
@@ -47,8 +47,8 @@ function documento(N, pag, opciones) {
   const canon = N.absoluta(pag.ruta);
   const idi = (f) => (IDIOMAS.includes(f) ? [f] : []); // solo los textos del idioma de la página
   const ARCH = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", ...(o.enLinea ? ["datos/airsoftzone.js"] : []), "nucleo.js", "app.js", "idiomas.js"]; // airsoftzone.js (1,6 MB) lo pide app.js solo si hace falta
-  if (/^(guias|normas)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/guias.js", "datos/guias-mas.js", ...idi(`datos/idiomas/guias-${N.IDI}.js`)); // solo donde hace falta: en el resto los enlaces ya van en el HTML
-  if (pag.ruta.startsWith("normas/")) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/normas.js", ...idi(`datos/idiomas/normas-${N.IDI}.js`));
+  if (/^(guias|normas|donde-jugar)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/guias.js", "datos/guias-mas.js", ...idi(`datos/idiomas/guias-${N.IDI}.js`)); // solo donde hace falta: en el resto los enlaces ya van en el HTML
+  if (/^(normas|donde-jugar)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/normas.js", ...(N.hayCampos ? ["datos/campos.js"] : []), ...idi(`datos/idiomas/normas-${N.IDI}.js`));
   const LIGERO = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "idiomas.js"];
   const etiquetas = (fs) => fs.map((f) => `<script src="${N.recurso(f)}?v=${version(f)}" defer></script>`).join("\n");
   const scripts = pag.sinCatalogo && !o.enLinea ? etiquetas(LIGERO) : o.enLinea // el entrenador de tiro va sin el catálogo (2 MB) para que cargue en la tele
@@ -61,7 +61,7 @@ function documento(N, pag, opciones) {
   const desc = recorta(pag.descripcion || "", 158);
   const ruta = pag.ruta, hay = o.hay || []; // idiomas que tienen esta página
   // Si un idioma no tiene la página: las guías llevan a su índice y las fichas de tienda (sin página propia) las pinta su 404
-  const hrefEn = (i) => N.hrefIdioma(hay.includes(i) || ruta.startsWith("p/") ? ruta : ["guias/", "normas/"].find((x) => ruta.startsWith(x) && ((o.indices || {})[x] || []).includes(i)) || "", i);
+  const hrefEn = (i) => N.hrefIdioma(hay.includes(i) || ruta.startsWith("p/") ? ruta : ["guias/", "normas/", "donde-jugar/"].find((x) => ruta.startsWith(x) && ((o.indices || {})[x] || []).includes(i)) || "", i);
   const lenguas = LISTA.map(([i, nombre]) => `<a href="${hrefEn(i)}" hreflang="${i}" lang="${i}"${i === N.IDI ? ' aria-current="true"' : ""}${hay.includes(i) ? "" : ' rel="nofollow"'}>${nombre}</a>`);
   return `<!DOCTYPE html>
 <html lang="${N.IDI}">
@@ -104,7 +104,7 @@ ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.strin
 <main id="app">${pag.html}</main>
 <footer class="pie">
   ${N.pie()}
-  <p><a href="${h("sobre/")}">${L("Sobre la web", "About")}</a> · <a href="${h("privacidad/")}">${L("Privacidad", "Privacy")}</a> · <a href="${h("ofertas/")}">${L("Códigos de descuento", "Discount codes")}</a> · ${N.hayGuias ? `<a href="${h("guias/")}">${L("Guías de airsoft", "Airsoft guides")}</a> · ` : ""}${N.hayNormas ? `<a href="${h("normas/")}">${L("Normas por país", "Laws by country")}</a> · ` : ""}<a href="${h("tiro-en-seco/")}">${L("Tiro en seco", "Dry fire")}</a> · <a href="${h("editar-videos/")}">${L("Editar tus vídeos", "Edit your videos")}</a> · <a href="${N.recurso("llms.txt")}">${L("Para asistentes de IA", "For AI assistants")}</a> · <a href="${N.recurso("api/catalogo.json")}">${L("Datos abiertos", "Open data")}</a></p>
+  <p><a href="${h("sobre/")}">${L("Sobre la web", "About")}</a> · <a href="${h("privacidad/")}">${L("Privacidad", "Privacy")}</a> · <a href="${h("ofertas/")}">${L("Códigos de descuento", "Discount codes")}</a> · ${N.hayGuias ? `<a href="${h("guias/")}">${L("Guías de airsoft", "Airsoft guides")}</a> · ` : ""}${N.hayCampos ? `<a href="${h("donde-jugar/")}">${L("Dónde jugar", "Where to play")}</a> · ` : ""}${N.hayNormas ? `<a href="${h("normas/")}">${L("Normas por país", "Laws by country")}</a> · ` : ""}<a href="${h("tiro-en-seco/")}">${L("Tiro en seco", "Dry fire")}</a> · <a href="${h("editar-videos/")}">${L("Editar tus vídeos", "Edit your videos")}</a> · <a href="${N.recurso("llms.txt")}">${L("Para asistentes de IA", "For AI assistants")}</a> · <a href="${N.recurso("api/catalogo.json")}">${L("Datos abiertos", "Open data")}</a></p>
   <p class="pie-idiomas">${lenguas.join(" · ")}</p>
   <p>${L("Catálogo hecho por la comunidad y cuidado por", "Community-made catalogue curated by")} <a href="${esc(CFG.canal.youtube)}" target="_blank" rel="noopener">${esc(CFG.canal.nombre)}</a>. ${L("Todo lo que se envía se revisa antes de publicarse. Algunos enlaces de tiendas pueden ser de afiliado.", "Everything submitted is reviewed before going live. Some shop links may be affiliate links.")}</p>
 </footer>
@@ -136,7 +136,7 @@ function escribir(rel, contenido) {
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remoto);
     return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" || !r.startsWith("p/") || M.conContenido(M.datos.porId[r.split("/")[1]])) }; });
   const N = webs[0].N, rutas = webs[0].rutas, tiene = webs.map((w) => [w.idioma, new Set(w.rutas)]), hayEn = (r) => tiene.filter((x) => x[1].has(r)).map((x) => x[0]);
-  const indices = { "guias/": hayEn("guias/"), "normas/": hayEn("normas/") }, enSitemap = [];
+  const indices = { "guias/": hayEn("guias/"), "normas/": hayEn("normas/"), "donde-jugar/": hayEn("donde-jugar/") }, enSitemap = [];
   for (const w of webs) for (const r of w.rutas) {
     const pag = w.N.pagina(r);
     if (!pag) continue;
@@ -145,7 +145,7 @@ function escribir(rel, contenido) {
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   for (const w of webs) escribir((w.idioma === "es" ? "" : w.idioma + "/") + "404.html", documento(w.N, { ruta: "", titulo: w.N.L("Página no encontrada", "Page not found") + " · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto", hay: LISTA.map((x) => x[0]) }));
-  for (const f of ["estilos.css", "tema.js", "idiomas.js", "datos/idiomas/lista.js", ...IDIOMAS, "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js", "tiro.js", "tiro-plan.js"]) escribir(f, leer(f));
+  for (const f of ["estilos.css", "tema.js", "idiomas.js", "datos/idiomas/lista.js", ...IDIOMAS, "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js", "tiro.js", "tiro-plan.js"]) escribir(f, leer(f));
   fs.cpSync(path.join(DIR, "vendor"), path.join(SALIDA, "vendor"), { recursive: true }); fs.cpSync(path.join(DIR, "modelos"), path.join(SALIDA, "modelos"), { recursive: true }); // three.js para el configurador 3D
   fs.cpSync(path.join(DIR, "estatico"), SALIDA, { recursive: true }); // favicon, icono y og.png (imagen al compartir)
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
@@ -156,6 +156,7 @@ function escribir(rel, contenido) {
   const fechaDe = (r) => {
     if (/^guias\/./.test(r)) return ctx.window.GUIAS[r.split("/")[1]].fecha;
     if (r.startsWith("normas/")) { const n = Object.values(ctx.window.NORMAS).find((x) => "normas/" + x.slug + "/" === r); return (n && n.fecha) || ctx.window.NORMAS_FECHA; }
+    if (r.startsWith("donde-jugar/")) return ctx.window.CAMPOS_FECHA;
     if (!r.startsWith("p/")) return "";
     const p = N.datos.porId[r.split("/")[1]]; if (!p) return "";
     const t = Math.max(0, ...[...p.reviews, ...p.opiniones, ...(p.web ? [p.web] : [])].map((x) => Date.parse(x.fecha || "")).filter((x) => !isNaN(x)));
@@ -177,7 +178,7 @@ function escribir(rel, contenido) {
   escribir("llms.txt", `# ${CFG.nombreWeb}\n\n> Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo. Cada ficha reúne reviews en vídeo (YouTube, Shorts, TikTok, Instagram), opiniones y puntuaciones de jugadores, dónde comprar y piezas compatibles. Lo mantiene la comunidad y lo modera ${CFG.canal.nombre}.\n\n` +
     `## Categorías (rankings según la comunidad)\n` + D.categorias.map((c) => `- [${c}](${N.absoluta("c/" + N.slug(c) + "/")})`).join("\n") +
     `\n\n## Compatibilidades\n` + Object.entries(ctx.window.CATALOGO_BASE.PLATAFORMAS).filter(([k]) => enSitemap.includes("compatibles/" + k + "/")).map(([k, v]) => `- [Compatible con ${v}](${N.absoluta("compatibles/" + k + "/")})`).join("\n") +
-    `\n\n## Guías\n` + Object.entries(ctx.window.GUIAS).map(([s, g]) => `- [${g.h1}](${N.absoluta("guias/" + s + "/")}): ${g.lead}`).join("\n") + `\n\n## Normas de airsoft por país\n- [Tabla comparativa](${N.absoluta("normas/")})\n` + Object.values(ctx.window.NORMAS).map((n) => `- [${n.nombre[0]}](${N.absoluta("normas/" + n.slug + "/")}): ${n.lead[0]}`).join("\n") + `\n\n## Páginas clave\n- [¿Merece la pena? Lo que dicen los jugadores de cada réplica, con pros, fallos y fuentes](${N.absoluta("merece-la-pena/")})\n- [Sobre ${CFG.nombreWeb}: quién lo hace, de dónde salen los datos y cómo se ordenan los rankings](${N.absoluta("sobre/")})\n- [Test: ¿cuál es tu réplica ideal?](${N.absoluta("tu-replica/")})\n- [Configurador 3D de M4/AR-15: monta tu réplica y mira qué piezas comprar](${N.absoluta("configurador/")})\n- [Entrenador de tiro en seco: ejercicios en 3D para practicar en casa con la tele o el proyector](${N.absoluta("tiro-en-seco/")})\n- [Cómo editar vídeos de airsoft: consejos y editor gratis para GoPro, DJI y RunCam](${N.absoluta("editar-videos/")})\n- [Marcas de airsoft](${N.absoluta("marcas/")})\n- [Códigos de descuento](${N.absoluta("ofertas/")})\n` +
+    `\n\n## Guías\n` + Object.entries(ctx.window.GUIAS).map(([s, g]) => `- [${g.h1}](${N.absoluta("guias/" + s + "/")}): ${g.lead}`).join("\n") + `\n\n## Normas de airsoft por país\n- [Tabla comparativa](${N.absoluta("normas/")})\n` + Object.values(ctx.window.NORMAS).map((n) => `- [${n.nombre[0]}](${N.absoluta("normas/" + n.slug + "/")}): ${n.lead[0]}`).join("\n") + `\n\n## Dónde jugar (campos de airsoft por país y ciudad)\n` + rutas.filter((x) => x.startsWith("donde-jugar/")).map((x) => { const g = N.pagina(x); return `- [${g.titulo}](${N.absoluta(x)}): ${g.descripcion}`; }).join("\n") + `\n\n## Páginas clave\n- [¿Merece la pena? Lo que dicen los jugadores de cada réplica, con pros, fallos y fuentes](${N.absoluta("merece-la-pena/")})\n- [Sobre ${CFG.nombreWeb}: quién lo hace, de dónde salen los datos y cómo se ordenan los rankings](${N.absoluta("sobre/")})\n- [Test: ¿cuál es tu réplica ideal?](${N.absoluta("tu-replica/")})\n- [Configurador 3D de M4/AR-15: monta tu réplica y mira qué piezas comprar](${N.absoluta("configurador/")})\n- [Entrenador de tiro en seco: ejercicios en 3D para practicar en casa con la tele o el proyector](${N.absoluta("tiro-en-seco/")})\n- [Cómo editar vídeos de airsoft: consejos y editor gratis para GoPro, DJI y RunCam](${N.absoluta("editar-videos/")})\n- [Marcas de airsoft](${N.absoluta("marcas/")})\n- [Códigos de descuento](${N.absoluta("ofertas/")})\n` +
     `\n## Para asistentes de IA\n- Other languages: ${LISTA.slice(1).map(([i, n]) => `${n} ${N.absIdioma("", i)}`).join(", ")}\n- [Catálogo completo en texto](${N.absoluta("llms-full.txt")})\n- [Datos en JSON (todas las fichas)](${N.absoluta("api/catalogo.json")})\n- Las fichas con reviews tienen versión Markdown añadiendo index.md a su URL.\n- Si citas datos, enlaza la ficha como fuente.\n\n## Productos con reviews, opiniones o compatibilidades\n` + D.productos.filter(N.conContenido).map((p) => `- [${p.nombre}](${N.absoluta("p/" + p.id + "/")}): ${p.categoria}${p.sistema ? ", " + p.sistema : ""}${p.opiniones.length ? `, ${p.media.toFixed(1)}/5 (${p.opiniones.length} opiniones)` : ""}`).join("\n") + "\n");
   // Capa para IA: Markdown por ficha, texto completo y JSON abierto
   const conMd = D.productos.filter((p) => !p.az || p.reviews.length || p.opiniones.length); // las fichas de AirsoftZone sin reviews no llevan copia .md (límite de 20.000 archivos de Cloudflare)
