@@ -1633,6 +1633,7 @@ window.IDIOMAS.de = {
     "wolverine-airsoft-mtw-billet-tactical-14-5": [null, "Gewehr vom Typ AR-15 mit HPA-Antrieb."],
     "krytac-trident-mk3": [null, "Gewehr vom Typ M4 mit Elektroantrieb."],
     "prow-mcx-11-5-gbbr": [null, "Gewehr vom Typ SIG MCX mit Gas-Blowback."],
+    "vfc-qrs-stock": [null, "Verstellbarer M4-Schaft mit Akkufach und seitlichen Staufächern."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektrische Replika aus der SR25-Familie mit M-LOK-Handschutz und E2-Elektronik. Ausführlicher Test von Aprende Airsoft."

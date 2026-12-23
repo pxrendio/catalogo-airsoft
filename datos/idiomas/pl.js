@@ -1633,6 +1633,7 @@ window.IDIOMAS.pl = {
     "wolverine-airsoft-mtw-billet-tactical-14-5": [null, "Karabin typu AR-15 z napędem HPA."],
     "krytac-trident-mk3": [null, "Karabin typu M4 z napędem elektrycznym."],
     "prow-mcx-11-5-gbbr": [null, "Karabin typu SIG MCX z gazowym blowbackiem."],
+    "vfc-qrs-stock": [null, "Regulowana kolba typu M4 z miejscem na baterię i bocznymi schowkami."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektryczna replika z rodziny SR25 z łożem M-LOK i elektroniką E2. Pełna recenzja Aprende Airsoft."

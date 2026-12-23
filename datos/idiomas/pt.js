@@ -1633,6 +1633,7 @@ window.IDIOMAS.pt = {
     "wolverine-airsoft-mtw-billet-tactical-14-5": [null, "Réplica HPA tipo AR-15."],
     "krytac-trident-mk3": [null, "Réplica elétrica tipo M4."],
     "prow-mcx-11-5-gbbr": [null, "Réplica a gás com blowback tipo SIG MCX."],
+    "vfc-qrs-stock": [null, "Coronha ajustável tipo M4 com espaço para a bateria e compartimentos laterais."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplica elétrica da família SR25 com guarda-mão M-LOK e eletrónica E2. Review completa da Aprende Airsoft."

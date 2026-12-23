@@ -915,6 +915,8 @@
     [F, "Wolverine Airsoft", "MTW Billet Tactical 14.5\"", "HPA", ["hpa"], "Fusil HPA tipo AR-15."],
     [F, "Krytac", "Trident MK3", "AEG", ["aeg", "m4-aeg"], "Fusil eléctrico tipo M4."],
     [F, "PROW", "MCX 11.5\" GBBR", "GBB", ["gas-gbb"], "Fusil de gas con retroceso tipo SIG MCX."],
+    // ---- Muddy_Reviews (reviews de creadores) ----
+    [AC, "VFC", "QRS Stock", "Culata", ["buffer-tube"], "Culata ajustable tipo M4 con hueco para la batería y compartimentos laterales."],
   ];
 
   const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -1692,6 +1694,9 @@
     ] },
     { nombre: "Anj0r | AIRSOFT", canal: "https://www.youtube.com/@anj0rairsoft", permiso: "2026-12-23", videos: [
       ["prow-mcx-11-5-gbbr", "0H-wez2MiAg", "2026-05-13"],
+    ] },
+    { nombre: "Muddy_Reviews", canal: "https://www.youtube.com/@muddy_reviews", permiso: "2026-12-23", videos: [
+      ["vfc-qrs-stock", "DPfquPt8dpw", "2026-10-16"],
     ] },
   ];
   CREADORES.forEach((c) => c.videos.forEach(([producto, yt, fecha, tipo]) => reviews.push({ producto, url: "https://www.youtube.com/watch?v=" + yt, autor: c.nombre, fecha, ...(tipo ? { tipo } : {}) })));
