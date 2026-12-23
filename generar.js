@@ -138,8 +138,18 @@ function escribir(rel, contenido) {
   // navegador. Sin esto, 7 idiomas × 7.500 fichas no caben en los 20.000 archivos de Cloudflare Pages.
   // Las que enlaza una guía sí tienen página en todos los idiomas, para que la guía no lleve a una dirección que responde 404.
   const enGuias = new Set(JSON.stringify(ctx.window.GUIAS).match(/(?<=@p\/)[a-z0-9-]+/g));
+  // Lo mismo con las marcas que solo tienen unas pocas fichas de tienda sin contenido (tampoco se indexan).
+  // En español se quedan sin archivo solo las fichas vacías de estas dos categorías (recambios sueltos, unas 2.100): también las
+  // pinta la 404, siguen en listas y buscador, y vuelven a tener página en cuanto alguien les pone una review u opinión.
+  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas"];
+  const sinPaginaEs = (M, r) => { if (!r.startsWith("p/")) return false; const p = M.datos.porId[r.split("/")[1]];
+    return CATS_SIN_PAGINA.includes(p.categoria) && !enGuias.has(p.id) && !M.conContenido(p); };
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remotos[idioma]);
-    return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" || !r.startsWith("p/") || enGuias.has(r.split("/")[1]) || M.conContenido(M.datos.porId[r.split("/")[1]])) }; });
+    const conPagina = (r) => { const [tipo, id] = r.split("/");
+      if (tipo === "p") return enGuias.has(id) || M.conContenido(M.datos.porId[id]);
+      if (tipo === "marca") return M.pagina(r).indexar !== false;
+      return true; };
+    return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" ? !sinPaginaEs(M, r) : conPagina(r)) }; });
   const huerfanos = ctx.window.CATALOGO_BASE.reviews.filter((v) => !webs[0].N.datos.porId[v.producto]);
   if (huerfanos.length) throw new Error("catalogo.js: reviews de fichas que no existen: " + huerfanos.map((v) => v.producto + " (" + v.url + ")").join(", "));
   const N = webs[0].N, rutas = webs[0].rutas, tiene = webs.map((w) => [w.idioma, new Set(w.rutas)]), hayEn = (r) => tiene.filter((x) => x[1].has(r)).map((x) => x[0]);

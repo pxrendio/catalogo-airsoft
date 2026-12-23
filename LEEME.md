@@ -72,7 +72,8 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 - Una frase inglesa con dos significados (p. ej. «Stock») necesita dos textos distintos, porque es la clave de la traducción.
 - `node herramientas/idiomas.js` dice cuántas frases, fichas y guías faltan por idioma; con `fr` detrás, la lista.
 - Guías y normas: `datos/idiomas/guias-<xx>.js` y `normas-<xx>.js`. Mientras no exista el archivo, esas páginas no salen en ese idioma.
-- Las fichas de tienda sin contenido propio solo tienen página en español. En los demás idiomas las pinta el `404.html` de su carpeta, para no pasar del límite de 20.000 archivos de Cloudflare.
+- Las fichas de tienda sin contenido propio solo tienen página en español. En los demás idiomas las pinta el `404.html` de su carpeta, para no pasar del límite de 20.000 archivos de Cloudflare. En español pasa lo mismo solo con las fichas vacías de «Otros accesorios» y «Piezas internas» (`CATS_SIN_PAGINA` en `generar.js`), y las marcas sin contenido tampoco tienen página en los demás idiomas.
+- Las comparativas fijas (`/vs/`) no salen de fichas que solo tienen vídeos de creadores: serían miles. Para esas está el comparador normal.
 - Idioma nuevo: una línea en `lista.js`, su código en los países que lo hablan y su archivo de textos.
 
 ## Dominio propio (reviewairsoft.com)
