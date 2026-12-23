@@ -960,10 +960,10 @@
           ${vec.length ? seccion(L("Comparar con otros países", "Compare with other countries"), tablaPaises([k, ...vec]), [L("Ver todos", "See all"), "normas/"]) : ""}</article>
           ${((l) => l ? seccion(L("Guías relacionadas", "Related guides"), l) : "")(listaGuias([...(k === "es" ? [G_LEGAL] : []), G_LLEVAR, G_FPS]))}` };
     }
-    // Dónde jugar (datos/campos.js): índice, una página por país y, en España, una por provincia. De momento solo en español e inglés
-    const CAMPOS = IDI === "es" || IDI === "en" ? raiz.CAMPOS || {} : {}, CAMPOS_ES = raiz.CAMPOS_ES || {}, CAMPOS_DIR = raiz.CAMPOS_DIR || {}, CAMPOS_FECHA = raiz.CAMPOS_FECHA || "";
+    // Dónde jugar (datos/campos.js): índice, una página por país y, en España, una por provincia. Cada idioma la tiene si existe su datos/idiomas/campos-xx.js
+    const CAMPOS = IDI === "es" || IDI === "en" || TR.campos ? raiz.CAMPOS || {} : {}, CAMPOS_ES = raiz.CAMPOS_ES || {}, CAMPOS_DIR = raiz.CAMPOS_DIR || {}, CAMPOS_FECHA = raiz.CAMPOS_FECHA || "";
     const paisesCampos = () => Object.keys(CAMPOS).filter((k) => NORMAS[k]), rutaCampos = (k) => "donde-jugar/" + NORMAS[k].slug + "/";
-    const LUGAR_EN = raiz.CAMPOS_LUGAR_EN || {}, lugar = (t) => IDI !== "en" ? t : Object.keys(LUGAR_EN).reduce((x, k) => x.replace(k, LUGAR_EN[k]), t);
+    const LUGARES = IDI === "es" ? {} : { ...raiz.CAMPOS_LUGAR_EN, ...TR.campos }, LUGAR_RE = new RegExp(Object.keys(LUGARES).sort((a, b) => b.length - a.length).map((k) => k.replace(/[()]/g, "\\$&")).join("|") || "$^", "g"), lugar = (t) => t.replace(LUGAR_RE, (k) => LUGARES[k]); // en español → en este idioma
     const TIPO_CAMPO = { c: "CQB", ci: L("CQB interior", "Indoor CQB"), b: L("Bosque", "Woodland"), a: L("Campo abierto", "Open ground"), f: L("Fortificado", "Fortified"), u: L("Urbano", "Urban"), i: L("Interior", "Indoor") };
     const urlCampo = (f) => f[2][0] === "@" ? CAMPOS_DIR[f[2].slice(1)][1] : f[2];
     const REDES_CAMPO = { "facebook.com": "Facebook", "instagram.com": "Instagram", "plairsoft.com": L("Ficha en Plairsoft", "Plairsoft page"), "spawnforge.fr": L("Ficha en SpawnForge", "SpawnForge page"), "airsoft.bio": L("Ficha en airsoft.bio", "airsoft.bio page") };
