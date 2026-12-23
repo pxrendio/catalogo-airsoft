@@ -653,16 +653,37 @@
         `<a href="${href("vs/" + claveVs(ps[0].id, ps[1].id) + "/")}">${L("Comparar las dos", "Compare both")}</a>`);
     }
 
+    // «Lo último» de la portada: vídeos (uno por producto, el más nuevo) y opiniones, mezclados por fecha
+    function novedades(max) {
+      const xs = [];
+      D.productos.forEach((p) => {
+        const v = p.reviews.filter((x) => x._t > 1e11).sort((a, b) => b._t - a._t)[0]; if (v) xs.push({ p, v, t: v._t });
+        p.opiniones.forEach((o) => { const t = Date.parse(o.fecha || ""); if (!isNaN(t)) xs.push({ p, o, t }); });
+      });
+      return xs.sort((a, b) => b.t - a.t).slice(0, max);
+    }
+    function htmlNovedad({ p, v, o, t }, i) {
+      const d = new Date(t), dia = d.toLocaleDateString(CFG.idioma || "es", { day: "numeric", month: "short", timeZone: "Europe/Madrid", ...(Date.now() - t > 3e10 ? { year: "numeric" } : {}) });
+      const vi = v && video(v.url), tipo = o ? L("Opinión", "Player rating") : vi.vertical ? L("Vídeo corto", "Short video") : TIPO_VIDEO_TXT[v.tipo] || "Review";
+      const frase = o ? o.texto || o.pros || o.contras : "";
+      const portada = o ? `<span class="cita"><b>${estrellas(o.estrellas)}</b>${frase ? `<span>${esc(frase)}</span>` : ""}</span>`
+        : vi.yt ? `<img src="https://i.ytimg.com/vi/${esc(vi.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" ${i < 2 ? "" : `loading="lazy" `}width="320" height="180">` : icono(p.categoria, "xl");
+      return `<a class="tarjeta" href="${href("p/" + p.id + "/")}${o ? "#opiniones" : vi.vertical ? "#cortos" : "#reviews"}">
+        <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${portada}<span class="etq">${esc(tipo)}</span></span>
+        <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))} · ${esc(dia)}</span>${(o ? o.nombre : v.autor) ? `<span class="s">${esc(o ? o.nombre : v.autor)}</span>` : ""}</a>`;
+    }
+
     function pagInicio(q, orden) {
-      const conReview = recientes(D.productos).slice(0, 12);
+      const nuevo = novedades(16);
       return {
         ruta: "", indexar: true,
         titulo: L(`${nombreWeb}: opiniones de réplicas y piezas compatibles`, `${nombreWeb}: airsoft replica reviews and compatible parts`),
         descripcion: L(`Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo: reviews en vídeo, opiniones de jugadores, dónde comprar y qué piezas son compatibles.`,
           `Airsoft catalogue with ${D.productos.length} replicas, accessories and gear: video reviews, player ratings, where to find them and which parts are compatible.`),
         html: `<header class="titular"><p class="sobre">${L("Reviews · opiniones · compatibles", "Reviews · ratings · compatible parts")}</p><h1>${L("Explorar", "Explore")}</h1></header>
-          <p class="lead">${L(`Reviews en vídeo, opiniones de jugadores y piezas compatibles de ${D.productos.length} réplicas, accesorios y equipo de airsoft.`, `Video reviews, player ratings and compatible parts for ${D.productos.length} airsoft replicas, accessories and gear.`)}</p>
           ${buscador()}
+          ${nuevo.length ? seccion(L("Lo último", "Latest"), `<div class="carrusel novedades">${nuevo.map(htmlNovedad).join("")}</div>`) : ""}
+          <p class="lead">${L(`Reviews en vídeo, opiniones de jugadores y piezas compatibles de ${D.productos.length} réplicas, accesorios y equipo de airsoft.`, `Video reviews, player ratings and compatible parts for ${D.productos.length} airsoft replicas, accessories and gear.`)}</p>
           ${soldado()}
           ${votacionSemana()}
           <div class="lista grupos">${GRUPOS.map((g) => `<a class="fila" href="${href("g/" + g[0] + "/")}">${icono(g[3], "l")}<span class="fila-txt"><span class="t">${esc(L(...g[1]))}</span><span class="s">${esc(L(...g[2]))}</span></span><span class="cuenta">${prodGrupo(g).length}</span><span class="chev">›</span></a>`).join("")}</div>
@@ -672,7 +693,6 @@
           <a class="promo test-promo" href="${href("editar-videos/")}"><span class="promo-t">${L("¿Grabas tus partidas?", "Do you film your games?")}</span><span>${L("Consejos para editar tus vídeos de airsoft y nuestro editor gratis para GoPro, DJI y RunCam.", "Tips to edit your airsoft videos and our free editor for GoPro, DJI and RunCam.")}</span></a>
           <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
           <a class="promo test-promo" href="${href("merece-la-pena/")}"><span class="promo-t">${L("¿Merece la pena?", "Is it worth it?")}</span><span>${L("Qué gusta y qué falla de cada réplica según los jugadores. Entra y di si estás de acuerdo.", "What players like and what fails on each replica. Go in and say if you agree.")}</span></a>
-          ${conReview.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conReview)) : ""}
           <p class="mas-enlaces"><a href="${href("marcas/")}">${L("Marcas", "Brands")}</a> · <a href="${href("colabora/")}">${L("¿Haces reviews o tienes tienda? Colabora", "Make reviews or run a shop? Contribute")}</a></p>`,
         jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "WebSite", name: nombreWeb, url: absoluta(""), inLanguage: L("es-ES", "en"), publisher: { "@id": absIdioma("", false) + "#organizacion" },
           potentialAction: { "@type": "SearchAction", target: absoluta("?q={q}"), "query-input": "required name=q" } }]
@@ -1008,7 +1028,7 @@
           ${cortos.length ? seccion("<span id=\"cortos\"></span>" + L("Vídeos cortos", "Short videos"), `<p class="nota">${L(`Partidas, sonido, trucos y más con ${esc(p.nombre)} en Shorts, TikTok e Instagram.`, `Gameplay, sound, tips and more with the ${esc(p.nombre)} on Shorts, TikTok and Instagram.`)}</p>
             <div class="videos">${cortos.slice().sort(ordenVideos).map((v) => htmlVideo(v, p)).join("")}</div>`) : ""}
 
-          ${seccion(L("Valoraciones y reseñas", "Ratings and reviews"), `<div class="valoracion"><div class="gordo"><b>${n ? p.media.toFixed(1) : "–"}</b><span>${L("de 5", "of 5")}</span></div>
+          ${seccion("<span id=\"opiniones\"></span>" + L("Valoraciones y reseñas", "Ratings and reviews"), `<div class="valoracion"><div class="gordo"><b>${n ? p.media.toFixed(1) : "–"}</b><span>${L("de 5", "of 5")}</span></div>
               <div class="barras">${dist.map(([s, c]) => `<div class="barra"><span>${"★".repeat(s)}</span><div><i style="width:${n ? (c / n) * 100 : 0}%"></i></div></div>`).join("")}<span class="s">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Sin valoraciones todavía", "No ratings yet")}</span></div></div>
             ${n ? `<div class="carrusel resenas">${p.opiniones.slice().reverse().map(htmlOpinion).join("")}</div>` : ""}
             <details class="hoja" id="opinar" ${n ? "" : "open"}><summary>${L("Escribir una reseña", "Write a review")}</summary>${formOpinion(p)}</details>`)}

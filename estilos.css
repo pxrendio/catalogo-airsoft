@@ -141,6 +141,12 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .portada-t { aspect-ratio: 16 / 10; border-radius: var(--r); overflow: hidden; display: grid; place-items: center; margin-bottom: 6px;
   background: var(--celda); background: radial-gradient(120% 120% at 20% 0%, color-mix(in srgb, var(--c) 28%, var(--celda)), color-mix(in srgb, var(--c) 7%, var(--celda))); }
 .portada-t img { width: 100%; height: 100%; object-fit: cover; }
+/* «Lo último» de la portada */
+.novedades .portada-t { position: relative; }
+.etq { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, .72); color: #fff; font-size: 12px; font-weight: 600; }
+.cita { align-self: start; justify-self: stretch; padding: 12px 14px; display: grid; gap: 4px; font-size: 14px; line-height: 1.35; color: var(--texto); }
+.cita b { color: var(--naranja, #ff9500); letter-spacing: .05em; }
+.cita > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---- promo ---- */
 .promo { display: grid; gap: 4px; margin-top: 30px; padding: 22px 34px 22px 22px; border-radius: 18px; color: #fff; background: #1c1c1e; position: relative; overflow: hidden; }

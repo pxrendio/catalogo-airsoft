@@ -178,7 +178,24 @@
         if (movido) { c.classList.remove("arrastrando"); setTimeout(() => (movido = false), 0); } });
       c.addEventListener("click", (e) => { if (movido) { e.preventDefault(); e.stopPropagation(); } }, true);
       c.addEventListener("dragstart", (e) => e.preventDefault());
+      if (c.classList.contains("novedades")) pasarSolo(c, caja);
     });
+  }
+
+  // «Lo último»: pasa solo cada 4 s mientras se ve. Se para con el ratón o el foco encima, y del todo en cuanto lo mueves tú.
+  function pasarSolo(c, caja) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let visible = false;
+    const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; }, { threshold: 0.6 }); io.observe(c);
+    const parar = () => { clearInterval(reloj); io.disconnect(); };
+    const reloj = setInterval(() => {
+      if (!c.isConnected) return parar();
+      if (!visible || document.hidden || caja.matches(":hover, :focus-within")) return;
+      const paso = c.children.length > 1 ? c.children[1].offsetLeft - c.children[0].offsetLeft : 0;
+      const fin = c.scrollLeft + c.clientWidth >= c.scrollWidth - 8;
+      c.scrollTo({ left: fin ? 0 : c.scrollLeft + paso, behavior: "smooth" });
+    }, 4000);
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach((ev) => caja.addEventListener(ev, parar, { passive: true, once: true }));
   }
 
   function activarTest() {
