@@ -502,6 +502,7 @@ window.IDIOMAS.pl = {
     "Ranking of {0} airsoft {1}{2} based on player ratings. Video reviews, pros and cons, where to find them and compatible parts. {3}": "Ranking według ocen graczy: {2} {1}ASG, produktów: {0}. Recenzje wideo, zalety i wady, gdzie kupić i zgodność. {3}",
     "{0} {1}{2} sorted by community rating, with video reviews, pros and cons and compatible parts. {3}{4}": "Produktów: {0} ({2} {1}). Kolejność według ocen społeczności, z recenzjami wideo, zaletami i wadami oraz pasującymi częściami. {3}{4}",
     "What players say": "Co mówią gracze",
+    "Over Spain's legal limit (3.5 J).": "Powyżej limitu prawnego w Hiszpanii (3,5 J).",
     "See all": "Zobacz wszystko",
     "All": "Wszystkie",
     "Filter by brand, material, colour…": "Filtruj po marce, materiale, kolorze…",

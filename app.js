@@ -105,7 +105,7 @@
   function activarCalc() {
     const c = document.getElementById("calc-fps"); if (!c) return;
     const calcular = () => { const v = parseFloat(c.fps.value) * 0.3048, j = 0.5 * (+c.g.value / 1000) * v * v;
-      c.querySelector("output").innerHTML = v > 0 ? `<b>${j.toFixed(2).replace(".", ",")} J</b>${j > 3.5 ? " Pasa del límite legal en España (3,5 J)." : ""}` : "<b>–</b>"; };
+      c.querySelector("output").innerHTML = v > 0 ? `<b>${N.IDI === "en" ? j.toFixed(2) : j.toFixed(2).replace(".", ",")} J</b>${j > 3.5 ? " " + L("Pasa del límite legal en España (3,5 J).", "Over Spain's legal limit (3.5 J).") : ""}` : "<b>–</b>"; };
     c.oninput = calcular; c.onsubmit = (e) => e.preventDefault(); calcular();
   }
 

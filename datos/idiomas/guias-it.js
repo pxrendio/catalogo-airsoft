@@ -1,5 +1,433 @@
-// Guías en italiano. Mismos campos que `en` en datos/guias-mas.js.
+// Guías en italiano. Mismos campos que `en` en datos/guias.js y datos/guias-mas.js.
 window.IDIOMAS.it.guias = {
+ "airsoft-legal-espana-tarjeta-de-armas": {
+  "corto": "Cosa dice la legge spagnola, tessera A o B, e da che età",
+  "titulo": "Il softair è legale in Spagna? Tessera e limiti in joule",
+  "h1": "Il softair è legale in Spagna? Tessera d'armi, età e joule",
+  "desc": "Il softair è legale in Spagna. Il limite di 3,5 joule, quando serve la tessera d'armi spagnola, tessera A o B, età minima e dove si chiede, con le fonti.",
+  "lead": "Sì, il softair è legale in Spagna. La replica non può superare i 3,5 joule e, per portarla e usarla fuori casa, ti serve una tessera d'armi del tuo comune. Quelle a molla vanno sulla tessera B, quelle automatiche sulla A.",
+  "s": [
+   [
+    "Questa guida parla solo della Spagna",
+    "<p>Tutto quello che segue è legge spagnola e non vale negli altri paesi. Per il tuo, apri le <a href=\"@normas/\">leggi sul softair per paese</a>.</p>"
+   ],
+   [
+    "Che limiti mette la legge",
+    "<p>L'Orden INT/2860/2012 spagnola definisce cos'è una replica da softair. Deve rispettare tutte e tre le condizioni:</p><ul><li><b>Energia:</b> al massimo 3,5 joule alla volata.</li><li><b>Peso del pallino:</b> al massimo 0,45 grammi.</li><li><b>Diametro del pallino:</b> al massimo 8 millimetri.</li></ul><p>Questo è il limite di legge. Ogni campo mette il suo, quasi sempre più basso, ed è quello che conta il giorno della partita. Puoi convertire i tuoi FPS in joule con la <a href=\"@guias/calculadora-fps-julios-airsoft/\">calcolatrice</a>.</p>"
+   ],
+   [
+    "Tessera A o tessera B",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\"></th><th scope=\"col\">Tessera A</th><th scope=\"col\">Tessera B</th></tr></thead><tbody><tr><th scope=\"row\">Categoria</th><td>4.ª, 1</td><td>4.ª, 2</td></tr><tr><th scope=\"row\">Repliche</th><td>Automatiche, e quelle a gas semiautomatiche o a ripetizione</td><td>A molla, e quelle a gas a colpo singolo</td></tr><tr><th scope=\"row\">Quante</th><td>Fino a 6</td><td>Senza limite</td></tr><tr><th scope=\"row\">Validità</th><td>5 anni</td><td>Permanente</td></tr></tbody></table></div><p>Il comune può ridurre il numero di repliche e la durata. Guarda la categoria scritta sui documenti della tua replica, perché è quella che conta.</p>"
+   ],
+   [
+    "Dove si chiede e che documenti servono",
+    "<p>Si chiede al comune in cui abiti e la concede il sindaco. I documenti cambiano da un posto all'altro, quindi guarda prima il sito del tuo comune. Due esempi:</p><ul><li><b>Saragozza</b> non dà più di tre tessere a persona.</li><li><b>Almería</b>, secondo la guida alle pratiche Papelea, chiede documento d'identità, certificato penale, certificato medico e psicologico, fattura della replica e un documento di un armiere con marca, modello, numero e categoria.</li></ul><p>Conserva sempre la fattura e i documenti che arrivano con la replica.</p>"
+   ],
+   [
+    "Se giochi in un altro comune",
+    "<p>Il regolamento spagnolo sulle armi dice che la tessera vale solo nel comune che la concede, e Saragozza lo conferma sul suo sito. Se vai a giocare altrove, chiedi al campo o al suo comune cosa ti serve. Porta la replica scarica, nella custodia e con la tessera.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Serve la tessera per tenere una replica in casa in Spagna?",
+    "Il regolamento chiede la tessera per portare e usare la replica fuori casa. Il comune di Saragozza spiega che comprarla non la rende obbligatoria, ma trasportarla e usarla in un'attività autorizzata sì."
+   ],
+   [
+    "A che età si può avere la tessera spagnola per il softair?",
+    "Per la tessera A devi avere almeno 14 anni. Se sei minorenne, il comune può chiedere l'autorizzazione dei genitori o tutori."
+   ],
+   [
+    "Quanti joule può avere una replica da softair in Spagna?",
+    "Al massimo 3,5 joule alla volata, con pallini fino a 0,45 grammi. I campi di solito mettono limiti più bassi."
+   ]
+  ],
+  "nota": "È un riassunto per orientarti, non una consulenza legale. In caso di dubbio valgono il BOE (la gazzetta ufficiale spagnola) e il tuo comune."
+ },
+ "calculadora-fps-julios-airsoft": {
+  "corto": "Converti gli FPS in joule con qualsiasi peso di pallino",
+  "titulo": "Calcolatrice da FPS a joule per il softair (con tabella)",
+  "h1": "Calcolatrice da FPS a joule per il softair",
+  "desc": "Converti gli FPS della tua replica in joule secondo il peso del pallino e vedi quanti FPS sono con altri pallini. Con tabella e limite di legge in Spagna.",
+  "lead": "Inserisci gli FPS del cronografo e il peso del pallino con cui hai misurato. Come riferimento, 350 FPS con un pallino da 0,20 g sono 1,14 joule.",
+  "s": [
+   [
+    "Calcola i tuoi joule",
+    "<form class=\"calc-fps\" id=\"calc-fps\"><label>FPS <input name=\"fps\" type=\"number\" inputmode=\"decimal\" min=\"50\" max=\"900\" value=\"350\"></label><label>Peso del pallino <select name=\"g\"><option value=\"0.12\">0,12 g</option><option value=\"0.2\" selected>0,20 g</option><option value=\"0.23\">0,23 g</option><option value=\"0.25\">0,25 g</option><option value=\"0.28\">0,28 g</option><option value=\"0.3\">0,30 g</option><option value=\"0.32\">0,32 g</option><option value=\"0.36\">0,36 g</option><option value=\"0.4\">0,40 g</option><option value=\"0.43\">0,43 g</option><option value=\"0.45\">0,45 g</option></select></label><output aria-live=\"polite\"><b>1,14 J</b></output></form>"
+   ],
+   [
+    "Tabella da FPS a joule",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">FPS</th><th scope=\"col\">0,20 g</th><th scope=\"col\">0,25 g</th><th scope=\"col\">0,28 g</th><th scope=\"col\">0,30 g</th><th scope=\"col\">0,36 g</th><th scope=\"col\">0,43 g</th></tr></thead><tbody><tr><th scope=\"row\">250</th><td>0,58 J</td><td>0,73 J</td><td>0,81 J</td><td>0,87 J</td><td>1,05 J</td><td>1,25 J</td></tr><tr><th scope=\"row\">280</th><td>0,73 J</td><td>0,91 J</td><td>1,02 J</td><td>1,09 J</td><td>1,31 J</td><td>1,57 J</td></tr><tr><th scope=\"row\">300</th><td>0,84 J</td><td>1,05 J</td><td>1,17 J</td><td>1,25 J</td><td>1,51 J</td><td>1,80 J</td></tr><tr><th scope=\"row\">330</th><td>1,01 J</td><td>1,26 J</td><td>1,42 J</td><td>1,52 J</td><td>1,82 J</td><td>2,18 J</td></tr><tr><th scope=\"row\">350</th><td>1,14 J</td><td>1,42 J</td><td>1,59 J</td><td>1,71 J</td><td>2,05 J</td><td>2,45 J</td></tr><tr><th scope=\"row\">370</th><td>1,27 J</td><td>1,59 J</td><td>1,78 J</td><td>1,91 J</td><td>2,29 J</td><td>2,73 J</td></tr><tr><th scope=\"row\">400</th><td>1,49 J</td><td>1,86 J</td><td>2,08 J</td><td>2,23 J</td><td>2,68 J</td><td>3,20 J</td></tr><tr><th scope=\"row\">450</th><td>1,88 J</td><td>2,35 J</td><td>2,63 J</td><td>2,82 J</td><td>3,39 J</td><td>4,04 J</td></tr><tr><th scope=\"row\">500</th><td>2,32 J</td><td>2,90 J</td><td>3,25 J</td><td>3,48 J</td><td>4,18 J</td><td>4,99 J</td></tr><tr><th scope=\"row\">550</th><td>2,81 J</td><td>3,51 J</td><td>3,93 J</td><td>4,22 J</td><td>5,06 J</td><td>6,04 J</td></tr></tbody></table></div><p>Cerca la riga con gli FPS del cronografo e la colonna del pallino che hai usato.</p>"
+   ],
+   [
+    "Quanti FPS sono la stessa energia con un altro pallino",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Joule</th><th scope=\"col\">0,20 g</th><th scope=\"col\">0,25 g</th><th scope=\"col\">0,28 g</th><th scope=\"col\">0,30 g</th><th scope=\"col\">0,36 g</th><th scope=\"col\">0,43 g</th></tr></thead><tbody><tr><th scope=\"row\">1,00 J</th><td>328</td><td>293</td><td>277</td><td>268</td><td>245</td><td>224</td></tr><tr><th scope=\"row\">1,14 J</th><td>350</td><td>313</td><td>296</td><td>286</td><td>261</td><td>239</td></tr><tr><th scope=\"row\">1,50 J</th><td>402</td><td>359</td><td>340</td><td>328</td><td>299</td><td>274</td></tr><tr><th scope=\"row\">2,00 J</th><td>464</td><td>415</td><td>392</td><td>379</td><td>346</td><td>316</td></tr><tr><th scope=\"row\">2,50 J</th><td>519</td><td>464</td><td>438</td><td>424</td><td>387</td><td>354</td></tr><tr><th scope=\"row\">3,50 J</th><td>614</td><td>549</td><td>519</td><td>501</td><td>457</td><td>419</td></tr></tbody></table></div><p>La riga da 3,5 J è il massimo di legge in Spagna. Gli altri paesi hanno valori diversi: cerca il tuo nelle <a href=\"@normas/\">leggi sul softair per paese</a>. I campi di solito permettono meno.</p>"
+   ],
+   [
+    "Come si calcola",
+    "<p>Joule = ½ × peso del pallino in chili × velocità in metri al secondo al quadrato. Per passare da FPS a metri al secondo, moltiplica per 0,3048.</p><p>Con pallini più pesanti alcune repliche danno più joule che con lo 0,20 g, perché sfruttano meglio l'aria. Si chiama «joule creep». Misura sempre con il pallino con cui giocherai.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Quanti joule sono 350 FPS?",
+    "Con un pallino da 0,20 g, 350 FPS sono 1,14 joule. Con un pallino da 0,25 g, gli stessi 350 FPS sono 1,42 joule."
+   ],
+   [
+    "Quanti FPS sono 1 joule?",
+    "Con un pallino da 0,20 g, 1 joule sono circa 328 FPS. Con 0,25 g sono 293, e con 0,28 g 277."
+   ],
+   [
+    "Qual è il limite di legge in joule per il softair?",
+    "Dipende dal paese. In Spagna sono 3,5 joule, circa 614 FPS con un pallino da 0,20 g. Il limite del tuo campo sarà quasi di sicuro più basso."
+   ]
+  ]
+ },
+ "que-peso-de-bolas-airsoft-usar": {
+  "corto": "0,20, 0,25, 0,28 o più, secondo la potenza",
+  "titulo": "Che peso di pallini da softair usare: 0,20, 0,25 o 0,28",
+  "h1": "Che peso di pallini da softair uso?",
+  "desc": "Tabella per scegliere pallini da softair da 0,20, 0,25, 0,28 g o più secondo gli FPS e i joule della tua replica, e cosa cambia salendo di peso.",
+  "lead": "Per la maggior parte delle repliche elettriche e delle pistole, parti dallo 0,25 g. Se la tua replica supera 1 joule o giochi all'aperto, prova lo 0,28 g. I cecchini usano da 0,40 g in su.",
+  "s": [
+   [
+    "Tabella dei pesi secondo la potenza",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Pallino</th><th scope=\"col\">FPS (con 0,20 g)</th><th scope=\"col\">Joule</th></tr></thead><tbody><tr><th scope=\"row\">0,25 g</th><td>230–330</td><td>0,5–1,0</td></tr><tr><th scope=\"row\">0,28 g</th><td>330–400</td><td>1,0–1,5</td></tr><tr><th scope=\"row\">0,30 g</th><td>360–400</td><td>1,2–1,5</td></tr><tr><th scope=\"row\">0,36 g</th><td>400–470</td><td>1,5–2,0</td></tr><tr><th scope=\"row\">0,40 g</th><td>430–520</td><td>1,7–2,5</td></tr><tr><th scope=\"row\">0,43 g</th><td>450–520</td><td>1,9–2,5</td></tr><tr><th scope=\"row\">0,46 g*</th><td>490–700</td><td>2,2–4,5</td></tr></tbody></table></div><p>Sono gli intervalli che dà Novritsch, indicativi. *In Spagna il pallino non può pesare più di 0,45 g né la replica superare i 3,5 joule, quindi l'ultima riga lì non è permessa. Controlla il limite nel <a href=\"@normas/\">tuo paese</a>.</p>"
+   ],
+   [
+    "Cosa cambia salendo di peso",
+    "<ul><li><b>Più pesante:</b> vola più stabile, il vento lo sposta meno e da lontano la rosata è più stretta. Ci mette di più ad arrivare.</li><li><b>Più leggero:</b> esce più veloce, va bene da vicino e costa meno. Da lontano devia prima.</li></ul><p>Se cambi peso, devi <a href=\"@guias/como-regular-el-hop-up/\">regolare di nuovo l'hop-up</a>. Se la tua replica non riesce ad alzare il pallino, scendi di peso.</p>"
+   ],
+   [
+    "Prima di comprare",
+    "<ul><li>Guarda quali pallini permette il tuo campo: molti limitano il peso o li chiedono biodegradabili.</li><li>Compra un sacchetto piccolo di due pesi e provali nella tua replica.</li><li>Non usare pallini raccolti da terra: possono bloccare o rompere la replica.</li></ul><p>Qui trovi i <a href=\"@c/bolas-gas-y-consumibles/\">pallini e materiali di consumo del catalogo</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Pallini da 0,20 o da 0,25 g?",
+    "0,25 g per quasi tutto: regge meglio il vento e raggruppa meglio. Tieni lo 0,20 g per gli interni, le repliche deboli e il cronografo."
+   ],
+   [
+    "Che pallini uso in una pistola a gas?",
+    "Lo 0,25 g va bene per la maggior parte. Se alza il pallino con facilità, prova lo 0,28 g."
+   ],
+   [
+    "Che pallini usa un cecchino da softair?",
+    "Di solito 0,40 o 0,43 g. In Spagna il massimo di legge è 0,45 g."
+   ]
+  ]
+ },
+ "bateria-airsoft-7-4-o-11-1-mosfet": {
+  "corto": "Quale va bene per la tua replica e a cosa serve il mosfet",
+  "titulo": "Batteria softair: 7,4 o 11,1 V? Quando mettere il mosfet",
+  "h1": "Batteria softair: 7,4 o 11,1 V? Mi serve un mosfet?",
+  "desc": "Che batteria mettere nella tua replica elettrica: LiPo da 7,4 V, da 11,1 V o NiMH. Cosa consuma i pezzi, cosa fa un mosfet e come caricarla in sicurezza.",
+  "lead": "Se la tua replica è di serie, metti una LiPo da 7,4 V. Quella da 11,1 V dà più cadenza e un grilletto più rapido, ma consuma prima i pezzi: usala solo se il produttore la ammette e hai un mosfet.",
+  "s": [
+   [
+    "Confronto rapido",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\"></th><th scope=\"col\">NiMH 9.6 V</th><th scope=\"col\">LiPo 7.4 V</th><th scope=\"col\">LiPo 11.1 V</th></tr></thead><tbody><tr><th scope=\"row\">Risposta</th><td>Normale</td><td>Buona</td><td>Molto rapida</td></tr><tr><th scope=\"row\">Usura</th><td>Bassa</td><td>Bassa</td><td>Alta</td></tr><tr><th scope=\"row\">Mosfet</th><td>Non serve</td><td>Consigliato</td><td>Sì</td></tr><tr><th scope=\"row\">Cura</th><td>Poca</td><td>Caricatore LiPo</td><td>Caricatore LiPo</td></tr><tr><th scope=\"row\">Per chi</th><td>Chi vuole una cosa semplice</td><td>Quasi tutti</td><td>Repliche predisposte</td></tr></tbody></table></div>"
+   ],
+   [
+    "Cosa fa un mosfet",
+    "<p>Senza mosfet, tutta la corrente del motore passa dai contatti del grilletto. Con tensioni alte fanno scintille, si bruciano e un giorno la replica smette di sparare. Con il mosfet dal grilletto passa solo un piccolo segnale e la corrente va dritta al motore.</p><p><b>Non</b> rinforza il gearbox. Anche con il mosfet, una 11,1 V resta dura per pignone, ingranaggi e pistone.</p>"
+   ],
+   [
+    "Cosa guardare prima di comprare",
+    "<ol><li><b>Che ci stia.</b> Misura lo spazio: è l'errore più comune.</li><li><b>Il connettore.</b> Tamiya o Deans (T). Dev'essere uguale a quello della tua replica.</li><li><b>La tensione</b> ammessa dal produttore. «LiPo ready» non vuol dire che regga gli 11,1 V.</li><li><b>I mAh</b> dicono quanto dura. Sulla potenza non dicono niente.</li></ol><p>Guarda le <a href=\"@c/baterias-y-cargadores-de-bateria/\">batterie del catalogo</a> e i <a href=\"@c/piezas-internas/\">pezzi interni</a>.</p>"
+   ],
+   [
+    "Caricarla in sicurezza",
+    "<ul><li>Usa sempre un caricatore LiPo con bilanciatore e collega lo spinotto piccolo.</li><li>Non lasciarla in carica da sola.</li><li>Se è gonfia o ammaccata, non usarla.</li><li>Staccala dalla replica quando hai finito.</li><li>Se non giochi per settimane, conservala a metà carica, con la modalità «storage» del caricatore.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Posso mettere una 11,1 V in una replica di serie?",
+    "Solo se il produttore dice che la regge. Altrimenti usa una 7,4 V: funziona bene e consuma molto meno i pezzi."
+   ],
+   [
+    "Cos'è un mosfet nel softair?",
+    "Una scheda che toglie la corrente forte dai contatti del grilletto e la manda dritta al motore. Li protegge e migliora la risposta."
+   ],
+   [
+    "È meglio LiPo o NiMH?",
+    "Una LiPo da 7,4 V risponde meglio e occupa meno spazio. La NiMH perdona di più la poca cura. Per iniziare vanno bene tutte e due."
+   ]
+  ]
+ },
+ "como-regular-el-hop-up": {
+  "corto": "Cos'è e come regolarlo in cinque minuti",
+  "titulo": "Hop-up nel softair: cos'è e come regolarlo passo passo",
+  "h1": "Hop-up: cos'è e come regolarlo",
+  "desc": "L'hop-up fa girare il pallino perché vada più lontano. Come regolarlo passo passo, cosa fare se il pallino sale o cade, e cosa cambiare se non lo alza.",
+  "lead": "L'hop-up è un gommino che sfiora il pallino e lo fa girare all'indietro perché voli più dritto e più lontano. È a posto quando il pallino va piatto e sale solo un po' alla fine, appena prima di cadere.",
+  "s": [
+   [
+    "Come regolarlo, passo passo",
+    "<ol><li>Metti gli occhiali e trova un posto sicuro con almeno 30 o 40 metri liberi.</li><li>Carica il pallino con cui giocherai. Se cambi peso, devi rifarlo.</li><li>Togli tutto l'hop-up. Il pallino cadrà presto.</li><li>Alzalo poco a poco e spara più volte in semi dopo ogni scatto.</li><li>Quando il pallino comincia a salire troppo, torna indietro di uno scatto.</li><li>Fermati quando va piatto e sale solo un po' alla fine.</li></ol>"
+   ],
+   [
+    "Cosa ti dicono i tuoi tiri",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Cosa vedi</th><th scope=\"col\">Cosa non va</th><th scope=\"col\">Cosa fare</th></tr></thead><tbody><tr><th scope=\"row\">Il pallino cade subito</th><td>Poco hop-up</td><td>Sali di uno scatto</td></tr><tr><th scope=\"row\">Il pallino sale verso il cielo</th><td>Troppo hop-up</td><td>Scendi di uno scatto</td></tr><tr><th scope=\"row\">Alcuni salgono e altri cadono</th><td>Gommino sporco o consumato, o pallini scadenti</td><td>Pulisci la canna e prova altri pallini</td></tr><tr><th scope=\"row\">Neanche al massimo lo alza</th><td>Pallino troppo pesante</td><td>Scendi di peso o cambia il gommino</td></tr><tr><th scope=\"row\">Va sempre da un lato</th><td>Gommino girato o montato male</td><td>Smonta e rimettilo a posto</td></tr></tbody></table></div>"
+   ],
+   [
+    "Dove si trova la rotella",
+    "<p>Nella maggior parte degli M4 elettrici è dietro la finestra di espulsione: tira la leva di armamento e la vedi. In molte pistole bisogna arretrare o togliere il carrello. In altre, come la <a href=\"@p/novritsch-ssp28/\">SSP28</a>, si regola dall'alto con una chiave. Se non la trovi, guarda il manuale.</p>"
+   ],
+   [
+    "Se non va oltre",
+    "<p>Le prime cose da cambiare sono il gommino e il nub, che costano poco. Prima di ordinare, controlla che vadano sulla tua replica: qui ci sono i <a href=\"@c/hop-up-y-canones-internos/\">gommini e le canne del catalogo</a>. Dubbi sul pallino? Guarda <a href=\"@guias/que-peso-de-bolas-airsoft-usar/\">che peso usare</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Cos'è l'hop-up nel softair?",
+    "Un gommino dentro la replica che sfiora il pallino da sopra e lo fa girare all'indietro. Quella rotazione lo tiene in aria più a lungo."
+   ],
+   [
+    "Ogni quanto va regolato l'hop-up?",
+    "Ogni volta che cambi peso di pallino. Conviene anche controllarlo a inizio partita, perché freddo e caldo lo spostano."
+   ],
+   [
+    "L'hop-up dà più potenza?",
+    "No. Dà più gittata utile, perché il pallino ci mette di più a cadere, ma non esce con più forza."
+   ]
+  ]
+ },
+ "que-replica-de-airsoft-comprar-para-empezar": {
+  "corto": "Elettrica, gas, molla o HPA, e cosa comprare prima",
+  "titulo": "Che replica da softair comprare per iniziare: AEG, gas o HPA",
+  "h1": "Che replica da softair compro per iniziare?",
+  "desc": "Le differenze tra repliche elettriche (AEG), a gas (GBB), a molla e HPA, quale va meglio per iniziare e cos'altro ti serve per la prima partita.",
+  "lead": "Per iniziare consigliamo un'elettrica (AEG): va a batteria, non dipende dal gas né dal meteo e costa poco da usare. Prima di comprare qualsiasi cosa, noleggia in un campo e prova una partita.",
+  "s": [
+   [
+    "AEG, GBB, molla o HPA",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Tipo</th><th scope=\"col\">Come funziona</th><th scope=\"col\">Pro</th><th scope=\"col\">Contro</th></tr></thead><tbody><tr><th scope=\"row\">AEG</th><td>Batteria e motore</td><td>Facile, economica da usare, tanti pallini</td><td>Poco rinculo</td></tr><tr><th scope=\"row\">GBB</th><td>Gas, con rinculo</td><td>La più realistica</td><td>Soffre il freddo, caricatori cari</td></tr><tr><th scope=\"row\">Molla</th><td>Si arma a mano</td><td>Semplice e affidabile</td><td>Un colpo alla volta</td></tr><tr><th scope=\"row\">HPA</th><td>Aria da una bombola</td><td>Molto costante</td><td>Cara e con il tubo</td></tr></tbody></table></div><p>Puoi vederle per tipo: <a href=\"@c/fusiles-de-asalto/aeg/\">fucili elettrici</a>, <a href=\"@c/fusiles-de-asalto/gbb/\">fucili a gas</a>, <a href=\"@c/pistolas/\">pistole</a> e <a href=\"@c/dmr-y-francotirador/\">fucili da cecchino</a>.</p>"
+   ],
+   [
+    "In cosa spendere prima",
+    "<ol><li><b>Protezione.</b> Occhiali o maschera fatti per il softair, che reggano gli impatti. Qui non risparmiare. Guarda <a href=\"@c/gafas-y-mascaras/\">occhiali e maschere</a>.</li><li><b>Scarponi</b> che tengano la caviglia.</li><li><b>La replica.</b></li><li><b>Due o tre caricatori in più,</b> prima di una replica più cara.</li><li><b>Una batteria e un buon caricabatterie.</b> Te lo spieghiamo in <a href=\"@guias/bateria-airsoft-7-4-o-11-1-mosfet/\">quale batteria scegliere</a>.</li></ol>"
+   ],
+   [
+    "Come scegliere il modello",
+    "<ul><li><b>Dove giochi?</b> Al chiuso, qualcosa di corto. Nel bosco, un fucile normale.</li><li><b>Ci sono ricambi?</b> Quelli di M4 e AK si trovano ovunque. Guarda i <a href=\"@compatibles/m4-aeg/\">pezzi compatibili con l'M4</a>.</li><li><b>Cosa si rompe?</b> Leggi i problemi prima di pagare in <a href=\"@merece-la-pena/\">Ne vale la pena?</a></li></ul><p>Non iniziare da cecchino: è il ruolo in cui la gente si scoraggia di più. Vuoi che ti proponiamo tre modelli? Fai il <a href=\"@tu-replica/\">test di sette domande</a>.</p>"
+   ],
+   [
+    "I documenti",
+    "<p>Ogni paese ha le sue regole su età, potenza e permessi: guarda il tuo nelle <a href=\"@normas/\">leggi sul softair per paese</a>. In Spagna ti serve una tessera del tuo comune per portare e usare la replica fuori casa, ed è tutto in <a href=\"@guias/airsoft-legal-espana-tarjeta-de-armas/\">la legge sul softair in Spagna</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Cos'è meglio per iniziare, AEG o GBB?",
+    "Una AEG. È più facile da usare, i caricatori costano meno e d'inverno funziona altrettanto bene. La GBB è più divertente da sparare, ma chiede più soldi e più cura."
+   ],
+   [
+    "Cosa mi serve per la prima partita?",
+    "Occhiali o maschera da softair, vestiti lunghi e scarponi. In molti campi puoi noleggiare la replica."
+   ],
+   [
+    "Compro prima la pistola o il fucile?",
+    "Il fucile. Con quello giochi tutta la partita, e la pistola è un extra."
+   ]
+  ],
+  "nota": "I consigli di questa guida sono la nostra opinione."
+ },
+ "gafas-airsoft-antivaho": {
+  "corto": "Che marcatura guardare e come evitare che si appannino",
+  "titulo": "Occhiali softair antiappannamento: quali scegliere e che norma",
+  "h1": "Occhiali da softair che non si appannano: come sceglierli",
+  "desc": "Quali occhiali da softair si appannano meno: doppia lente, ventola o rete. Cosa vogliono dire EN 166 F, B e A, e cosa fare se porti gli occhiali da vista.",
+  "lead": "Cerca occhiali chiusi con doppia lente (termica) e marcatura EN 166 B. Se si appannano lo stesso, la cosa che funziona meglio è una ventola. Nessuno è infallibile: contano anche quanto sudi e che maschera porti sotto.",
+  "s": [
+   [
+    "Prima la protezione: cosa vuol dire EN 166",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Marchio</th><th scope=\"col\">Velocità della prova</th><th scope=\"col\">Energia</th><th scope=\"col\">Per il softair</th></tr></thead><tbody><tr><th scope=\"row\">F</th><td>45 m/s</td><td>0,87 J</td><td>Scarsa: sotto molte repliche</td></tr><tr><th scope=\"row\">B</th><td>120 m/s</td><td>6,2 J</td><td>Quella che consigliamo</td></tr><tr><th scope=\"row\">A</th><td>190 m/s</td><td>15,5 J</td><td>Più che sufficiente</td></tr></tbody></table></div><p>La prova si fa con una sfera d'acciaio da 6 mm e 0,86 grammi. La lettera è incisa sulla lente o sulla montatura. Se c'è scritto solo «EN 166», senza lettera, non sai che impatto regge.</p><p>Altri buoni segni sono <b>Z87+</b> (con il segno più, perché la prova senza è più debole), <b>MIL-PRF-32432</b> e <b>ASTM F2879</b>, fatta per il softair. Confronta con i joule del tuo campo nella <a href=\"@guias/calculadora-fps-julios-airsoft/\">calcolatrice</a>.</p>"
+   ],
+   [
+    "Che tipo si appanna meno",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Tipo</th><th scope=\"col\">Appannamento</th><th scope=\"col\">Svantaggio</th></tr></thead><tbody><tr><th scope=\"row\">Lente singola con trattamento antiappannamento</th><td>Regge per un po'</td><td>Il trattamento si consuma e si graffia se strofini da bagnato</td></tr><tr><th scope=\"row\">Doppia lente (termica)</th><td>Decisamente meglio</td><td>Serve ventilazione; l'acqua tra le lenti è difficile da togliere</td></tr><tr><th scope=\"row\">Con ventola</th><td>La più efficace, secondo vari giocatori</td><td>Costa di più e ha bisogno di pile</td></tr><tr><th scope=\"row\">Rete</th><td>Non si appanna</td><td>Si vede peggio e possono entrare pezzi di pallino</td></tr><tr><th scope=\"row\">Maschera integrale da paintball</th><td>Pochissimo</td><td>Ingombrante, ed è difficile imbracciare la replica</td></tr></tbody></table></div><p>Sulla rete i giocatori non sono d'accordo: c'è chi la porta da anni senza problemi e chi non la userebbe mai, perché di solito non ha nessuna norma e un pallino può rompersi contro il metallo. Noi consigliamo la lente.</p>"
+   ],
+   [
+    "Perché si appannano e cosa fare",
+    "<p>L'aria calda e umida del viso tocca una lente più fredda e si condensa. In ordine, da gratis a caro:</p><ol><li><b>Controlla la maschera bassa.</b> Molte mandano il fiato in su, dritto negli occhiali. Provane un'altra o uno scaldacollo di stoffa.</li><li><b>Vestiti più leggero.</b> Meno sudore, meno appannamento.</li><li><b>Muoviti.</b> Camminando entra aria e si schiariscono.</li><li><b>Salviette antiappannamento.</b> Aiutano, anche se con tanto sudore finiscono per lasciare la lente sfocata.</li><li><b>Doppia lente.</b></li><li><b>Una ventola,</b> integrata o aggiunta.</li></ol><p>Non toglierti mai gli occhiali in campo per pulirli. Vai nella zona sicura.</p>"
+   ],
+   [
+    "Se porti gli occhiali da vista",
+    "<ul><li><b>Inserto graduato:</b> una piccola montatura che va all'interno. Dev'essere quello del tuo modello, come quello degli <a href=\"@p/swisseye-f-tac-goggle-smoke-orange-clear/\">SwissEye F-Tac</a>.</li><li><b>Occhiali da mettere sopra (OTG):</b> controlla che non premano sulle stanghette e non tocchino le tue lenti.</li><li><b>Lenti a contatto:</b> la cosa più comoda se le usi già.</li></ul><p>I tuoi occhiali di tutti i giorni non proteggono: ti serve sempre qualcosa sopra.</p>"
+   ],
+   [
+    "Come averne cura",
+    "<ul><li>Se sono bagnati, tamponali con la microfibra. Non strofinare.</li><li>Niente alcol né solventi: rovinano il trattamento antiappannamento.</li><li>Non metterli via umidi in una custodia chiusa.</li><li>Cambiali se la lente ha una crepa o un segno d'impatto evidente.</li></ul><p>Guarda tutti gli <a href=\"@c/gafas-y-mascaras/\">occhiali e le maschere del catalogo</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Che occhiali da softair non si appannano?",
+    "Nessuno al 100%. Quelli con ventola si appannano meno, poi quelli a doppia lente con una buona ventilazione. La rete non si appanna, ma protegge peggio dai pezzi di pallino."
+   ],
+   [
+    "Gli occhiali EN 166 F bastano per il softair?",
+    "La F si prova a 0,87 joule, meno di quanto danno molte repliche. Meglio la EN 166 B, provata a circa 6,2 joule."
+   ],
+   [
+    "Vanno bene gli occhiali da sole o da lavoro?",
+    "Da sole no. Da lavoro solo se la marcatura d'impatto è sufficiente e chiudono bene ai lati. Dagli spazi possono entrare i rimbalzi."
+   ],
+   [
+    "Si può giocare a softair con gli occhiali da vista?",
+    "Sì, ma sempre con una protezione sopra o con un inserto graduato dentro gli occhiali da softair."
+   ]
+  ],
+  "nota": "Che consigliamo la lente con EN 166 B è la nostra opinione. Non abbiamo provato in laboratorio nessuno di questi occhiali. Controlla anche che protezione chiede il tuo campo."
+ },
+ "mejores-replicas-airsoft-calidad-precio": {
+  "corto": "Specna, Cyma o G&G: cosa comprare sotto i 200 €",
+  "titulo": "Repliche softair qualità-prezzo: le migliori sotto i 200 €",
+  "h1": "Le migliori repliche da softair per qualità-prezzo",
+  "desc": "Che replica da softair comprare sotto i 200 €: Specna Arms, Cyma o G&G. Pregi e difetti di ognuna secondo i giocatori, con i prezzi.",
+  "lead": "Sotto i 200 € i giocatori di solito consigliano tre strade: un M4 di Specna Arms, un M4 di G&G o un AK in metallo di Cyma. Come pistola, la AAP-01. Scegli prima la forma che ti piace, perché le differenze tra loro sono piccole.",
+  "s": [
+   [
+    "Confronto rapido",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Replica</th><th scope=\"col\">Prezzo</th><th scope=\"col\">Il meglio</th><th scope=\"col\">Il peggio</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/cyma-cm513-m4/\">Cyma CM513 (M4)</a></th><td>99,90 €</td><td>Il modo più economico per iniziare</td><td>Gli M4 di Cyma piacciono meno dei suoi AK</td></tr><tr><th scope=\"row\"><a href=\"@p/g-g-cm16-raider/\">G&amp;G CM16 Raider</a></th><td>141,71 €</td><td>Fabbricazione più costante</td><td>Hop-up vecchio, che può muoversi da solo</td></tr><tr><th scope=\"row\"><a href=\"@p/specna-arms-sa-e01-edge/\">Specna Arms SA-E01 Edge</a></th><td>142,75 €</td><td>Tanta dotazione per il prezzo</td><td>Lamentele sul controllo qualità nel 2021</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm047c-ak74-black-full-metal/\">Cyma CM047C (AK74)</a></th><td>163,90 €</td><td>In metallo e con buona fama</td><td>Pesa più di un M4 in plastica</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm032-m14/\">Cyma CM032 (M14)</a></th><td>181,90 €</td><td>Tanta gittata di serie, secondo due proprietari</td><td>Lungo e pesante</td></tr><tr><th scope=\"row\"><a href=\"@p/action-army-aap-01-assassin/\">Action Army AAP-01</a></th><td>94,90 €</td><td>La pistola con più pezzi</td><td>Il cane si consuma</td></tr></tbody></table></div><p class=\"s\">Prezzi di AirsoftZone, negozio con cui collaboriamo, al 20 dicembre 2026. Cambiano spesso: guarda quello di oggi sulla scheda.</p>"
+   ],
+   [
+    "Specna Arms, Cyma o G&G?",
+    "<ul><li><b>Specna Arms.</b> Hai di più per gli stessi soldi. La serie <a href=\"@p/specna-arms-sa-c02-core/\">Core</a> ha hop-up rotativo e cambio rapido della molla, secondo un giocatore che le ha smontate. La critica più ripetuta è che alcune escono rifinite meglio di altre.</li><li><b>Cyma.</b> Gli AK in metallo (i CM.04x) sono ciò che si consiglia di più della marca. È migliorata molto negli ultimi anni.</li><li><b>G&amp;G.</b> I suoi M4 hanno fama di uscire bene dalla fabbrica. In cambio, i CM16 base hanno un hop-up più vecchio e meno preciso.</li></ul><p>Quasi tutto quello che abbiamo letto viene da forum britannici tra il 2021 e il 2025. Sono opinioni di giocatori; le repliche non le abbiamo provate noi.</p>"
+   ],
+   [
+    "Quanto spenderai davvero",
+    "<p>Il prezzo della replica non è il totale. Metti in conto anche:</p><ul><li><b>Occhiali o maschera.</b> Prima di tutto. Guarda <a href=\"@guias/gafas-airsoft-antivaho/\">come sceglierli</a>.</li><li><b>Batteria e caricatore LiPo.</b> Non risparmiare sul caricatore: i più economici possono non recuperare una batteria molto scarica. Ti aiutiamo con <a href=\"@guias/bateria-airsoft-7-4-o-11-1-mosfet/\">la batteria</a>.</li><li><b>Uno o due caricatori in più.</b></li><li><b>Pallini</b> da 0,25 g o più.</li></ul>"
+   ],
+   [
+    "Come scegliere tra due simili",
+    "<ol><li><b>Prendi quella che ti piace.</b> È quella che userai davvero.</li><li><b>Guarda i caricatori.</b> Quelli di M4 e AK sono ovunque.</li><li><b>Guarda i ricambi</b> in <a href=\"@compatibles/m4-aeg/\">pezzi compatibili con l'M4</a>.</li><li><b>Leggi i problemi</b> in <a href=\"@merece-la-pena/\">Ne vale la pena?</a></li><li><b>Valuta l'usato.</b> Chiedi di vederla sparare e di vedere i documenti.</li></ol><p>Hai ancora dubbi? Il <a href=\"@tu-replica/\">test di sette domande</a> ti dà tre modelli.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Qual è la replica da softair con il miglior rapporto qualità-prezzo?",
+    "Per la maggior parte, un M4 elettrico di Specna Arms o G&G, o un AK in metallo di Cyma. Tutti e tre si trovano sotto i 200 euro."
+   ],
+   [
+    "Specna Arms è una buona marca?",
+    "Per il suo prezzo sì: i giocatori sottolineano tutto quello che ha di serie. La critica più ripetuta è che la qualità varia un po' da un esemplare all'altro."
+   ],
+   [
+    "Cyma è una buona marca?",
+    "I suoi AK in metallo hanno un'ottima fama per quello che costano. Sugli M4 le opinioni sono più divise, anche se i modelli nuovi sono migliorati."
+   ],
+   [
+    "Qual è la pistola da softair con il miglior rapporto qualità-prezzo?",
+    "La Action Army AAP-01 è tra le più consigliate: costa circa 95 euro e ha tantissimi pezzi. Metti in conto di cambiarle il cane prima o poi."
+   ]
+  ],
+  "nota": "La selezione è nostra, fatta su quello che dicono i giocatori nelle fonti. Non abbiamo provato tutti questi modelli. AirsoftZone è un negozio partner e alcuni link ai negozi possono essere di affiliazione, ma le repliche le abbiamo scelte noi."
+ },
+ "francotirador-airsoft-barato": {
+  "corto": "Cosa comprare, cosa cambiare e quanto costa davvero",
+  "titulo": "Fucile da cecchino softair economico: quale comprare",
+  "h1": "Fucile da cecchino softair economico: quale scegliere",
+  "desc": "Il miglior fucile da cecchino softair economico per iniziare: Cyma CM.701, T11 o TAC-41. Cosa cambiare prima, quanto costa davvero e quanti FPS servono.",
+  "lead": "Per provare senza spendere molto, prendi il Cyma CM.701: sta sui 120 € e accetta molti pezzi VSR-10. Ma un fucile economico di serie arriva appena più lontano di una buona elettrica. La differenza la fanno l'hop-up e il pallino pesante, molto più degli FPS.",
+  "s": [
+   [
+    "Cosa comprare secondo il budget",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Replica</th><th scope=\"col\">Prezzo</th><th scope=\"col\">Per chi</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/cyma-cm701-vsr-10-bolt-action-sniper-rifle/\">Cyma CM.701</a></th><td>119,90 €</td><td>Vedere se ti piace e migliorarlo poco a poco</td></tr><tr><th scope=\"row\"><a href=\"@p/action-army-aac-t11-short-bolt-action-sniper-rifle/\">Action Army T11 corto</a></th><td>209,90 €</td><td>Spendere un po' di più e avere di serie il grilletto a 90 gradi</td></tr><tr><th scope=\"row\"><a href=\"@p/novritsch-ssg10-a3/\">Novritsch SSG10 A3</a></th><td>Vedi la scheda</td><td>Giocare quasi senza toccare niente</td></tr><tr><th scope=\"row\"><a href=\"@p/silverback-tac-41/\">Silverback TAC-41</a></th><td>Vedi la scheda</td><td>Chi sa già che è la sua strada</td></tr></tbody></table></div><p class=\"s\">Prezzi di AirsoftZone, negozio con cui collaboriamo, al 20 dicembre 2026.</p><p>Nei forum consigliano molto anche il JG BAR-10. Accetta pezzi VSR-10 e il suo cilindro regge bene. I Well MB-03 costano poco, ma vari pezzi sono proprietari e complicano gli upgrade.</p>"
+   ],
+   [
+    "Perché il VSR-10",
+    "<p>È il sistema con più ricambi. Se inizi con uno compatibile, i pezzi che compri ti servono anche se cambi fucile. «Compatibile» non lo è sempre del tutto, quindi controlla ogni pezzo con il tuo modello esatto.</p><p>L'originale è il <a href=\"@p/tokyo-marui-vsr-10-pro-sniper/\">Tokyo Marui VSR-10</a>, molto ben fatto e poco potente di serie.</p>"
+   ],
+   [
+    "Cosa cambiare, e in che ordine",
+    "<ol><li><b>Pallini pesanti.</b> Da 0,40 g in su, fino al limite del tuo paese (0,45 g in Spagna). È il cambio più economico.</li><li><b>Gommino hop-up</b> (da circa 5 €), regolandolo con calma. Guarda <a href=\"@guias/como-regular-el-hop-up/\">come si fa</a>.</li><li><b>Camera hop-up</b> (da 27 a 60 €). È quella che alza il pallino pesante sempre allo stesso modo.</li><li><b>Canna interna</b> e distanziali perché non balli.</li><li><b>Molla, pistone e grilletto.</b> Per ultimi, e insieme: con una molla forte i pezzi di serie soffrono. Per il CM.701 c'è un <a href=\"@p/cyma-cm701-upgrade-piston-spring-spring-guide-kit/\">kit con molla, pistone e guidamolla</a> (34,90 €).</li></ol><p>È tutto in <a href=\"@c/hop-up-y-canones-internos/\">hop-up e canne</a> e <a href=\"@c/piezas-internas/\">pezzi interni</a>.</p>"
+   ],
+   [
+    "Quanti FPS mi servono?",
+    "<p>Meno di quanto pensi. Un giocatore con due fucili molto elaborati lo riassume così: comanda l'hop-up, gli FPS non cambiano quasi niente. Misura in joule e con il pallino con cui giochi.</p><p>La legge mette un massimo (3,5 joule in Spagna; guarda <a href=\"@normas/\">quello del tuo paese</a>), ma il campo mette il suo e di solito chiede una <b>distanza minima di ingaggio</b>. Chiedi prima di comprare una molla e usa la <a href=\"@guias/calculadora-fps-julios-airsoft/\">calcolatrice</a>.</p>"
+   ],
+   [
+    "Cosa sapere prima di iniziare",
+    "<ul><li><b>Ti serve una pistola</b> per quando sono vicini.</li><li><b>L'ottica si compra a parte</b> in molti modelli.</li><li><b>Ci sono giorni da tre tiri.</b> Servono pazienza e nascondersi, più che mira.</li><li><b>Migliorarlo costa più del fucile.</b> Se vuoi solo arrivare lontano, un'elettrica ben messa a punto ci si avvicina e spara molto di più.</li></ul><p>In Spagna un fucile a molla è di categoria 4.ª, 2, quindi va sulla <a href=\"@guias/airsoft-legal-espana-tarjeta-de-armas/\">tessera B</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Qual è il miglior fucile da cecchino softair economico?",
+    "Per iniziare, il Cyma CM.701: sta sui 120 euro e accetta molti pezzi VSR-10. Se puoi spendere circa 210 euro, guarda l'Action Army T11."
+   ],
+   [
+    "Che gittata ha un fucile da cecchino softair?",
+    "Dipende soprattutto da hop-up e pallino. Un giocatore con un VSR molto migliorato e pallini da 0,48 g parla di circa 75 metri effettivi. In Spagna quel pallino non è legale, e un fucile economico di serie resta parecchio sotto."
+   ],
+   [
+    "È una buona idea iniziare il softair da cecchino?",
+    "Non lo consigliamo. All'inizio è frustrante e gli upgrade sono cari. Meglio iniziare con un fucile elettrico."
+   ],
+   [
+    "Che tessera serve per un fucile da cecchino softair in Spagna?",
+    "Se è a molla, la tessera B. La rilascia il tuo comune."
+   ]
+  ],
+  "nota": "La selezione e l'ordine degli upgrade sono la nostra opinione in base alle fonti. AirsoftZone è un negozio partner e alcuni link ai negozi possono essere di affiliazione."
+ },
+ "mejoras-aap-01": {
+  "corto": "Cosa cambiare prima, con pezzi e prezzi",
+  "titulo": "Upgrade per la AAP-01: cosa cambiare prima, con i prezzi",
+  "h1": "Upgrade per la AAP-01: cosa cambiare prima",
+  "desc": "I migliori upgrade per la Action Army AAP-01 in ordine: gommino e hop-up, cane in acciaio, canna, short stroke e calcio. Con pezzi e prezzi.",
+  "lead": "Inizia dal gommino hop-up, che è il cambio che si nota di più con meno soldi. Poi il cane in acciaio, perché quello di serie si consuma. Il resto dipende da cosa vuoi: precisione, cadenza o una carabina.",
+  "s": [
+   [
+    "Ordine consigliato",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Upgrade</th><th scope=\"col\">A cosa serve</th><th scope=\"col\">Prezzo</th></tr></thead><tbody><tr><th scope=\"row\">1. Gommino hop-up</th><td>Raggruppa meglio e alza pallini più pesanti</td><td>Da 5 €</td></tr><tr><th scope=\"row\">2. <a href=\"@p/action-army-aap01-tm-g18c-cnc-steel-hammer/\">Cane in acciaio</a></th><td>Per non restare a piedi</td><td>28,90 €</td></tr><tr><th scope=\"row\">3. <a href=\"@p/action-army-aap01-hop-up-chamber/\">Camera hop-up</a></th><td>Regolazione più fine</td><td>44,90 €</td></tr><tr><th scope=\"row\">4. <a href=\"@p/tti-airsoft-6-03-129mm-inner-barrel-for-aap01/\">Canna 6.03 da 129 mm</a></th><td>Un po' più di costanza</td><td>19,90 €</td></tr><tr><th scope=\"row\">5. <a href=\"@p/tti-airsoft-cnc-short-stroke-kit-for-aap01/\">Kit short stroke</a></th><td>Più cadenza e meno gas a colpo</td><td>12,90 €</td></tr></tbody></table></div><p class=\"s\">Prezzi di AirsoftZone, negozio con cui collaboriamo, al 20 dicembre 2026.</p><p>Cambia una cosa, provala e poi passa alla successiva. Se ne cambi cinque insieme e qualcosa non va, non saprai quale è.</p>"
+   ],
+   [
+    "Se vuoi precisione",
+    "<p>Gommino nuovo e camera hop-up. La regolazione di serie è scomoda perché bisogna smontare per arrivarci. Le camere <b>TDC</b> si regolano dall'alto, come questa di <a href=\"@p/tti-airsoft-aap01-aap01c-one-piece-full-cnc-tdc-hop-up-unit/\">TTI per AAP-01 e AAP-01C</a> (58,90 €).</p><p>La canna lasciala per dopo: senza un buon hop-up la noti appena.</p>"
+   ],
+   [
+    "Se vuoi che duri",
+    "<p>Il cane di serie è il punto debole, soprattutto se spari a raffica. Puoi aspettare che ceda o cambiarlo prima. Guarda anche il <a href=\"@p/tti-airsoft-aap01-tm-g18c-stainless-steel-hammer-set/\">set completo in acciaio inox</a> (44,90 €). Metti grasso sui pezzi metallici che sfregano e silicone sulle guarnizioni.</p>"
+   ],
+   [
+    "Se vuoi cadenza",
+    "<p>Lo short stroke accorcia la corsa dell'otturatore. Di solito va con una molla di recupero più forte. Se esageri, la pistola può non restare più aperta a fine pallini e alimentare male.</p><p>Prima di alzarla, pensa che a raffica svuoti il caricatore in un attimo, e chiedi se il tuo campo la permette.</p>"
+   ],
+   [
+    "Se vuoi una carabina",
+    "<ul><li><a href=\"@p/action-army-aap01-folding-stock/\">Calcio pieghevole</a> (41,90 €): quello che aiuta di più a mirare.</li><li><a href=\"@p/tti-airsoft-ar-stock-adapter-for-aap01/\">Adattatore per calci AR</a> (69,90 €).</li><li><a href=\"@p/tti-airsoft-pcc-kit-for-aap01/\">Kit PCC</a> completo (196,90 €): più della pistola, pensaci bene.</li></ul><p>La lista completa dei pezzi confermati è nella <a href=\"@p/action-army-aap-01-assassin/\">scheda della AAP-01</a>.</p>"
+   ],
+   [
+    "AAP-01 o AAP-01C?",
+    "<p>Alcuni pezzi non vanno su entrambe. I kit corpo Black Mamba, per esempio, sono solo per la AAP-01. Controlla sempre che sia indicato il tuo modello.</p><p>Entrambe usano caricatori Glock a gas in standard Tokyo Marui. Quelli delle Glock GHK non vanno.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Cosa si cambia per prima cosa sulla AAP-01?",
+    "Il gommino hop-up. Costa circa 5 euro ed è quello che migliora di più la rosata. Poi viene il cane in acciaio."
+   ],
+   [
+    "Che caricatori usa la AAP-01?",
+    "Caricatori Glock a gas in standard Tokyo Marui. Quelli delle Glock GHK non funzionano."
+   ],
+   [
+    "Vale la pena migliorare la AAP-01?",
+    "Gommino e cane sì. Se vuoi spendere più di quanto costa la pistola, valuta se non ha più senso un'altra replica."
+   ],
+   [
+    "Che tessera d'armi serve per la AAP-01 in Spagna?",
+    "Spara a raffica, quindi in Spagna rientra nella categoria 4.ª, 1, cioè la tessera A. Controllalo sui documenti della tua."
+   ]
+  ],
+  "nota": "Le compatibilità sono quelle indicate dai negozi; non abbiamo montato tutti questi pezzi. L'ordine è la nostra opinione. AirsoftZone è un negozio partner e alcuni link ai negozi possono essere di affiliazione."
+ },
  "primera-partida-airsoft": {
   "corto": "Cosa portare, cosa ti chiederanno e come va la giornata",
   "titulo": "La tua prima partita di softair: cosa portare e cosa aspettarti",

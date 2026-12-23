@@ -502,6 +502,7 @@ window.IDIOMAS.pt = {
     "Ranking of {0} airsoft {1}{2} based on player ratings. Video reviews, pros and cons, where to find them and compatible parts. {3}": "Ranking de {0} produtos ({2} {1}de airsoft) segundo as avaliações dos jogadores. Reviews em vídeo, pontos fortes e fracos, onde encontrar e compatibilidades. {3}",
     "{0} {1}{2} sorted by community rating, with video reviews, pros and cons and compatible parts. {3}{4}": "{0} produtos ({2} {1}) ordenados pela avaliação da comunidade, com reviews em vídeo, pontos fortes e fracos e peças compatíveis. {3}{4}",
     "What players say": "O que dizem os jogadores",
+    "Over Spain's legal limit (3.5 J).": "Passa do limite legal em Espanha (3,5 J).",
     "See all": "Ver tudo",
     "All": "Todos",
     "Filter by brand, material, colour…": "Filtrar por marca, material, cor…",

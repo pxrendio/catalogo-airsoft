@@ -1,5 +1,433 @@
-// Guías en polaco. Mismos campos que `en` en datos/guias-mas.js.
+// Guías en polaco. Mismos campos que `en` en datos/guias.js y datos/guias-mas.js.
 window.IDIOMAS.pl.guias = {
+ "airsoft-legal-espana-tarjeta-de-armas": {
+  "corto": "Co mówi hiszpańskie prawo, karta A czy B i od jakiego wieku",
+  "titulo": "Czy ASG jest legalne w Hiszpanii? Karta i limity dżuli",
+  "h1": "Czy ASG jest legalne w Hiszpanii? Karta na broń, wiek i dżule",
+  "desc": "ASG jest w Hiszpanii legalne. Limit 3,5 dżula, kiedy potrzebna jest hiszpańska karta na broń, karta A czy B, minimalny wiek i gdzie ją dostać, ze źródłami.",
+  "lead": "Tak, ASG jest w Hiszpanii legalne. Replika nie może przekraczać 3,5 dżula, a żeby nosić ją i używać poza domem, potrzebujesz karty na broń z urzędu gminy. Sprężynowe wpisuje się na kartę B, automatyczne na kartę A.",
+  "s": [
+   [
+    "Ten poradnik dotyczy tylko Hiszpanii",
+    "<p>Wszystko poniżej to prawo hiszpańskie i nie obowiązuje w innych krajach. Dla swojego kraju otwórz <a href=\"@normas/\">przepisy ASG według krajów</a>.</p>"
+   ],
+   [
+    "Jakie limity ustala prawo",
+    "<p>Hiszpańska Orden INT/2860/2012 określa, czym jest replika ASG. Musi spełniać wszystkie trzy warunki:</p><ul><li><b>Energia:</b> najwyżej 3,5 dżula u wylotu lufy.</li><li><b>Waga kulki:</b> najwyżej 0,45 grama.</li><li><b>Średnica kulki:</b> najwyżej 8 milimetrów.</li></ul><p>To limit prawny. Każde pole ustala własny, prawie zawsze niższy, i to on liczy się w dniu gry. FPS przeliczysz na dżule <a href=\"@guias/calculadora-fps-julios-airsoft/\">kalkulatorem</a>.</p>"
+   ],
+   [
+    "Karta A czy karta B",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\"></th><th scope=\"col\">Karta A</th><th scope=\"col\">Karta B</th></tr></thead><tbody><tr><th scope=\"row\">Kategoria</th><td>4.ª, 1</td><td>4.ª, 2</td></tr><tr><th scope=\"row\">Repliki</th><td>Automatyczne oraz gazowe samopowtarzalne i powtarzalne</td><td>Sprężynowe i gazowe jednostrzałowe</td></tr><tr><th scope=\"row\">Ile sztuk</th><td>Do 6</td><td>Bez limitu</td></tr><tr><th scope=\"row\">Ważność</th><td>5 lat</td><td>Bezterminowo</td></tr></tbody></table></div><p>Urząd gminy może zmniejszyć liczbę replik i skrócić ważność. Sprawdź kategorię w dokumentach swojej repliki, bo to ona się liczy.</p>"
+   ],
+   [
+    "Gdzie złożyć wniosek i jakie dokumenty są potrzebne",
+    "<p>Wniosek składasz w urzędzie gminy, w której mieszkasz, a kartę wydaje burmistrz. Dokumenty różnią się w zależności od miejsca, więc najpierw sprawdź stronę swojego urzędu. Dwa przykłady:</p><ul><li><b>Saragossa</b> wydaje najwyżej trzy karty na osobę.</li><li><b>Almería</b>, według poradnika urzędowego Papelea, wymaga dokumentu tożsamości, zaświadczenia o niekaralności, zaświadczenia lekarskiego i psychologicznego, faktury za replikę oraz dokumentu od rusznikarza z marką, modelem, numerem i kategorią.</li></ul><p>Zawsze zachowuj fakturę i dokumenty dołączone do repliki.</p>"
+   ],
+   [
+    "Jeśli grasz w innej gminie",
+    "<p>Hiszpańskie rozporządzenie o broni mówi, że karta jest ważna tylko w gminie, która ją wydała, a Saragossa potwierdza to na swojej stronie. Jeśli grasz gdzie indziej, zapytaj pole lub tamtejszy urząd, czego potrzebujesz. Przewoź replikę rozładowaną, w pokrowcu i z kartą.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Czy w Hiszpanii potrzebuję karty, żeby trzymać replikę w domu?",
+    "Rozporządzenie wymaga karty do noszenia i używania repliki poza domem. Urząd w Saragossie wyjaśnia, że sam zakup jej nie wymaga, ale przewożenie i używanie w dozwolonej aktywności już tak."
+   ],
+   [
+    "Od jakiego wieku można mieć hiszpańską kartę na ASG?",
+    "Do karty A trzeba mieć co najmniej 14 lat. Od niepełnoletnich urząd może wymagać zgody rodziców lub opiekunów."
+   ],
+   [
+    "Ile dżuli może mieć replika ASG w Hiszpanii?",
+    "Najwyżej 3,5 dżula u wylotu lufy, z kulkami do 0,45 grama. Pola zwykle ustalają niższe limity."
+   ]
+  ],
+  "nota": "To streszczenie dla orientacji, nie porada prawna. W razie wątpliwości rozstrzygają BOE (hiszpański dziennik urzędowy) i twój urząd gminy."
+ },
+ "calculadora-fps-julios-airsoft": {
+  "corto": "Przelicz FPS na dżule przy dowolnej wadze kulki",
+  "titulo": "Kalkulator FPS na dżule do ASG (z tabelą)",
+  "h1": "Kalkulator FPS na dżule do ASG",
+  "desc": "Przelicz FPS swojej repliki na dżule według wagi kulki i zobacz, ile to FPS przy innych kulkach. Z tabelą i limitem prawnym w Hiszpanii.",
+  "lead": "Wpisz FPS z chrono i wagę kulki, którą mierzono. Dla orientacji: 350 FPS z kulką 0,20 g to 1,14 dżula.",
+  "s": [
+   [
+    "Policz swoje dżule",
+    "<form class=\"calc-fps\" id=\"calc-fps\"><label>FPS <input name=\"fps\" type=\"number\" inputmode=\"decimal\" min=\"50\" max=\"900\" value=\"350\"></label><label>Waga kulki <select name=\"g\"><option value=\"0.12\">0,12 g</option><option value=\"0.2\" selected>0,20 g</option><option value=\"0.23\">0,23 g</option><option value=\"0.25\">0,25 g</option><option value=\"0.28\">0,28 g</option><option value=\"0.3\">0,30 g</option><option value=\"0.32\">0,32 g</option><option value=\"0.36\">0,36 g</option><option value=\"0.4\">0,40 g</option><option value=\"0.43\">0,43 g</option><option value=\"0.45\">0,45 g</option></select></label><output aria-live=\"polite\"><b>1,14 J</b></output></form>"
+   ],
+   [
+    "Tabela FPS na dżule",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">FPS</th><th scope=\"col\">0,20 g</th><th scope=\"col\">0,25 g</th><th scope=\"col\">0,28 g</th><th scope=\"col\">0,30 g</th><th scope=\"col\">0,36 g</th><th scope=\"col\">0,43 g</th></tr></thead><tbody><tr><th scope=\"row\">250</th><td>0,58 J</td><td>0,73 J</td><td>0,81 J</td><td>0,87 J</td><td>1,05 J</td><td>1,25 J</td></tr><tr><th scope=\"row\">280</th><td>0,73 J</td><td>0,91 J</td><td>1,02 J</td><td>1,09 J</td><td>1,31 J</td><td>1,57 J</td></tr><tr><th scope=\"row\">300</th><td>0,84 J</td><td>1,05 J</td><td>1,17 J</td><td>1,25 J</td><td>1,51 J</td><td>1,80 J</td></tr><tr><th scope=\"row\">330</th><td>1,01 J</td><td>1,26 J</td><td>1,42 J</td><td>1,52 J</td><td>1,82 J</td><td>2,18 J</td></tr><tr><th scope=\"row\">350</th><td>1,14 J</td><td>1,42 J</td><td>1,59 J</td><td>1,71 J</td><td>2,05 J</td><td>2,45 J</td></tr><tr><th scope=\"row\">370</th><td>1,27 J</td><td>1,59 J</td><td>1,78 J</td><td>1,91 J</td><td>2,29 J</td><td>2,73 J</td></tr><tr><th scope=\"row\">400</th><td>1,49 J</td><td>1,86 J</td><td>2,08 J</td><td>2,23 J</td><td>2,68 J</td><td>3,20 J</td></tr><tr><th scope=\"row\">450</th><td>1,88 J</td><td>2,35 J</td><td>2,63 J</td><td>2,82 J</td><td>3,39 J</td><td>4,04 J</td></tr><tr><th scope=\"row\">500</th><td>2,32 J</td><td>2,90 J</td><td>3,25 J</td><td>3,48 J</td><td>4,18 J</td><td>4,99 J</td></tr><tr><th scope=\"row\">550</th><td>2,81 J</td><td>3,51 J</td><td>3,93 J</td><td>4,22 J</td><td>5,06 J</td><td>6,04 J</td></tr></tbody></table></div><p>Znajdź wiersz z FPS z chrono i kolumnę z kulką, której użyto do pomiaru.</p>"
+   ],
+   [
+    "Ile FPS to ta sama energia z inną kulką",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Dżule</th><th scope=\"col\">0,20 g</th><th scope=\"col\">0,25 g</th><th scope=\"col\">0,28 g</th><th scope=\"col\">0,30 g</th><th scope=\"col\">0,36 g</th><th scope=\"col\">0,43 g</th></tr></thead><tbody><tr><th scope=\"row\">1,00 J</th><td>328</td><td>293</td><td>277</td><td>268</td><td>245</td><td>224</td></tr><tr><th scope=\"row\">1,14 J</th><td>350</td><td>313</td><td>296</td><td>286</td><td>261</td><td>239</td></tr><tr><th scope=\"row\">1,50 J</th><td>402</td><td>359</td><td>340</td><td>328</td><td>299</td><td>274</td></tr><tr><th scope=\"row\">2,00 J</th><td>464</td><td>415</td><td>392</td><td>379</td><td>346</td><td>316</td></tr><tr><th scope=\"row\">2,50 J</th><td>519</td><td>464</td><td>438</td><td>424</td><td>387</td><td>354</td></tr><tr><th scope=\"row\">3,50 J</th><td>614</td><td>549</td><td>519</td><td>501</td><td>457</td><td>419</td></tr></tbody></table></div><p>Wiersz 3,5 J to prawne maksimum w Hiszpanii. Inne kraje mają inne wartości: swój znajdziesz w <a href=\"@normas/\">przepisach ASG według krajów</a>. Pola zwykle pozwalają na mniej.</p>"
+   ],
+   [
+    "Jak to się liczy",
+    "<p>Dżule = ½ × waga kulki w kilogramach × prędkość w metrach na sekundę do kwadratu. Żeby zamienić FPS na metry na sekundę, pomnóż przez 0,3048.</p><p>Z cięższymi kulkami niektóre repliki dają więcej dżuli niż z 0,20 g, bo lepiej wykorzystują powietrze. Nazywa się to „joule creep”. Zawsze mierz kulką, którą będziesz grać.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Ile dżuli to 350 FPS?",
+    "Z kulką 0,20 g 350 FPS to 1,14 dżula. Z kulką 0,25 g te same 350 FPS to 1,42 dżula."
+   ],
+   [
+    "Ile FPS to 1 dżul?",
+    "Z kulką 0,20 g 1 dżul to około 328 FPS. Z 0,25 g to 293, a z 0,28 g 277."
+   ],
+   [
+    "Jaki jest prawny limit dżuli w ASG?",
+    "Zależy od kraju. W Hiszpanii to 3,5 dżula, około 614 FPS z kulką 0,20 g. Limit na twoim polu będzie prawie na pewno niższy."
+   ]
+  ]
+ },
+ "que-peso-de-bolas-airsoft-usar": {
+  "corto": "0,20, 0,25, 0,28 lub cięższe, zależnie od mocy",
+  "titulo": "Jaką wagę kulek ASG wybrać: 0,20, 0,25 czy 0,28",
+  "h1": "Jakiej wagi kulek ASG używać?",
+  "desc": "Tabela do wyboru kulek ASG 0,20, 0,25, 0,28 g lub cięższych według FPS i dżuli twojej repliki oraz co się zmienia przy cięższych.",
+  "lead": "Do większości replik elektrycznych i pistoletów zacznij od 0,25 g. Jeśli twoja replika ma ponad 1 dżul albo grasz na zewnątrz, spróbuj 0,28 g. Snajperzy używają 0,40 g i więcej.",
+  "s": [
+   [
+    "Tabela wagi kulek według mocy",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Kulka</th><th scope=\"col\">FPS (z 0,20 g)</th><th scope=\"col\">Dżule</th></tr></thead><tbody><tr><th scope=\"row\">0,25 g</th><td>230–330</td><td>0,5–1,0</td></tr><tr><th scope=\"row\">0,28 g</th><td>330–400</td><td>1,0–1,5</td></tr><tr><th scope=\"row\">0,30 g</th><td>360–400</td><td>1,2–1,5</td></tr><tr><th scope=\"row\">0,36 g</th><td>400–470</td><td>1,5–2,0</td></tr><tr><th scope=\"row\">0,40 g</th><td>430–520</td><td>1,7–2,5</td></tr><tr><th scope=\"row\">0,43 g</th><td>450–520</td><td>1,9–2,5</td></tr><tr><th scope=\"row\">0,46 g*</th><td>490–700</td><td>2,2–4,5</td></tr></tbody></table></div><p>To orientacyjne zakresy podawane przez Novritsch. *W Hiszpanii kulka nie może ważyć więcej niż 0,45 g, a replika przekraczać 3,5 dżula, więc ostatni wiersz nie jest tam dozwolony. Sprawdź limit w <a href=\"@normas/\">swoim kraju</a>.</p>"
+   ],
+   [
+    "Co zmienia cięższa kulka",
+    "<ul><li><b>Cięższa:</b> leci stabilniej, wiatr mniej ją znosi i na dystansie daje lepsze skupienie. Dłużej leci do celu.</li><li><b>Lżejsza:</b> wylatuje szybciej, sprawdza się z bliska i jest tańsza. Na dystansie wcześniej schodzi z toru.</li></ul><p>Gdy zmieniasz wagę, musisz <a href=\"@guias/como-regular-el-hop-up/\">ustawić hop-up</a> od nowa. Jeśli replika nie podnosi kulki, weź lżejszą.</p>"
+   ],
+   [
+    "Zanim kupisz",
+    "<ul><li>Sprawdź, jakie kulki dopuszcza twoje pole: wiele ogranicza wagę albo wymaga biodegradowalnych.</li><li>Kup małą torebkę dwóch wag i wypróbuj je w swojej replice.</li><li>Nie używaj kulek zebranych z ziemi: mogą zaciąć lub uszkodzić replikę.</li></ul><p>Tu są <a href=\"@c/bolas-gas-y-consumibles/\">kulki i materiały eksploatacyjne z katalogu</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Kulki 0,20 czy 0,25 g?",
+    "0,25 g prawie do wszystkiego: lepiej znoszą wiatr i dają lepsze skupienie. 0,20 g zostaw do wnętrz, słabych replik i na chrono."
+   ],
+   [
+    "Jakich kulek używać w pistolecie gazowym?",
+    "0,25 g pasuje do większości. Jeśli bez trudu podnosi kulkę, spróbuj 0,28 g."
+   ],
+   [
+    "Jakich kulek używa snajper ASG?",
+    "Zwykle 0,40 lub 0,43 g. W Hiszpanii prawne maksimum to 0,45 g."
+   ]
+  ]
+ },
+ "bateria-airsoft-7-4-o-11-1-mosfet": {
+  "corto": "Która pasuje do twojej repliki i po co jest mosfet",
+  "titulo": "Bateria do ASG: 7,4 czy 11,1 V? Kiedy założyć mosfet",
+  "h1": "Bateria do ASG: 7,4 czy 11,1 V? Czy potrzebuję mosfetu?",
+  "desc": "Jaką baterię włożyć do elektrycznej repliki: LiPo 7,4 V, LiPo 11,1 V czy NiMH. Co zużywa części, co robi mosfet i jak bezpiecznie ładować.",
+  "lead": "Jeśli twoja replika jest fabryczna, weź LiPo 7,4 V. Bateria 11,1 V daje większą szybkostrzelność i szybszy spust, ale szybciej zużywa części. Używaj jej tylko wtedy, gdy producent na to pozwala i masz mosfet.",
+  "s": [
+   [
+    "Szybkie porównanie",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\"></th><th scope=\"col\">NiMH 9.6 V</th><th scope=\"col\">LiPo 7.4 V</th><th scope=\"col\">LiPo 11.1 V</th></tr></thead><tbody><tr><th scope=\"row\">Reakcja</th><td>Normalna</td><td>Dobra</td><td>Bardzo szybka</td></tr><tr><th scope=\"row\">Zużycie</th><td>Małe</td><td>Małe</td><td>Duże</td></tr><tr><th scope=\"row\">Mosfet</th><td>Niepotrzebny</td><td>Zalecany</td><td>Tak</td></tr><tr><th scope=\"row\">Obsługa</th><td>Prosta</td><td>Ładowarka LiPo</td><td>Ładowarka LiPo</td></tr><tr><th scope=\"row\">Dla kogo</th><td>Dla tych, którzy chcą prostoty</td><td>Prawie wszyscy</td><td>Do przygotowanych replik</td></tr></tbody></table></div>"
+   ],
+   [
+    "Co robi mosfet",
+    "<p>Bez mosfetu cały prąd silnika płynie przez styki spustu. Przy wysokim napięciu iskrzą i się wypalają, aż pewnego dnia replika przestaje strzelać. Z mosfetem przez spust idzie tylko mały sygnał, a prąd płynie prosto do silnika.</p><p><b>Nie</b> wzmacnia gearboxa. Nawet z mosfetem bateria 11,1 V mocno obciąża zębatkę silnika, zębatki i tłok.</p>"
+   ],
+   [
+    "Co sprawdzić przed zakupem",
+    "<ol><li><b>Czy się zmieści.</b> Zmierz miejsce: to najczęstszy błąd.</li><li><b>Wtyczkę.</b> Tamiya lub Deans (T). Musi być taka sama jak w twojej replice.</li><li><b>Napięcie</b> dopuszczone przez producenta. „LiPo ready” nie znaczy, że wytrzyma 11,1 V.</li><li><b>mAh</b> mówią, jak długo wystarczy. O mocy nie mówią nic.</li></ol><p>Zobacz <a href=\"@c/baterias-y-cargadores-de-bateria/\">baterie z katalogu</a> i <a href=\"@c/piezas-internas/\">części wewnętrzne</a>.</p>"
+   ],
+   [
+    "Bezpieczne ładowanie",
+    "<ul><li>Zawsze używaj ładowarki LiPo z balanserem i podłączaj małą wtyczkę.</li><li>Nie zostawiaj jej podczas ładowania bez nadzoru.</li><li>Jeśli jest spuchnięta lub wgnieciona, nie używaj jej.</li><li>Po grze odłącz ją od repliki.</li><li>Jeśli nie grasz przez kilka tygodni, przechowuj ją naładowaną do połowy, w trybie „storage” ładowarki.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Czy mogę włożyć 11,1 V do fabrycznej repliki?",
+    "Tylko jeśli producent mówi, że ją wytrzyma. W innym razie weź 7,4 V: działa dobrze i dużo mniej zużywa części."
+   ],
+   [
+    "Co to jest mosfet w ASG?",
+    "Płytka, która zdejmuje duży prąd ze styków spustu i kieruje go prosto do silnika. Chroni je i poprawia reakcję."
+   ],
+   [
+    "Co jest lepsze, LiPo czy NiMH?",
+    "LiPo 7,4 V lepiej reaguje i zajmuje mniej miejsca. NiMH wybacza więcej zaniedbań. Na początek nadają się obie."
+   ]
+  ]
+ },
+ "como-regular-el-hop-up": {
+  "corto": "Co to jest i jak ustawić go w pięć minut",
+  "titulo": "Hop-up w ASG: co to jest i jak go ustawić krok po kroku",
+  "h1": "Hop-up: co to jest i jak go ustawić",
+  "desc": "Hop-up nadaje kulce rotację, żeby leciała dalej. Jak go ustawić krok po kroku, co robić, gdy kulka się wznosi lub spada, i co wymienić, gdy nie podnosi.",
+  "lead": "Hop-up to gumka, która ociera się o kulkę i nadaje jej wsteczną rotację, żeby leciała prościej i dalej. Jest dobrze ustawiony, gdy kulka leci płasko i wznosi się lekko dopiero na końcu, tuż przed opadnięciem.",
+  "s": [
+   [
+    "Jak go ustawić, krok po kroku",
+    "<ol><li>Załóż gogle i znajdź bezpieczne miejsce z co najmniej 30 lub 40 metrami wolnej przestrzeni.</li><li>Załaduj kulkę, którą będziesz grać. Gdy zmienisz wagę, trzeba to powtórzyć.</li><li>Skręć hop-up do zera. Kulka szybko opadnie.</li><li>Zwiększaj po trochu i po każdym kliknięciu strzel kilka razy na semi.</li><li>Gdy kulka zacznie za bardzo się wznosić, cofnij o jedno kliknięcie.</li><li>Zatrzymaj się, gdy leci płasko i wznosi się lekko dopiero na końcu.</li></ol>"
+   ],
+   [
+    "Co mówią twoje strzały",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Co widzisz</th><th scope=\"col\">Co jest nie tak</th><th scope=\"col\">Co zrobić</th></tr></thead><tbody><tr><th scope=\"row\">Kulka od razu spada</th><td>Za mało hop-upa</td><td>Dodaj jedno kliknięcie</td></tr><tr><th scope=\"row\">Kulka ucieka w niebo</th><td>Za dużo hop-upa</td><td>Odejmij jedno kliknięcie</td></tr><tr><th scope=\"row\">Jedne się wznoszą, inne spadają</th><td>Brudna lub zużyta gumka albo złe kulki</td><td>Wyczyść lufę i spróbuj innych kulek</td></tr><tr><th scope=\"row\">Nawet na maksimum nie podnosi</th><td>Za ciężka kulka</td><td>Weź lżejszą albo wymień gumkę</td></tr><tr><th scope=\"row\">Zawsze ucieka w jedną stronę</th><td>Gumka skręcona lub źle założona</td><td>Rozbierz i załóż ją od nowa</td></tr></tbody></table></div>"
+   ],
+   [
+    "Gdzie jest pokrętło",
+    "<p>W większości elektrycznych M4 za oknem wyrzutowym: pociągnij rączkę przeładowania i je zobaczysz. W wielu pistoletach trzeba odciągnąć lub zdjąć zamek. W innych, jak <a href=\"@p/novritsch-ssp28/\">SSP28</a>, ustawia się je od góry kluczem. Jeśli go nie znajdziesz, zajrzyj do instrukcji.</p>"
+   ],
+   [
+    "Gdy skończy się zakres",
+    "<p>Najpierw wymienia się gumkę i nub, bo są tanie. Przed zamówieniem sprawdź, czy pasują do twojej repliki: tu są <a href=\"@c/hop-up-y-canones-internos/\">gumki i lufy z katalogu</a>. Nie wiesz, jaka kulka? Zobacz, <a href=\"@guias/que-peso-de-bolas-airsoft-usar/\">jakiej wagi używać</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Co to jest hop-up w ASG?",
+    "Gumka w replice, która ociera się o kulkę od góry i nadaje jej wsteczną rotację. Dzięki tej rotacji kulka dłużej utrzymuje się w powietrzu."
+   ],
+   [
+    "Jak często ustawiać hop-up?",
+    "Za każdym razem, gdy zmieniasz wagę kulki. Warto też sprawdzić go na początku gry, bo zimno i ciepło go przestawiają."
+   ],
+   [
+    "Czy hop-up zwiększa moc?",
+    "Nie. Zwiększa użyteczny zasięg, bo kulka później opada, ale nie wylatuje z większą siłą."
+   ]
+  ]
+ },
+ "que-replica-de-airsoft-comprar-para-empezar": {
+  "corto": "Elektryczna, gazowa, sprężynowa czy HPA i co kupić najpierw",
+  "titulo": "Jaką replikę ASG kupić na początek: AEG, gaz czy HPA",
+  "h1": "Jaką replikę ASG kupić na początek?",
+  "desc": "Czym różnią się repliki elektryczne (AEG), gazowe (GBB), sprężynowe i HPA, która jest najlepsza na start i czego jeszcze potrzebujesz na pierwszą grę.",
+  "lead": "Na początek polecamy elektryczną (AEG): działa na baterię, nie zależy od gazu ani pogody i jest tania w użyciu. Zanim coś kupisz, wypożycz sprzęt na polu i spróbuj jednej gry.",
+  "s": [
+   [
+    "AEG, GBB, sprężyna czy HPA",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Rodzaj</th><th scope=\"col\">Jak działa</th><th scope=\"col\">Zalety</th><th scope=\"col\">Wady</th></tr></thead><tbody><tr><th scope=\"row\">AEG</th><td>Bateria i silnik</td><td>Łatwa, tania w użyciu, dużo kulek</td><td>Mały odrzut</td></tr><tr><th scope=\"row\">GBB</th><td>Gaz, z odrzutem</td><td>Najbardziej realistyczna</td><td>Nie lubi zimna, drogie magazynki</td></tr><tr><th scope=\"row\">Sprężyna</th><td>Napinana ręcznie</td><td>Prosta i niezawodna</td><td>Jeden strzał naraz</td></tr><tr><th scope=\"row\">HPA</th><td>Powietrze z butli</td><td>Bardzo równa</td><td>Droga i z przewodem</td></tr></tbody></table></div><p>Możesz je przejrzeć według rodzaju: <a href=\"@c/fusiles-de-asalto/aeg/\">karabinki elektryczne</a>, <a href=\"@c/fusiles-de-asalto/gbb/\">karabinki gazowe</a>, <a href=\"@c/pistolas/\">pistolety</a> i <a href=\"@c/dmr-y-francotirador/\">snajperki</a>.</p>"
+   ],
+   [
+    "Na co wydać najpierw",
+    "<ol><li><b>Ochrona.</b> Gogle lub maska do ASG, które wytrzymują uderzenia. Tu nie oszczędzaj. Zobacz <a href=\"@c/gafas-y-mascaras/\">gogle i maski</a>.</li><li><b>Buty,</b> które trzymają kostkę.</li><li><b>Replika.</b></li><li><b>Dwa lub trzy dodatkowe magazynki,</b> zanim droższa replika.</li><li><b>Bateria i dobra ładowarka.</b> Wyjaśniamy to w poradniku <a href=\"@guias/bateria-airsoft-7-4-o-11-1-mosfet/\">jaką baterię wybrać</a>.</li></ol>"
+   ],
+   [
+    "Jak wybrać model",
+    "<ul><li><b>Gdzie grasz?</b> W budynkach coś krótkiego. W lesie zwykły karabinek.</li><li><b>Czy są części?</b> Te do M4 i AK są wszędzie. Zobacz <a href=\"@compatibles/m4-aeg/\">części pasujące do M4</a>.</li><li><b>Co się psuje?</b> Zanim zapłacisz, przeczytaj o problemach w dziale <a href=\"@merece-la-pena/\">Czy warto?</a></li></ul><p>Nie zaczynaj jako snajper: ta rola najbardziej zniechęca. Chcesz, żebyśmy podpowiedzieli trzy modele? Zrób <a href=\"@tu-replica/\">test z siedmioma pytaniami</a>.</p>"
+   ],
+   [
+    "Dokumenty",
+    "<p>Każdy kraj ma własne zasady dotyczące wieku, mocy i pozwoleń: sprawdź swój w <a href=\"@normas/\">przepisach ASG według krajów</a>. W Hiszpanii do noszenia i używania repliki poza domem potrzebna jest karta z urzędu gminy, a wszystko o niej jest w poradniku <a href=\"@guias/airsoft-legal-espana-tarjeta-de-armas/\">prawo ASG w Hiszpanii</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Co jest lepsze na początek, AEG czy GBB?",
+    "AEG. Jest łatwiejsza w obsłudze, magazynki kosztują mniej i zimą działa tak samo. GBB daje więcej frajdy ze strzelania, ale wymaga więcej pieniędzy i troski."
+   ],
+   [
+    "Czego potrzebuję na pierwszą grę?",
+    "Gogli lub maski do ASG, długiego ubrania i wysokich butów. Replikę wypożyczysz na wielu polach."
+   ],
+   [
+    "Najpierw kupić pistolet czy karabinek?",
+    "Karabinek. Zagrasz nim całą grę, a pistolet to dodatek."
+   ]
+  ],
+  "nota": "Zalecenia w tym poradniku to nasza opinia."
+ },
+ "gafas-airsoft-antivaho": {
+  "corto": "Jakiego oznaczenia szukać i jak zapobiec parowaniu",
+  "titulo": "Gogle ASG, które nie parują: jakie wybrać i jaka norma",
+  "h1": "Gogle ASG, które nie parują: jak wybrać",
+  "desc": "Które gogle ASG parują najmniej: podwójna szyba, wentylator czy siatka. Co znaczą EN 166 F, B i A oraz co zrobić, gdy nosisz okulary korekcyjne.",
+  "lead": "Szukaj szczelnych gogli z podwójną (termiczną) szybą i oznaczeniem EN 166 B. Jeśli mimo to parują, najlepiej działa wentylator. Żadne nie są niezawodne: liczy się też to, jak się pocisz i jaką maskę nosisz pod spodem.",
+  "s": [
+   [
+    "Najpierw ochrona: co znaczy EN 166",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Oznaczenie</th><th scope=\"col\">Prędkość w teście</th><th scope=\"col\">Energia</th><th scope=\"col\">Do ASG</th></tr></thead><tbody><tr><th scope=\"row\">F</th><td>45 m/s</td><td>0,87 J</td><td>Na styk: mniej, niż daje wiele replik</td></tr><tr><th scope=\"row\">B</th><td>120 m/s</td><td>6,2 J</td><td>To polecamy</td></tr><tr><th scope=\"row\">A</th><td>190 m/s</td><td>15,5 J</td><td>Aż nadto</td></tr></tbody></table></div><p>Test wykonuje się stalową kulką 6 mm o wadze 0,86 grama. Litera jest wygrawerowana na szybie lub oprawie. Jeśli jest samo „EN 166”, bez litery, nie wiesz, jakie uderzenie wytrzyma.</p><p>Inne dobre znaki to <b>Z87+</b> (z plusem, bo test bez niego jest słabszy), <b>MIL-PRF-32432</b> i <b>ASTM F2879</b>, stworzona dla ASG. Porównaj z dżulami na swoim polu w <a href=\"@guias/calculadora-fps-julios-airsoft/\">kalkulatorze</a>.</p>"
+   ],
+   [
+    "Który rodzaj paruje najmniej",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Rodzaj</th><th scope=\"col\">Parowanie</th><th scope=\"col\">Wada</th></tr></thead><tbody><tr><th scope=\"row\">Pojedyncza szyba z powłoką przeciw parowaniu</th><td>Wytrzymuje jakiś czas</td><td>Powłoka się ściera i rysuje, gdy trzesz ją na mokro</td></tr><tr><th scope=\"row\">Podwójna szyba (termiczna)</th><td>Wyraźnie lepiej</td><td>Potrzebuje wentylacji; wodę spomiędzy szyb trudno usunąć</td></tr><tr><th scope=\"row\">Z wentylatorem</th><td>Najskuteczniejsze według kilku graczy</td><td>Droższe i potrzebują baterii</td></tr><tr><th scope=\"row\">Siatka</th><td>Nie paruje</td><td>Gorzej widać i mogą wpaść odłamki kulek</td></tr><tr><th scope=\"row\">Pełna maska paintballowa</th><td>Bardzo mała</td><td>Duża i trudno w niej złożyć się do strzału</td></tr></tbody></table></div><p>Gracze nie są zgodni co do siatki: jedni noszą ją od lat bez kłopotów, inni nigdy by jej nie założyli, bo zwykle nie ma żadnej normy, a kulka może rozbić się o metal. My polecamy szybę.</p>"
+   ],
+   [
+    "Dlaczego parują i co zrobić",
+    "<p>Ciepłe, wilgotne powietrze z twarzy trafia na chłodniejszą szybę i się skrapla. Po kolei, od darmowych do drogich:</p><ol><li><b>Sprawdź dolną maskę.</b> Wiele kieruje oddech w górę, prosto w gogle. Spróbuj innej albo materiałowego komina.</li><li><b>Ubierz się lżej.</b> Mniej potu, mniej pary.</li><li><b>Ruszaj się.</b> Podczas chodzenia wpada powietrze i szyba się oczyszcza.</li><li><b>Chusteczki przeciw parowaniu.</b> Pomagają, choć przy dużym poceniu szyba w końcu robi się mętna.</li><li><b>Podwójna szyba.</b></li><li><b>Wentylator,</b> wbudowany lub dołożony.</li></ol><p>Nigdy nie zdejmuj gogli na polu, żeby je przetrzeć. Idź do strefy bezpiecznej.</p>"
+   ],
+   [
+    "Jeśli nosisz okulary",
+    "<ul><li><b>Wkładka korekcyjna:</b> mała oprawka montowana w środku. Musi być do twojego modelu, jak ta do <a href=\"@p/swisseye-f-tac-goggle-smoke-orange-clear/\">SwissEye F-Tac</a>.</li><li><b>Gogle na okulary (OTG):</b> sprawdź, czy nie uciskają zauszników i nie dotykają twoich szkieł.</li><li><b>Soczewki kontaktowe:</b> najwygodniejsze, jeśli już je nosisz.</li></ul><p>Zwykłe okulary nie chronią: zawsze potrzebujesz czegoś na wierzchu.</p>"
+   ],
+   [
+    "Jak o nie dbać",
+    "<ul><li>Jeśli są mokre, osusz je mikrofibrą, dotykając, bez pocierania.</li><li>Bez alkoholu i rozpuszczalników: niszczą powłokę przeciw parowaniu.</li><li>Nie chowaj wilgotnych do zamkniętego etui.</li><li>Wymień je, jeśli szyba ma pęknięcie lub wyraźny ślad uderzenia.</li></ul><p>Zobacz wszystkie <a href=\"@c/gafas-y-mascaras/\">gogle i maski z katalogu</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Które gogle ASG nie parują?",
+    "Żadne nie są w 100% odporne. Najmniej parują te z wentylatorem, potem te z podwójną szybą i dobrą wentylacją. Siatka nie paruje, ale słabiej chroni przed odłamkami kulek."
+   ],
+   [
+    "Czy gogle EN 166 F wystarczą do ASG?",
+    "F testuje się energią 0,87 dżula, mniejszą, niż daje wiele replik. Lepiej wybrać EN 166 B, testowaną energią około 6,2 dżula."
+   ],
+   [
+    "Czy mogę użyć okularów przeciwsłonecznych lub ochronnych?",
+    "Przeciwsłonecznych nie. Ochronnych tylko wtedy, gdy oznaczenie odporności na uderzenie wystarcza i dobrze przylegają po bokach. Przez szpary mogą wpaść rykoszety."
+   ],
+   [
+    "Czy można grać w ASG w okularach korekcyjnych?",
+    "Tak, ale zawsze z ochroną na wierzchu albo z wkładką korekcyjną w goglach ASG."
+   ]
+  ],
+  "nota": "Polecanie szyby z EN 166 B to nasza opinia. Żadnych z tych gogli nie badaliśmy w laboratorium. Sprawdź też, jakiej ochrony wymaga twoje pole."
+ },
+ "mejores-replicas-airsoft-calidad-precio": {
+  "corto": "Specna, Cyma czy G&G: co kupić poniżej 200 €",
+  "titulo": "Najlepsze repliki ASG w dobrej cenie (poniżej 200 €)",
+  "h1": "Najlepsze repliki ASG pod względem jakości do ceny",
+  "desc": "Jaką replikę ASG kupić poniżej 200 €: Specna Arms, Cyma czy G&G. Zalety i wady każdej według graczy, z cenami.",
+  "lead": "Poniżej 200 € gracze zwykle polecają trzy opcje: M4 od Specna Arms, M4 od G&G albo metalowe AK od Cymy. Z pistoletów AAP-01. Najpierw wybierz kształt, który ci się podoba, bo różnice między nimi są małe.",
+  "s": [
+   [
+    "Szybkie porównanie",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Replika</th><th scope=\"col\">Cena</th><th scope=\"col\">Największa zaleta</th><th scope=\"col\">Największa wada</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/cyma-cm513-m4/\">Cyma CM513 (M4)</a></th><td>99,90 €</td><td>Najtańszy sposób na start</td><td>M4 Cymy są mniej lubiane niż jej AK</td></tr><tr><th scope=\"row\"><a href=\"@p/g-g-cm16-raider/\">G&amp;G CM16 Raider</a></th><td>141,71 €</td><td>Bardziej równe wykonanie</td><td>Starszy hop-up, który może sam się przestawiać</td></tr><tr><th scope=\"row\"><a href=\"@p/specna-arms-sa-e01-edge/\">Specna Arms SA-E01 Edge</a></th><td>142,75 €</td><td>Dużo wyposażenia w tej cenie</td><td>Skargi na kontrolę jakości w 2021</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm047c-ak74-black-full-metal/\">Cyma CM047C (AK74)</a></th><td>163,90 €</td><td>Metalowa, z dobrą opinią</td><td>Cięższa niż plastikowa M4</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm032-m14/\">Cyma CM032 (M14)</a></th><td>181,90 €</td><td>Duży zasięg prosto z pudełka, według dwóch właścicieli</td><td>Długa i ciężka</td></tr><tr><th scope=\"row\"><a href=\"@p/action-army-aap-01-assassin/\">Action Army AAP-01</a></th><td>94,90 €</td><td>Pistolet z największym wyborem części</td><td>Kurek się zużywa</td></tr></tbody></table></div><p class=\"s\">Ceny AirsoftZone, sklepu, z którym współpracujemy, z 20 grudnia 2026. Często się zmieniają, więc sprawdź dzisiejszą na stronie produktu.</p>"
+   ],
+   [
+    "Specna Arms, Cyma czy G&G?",
+    "<ul><li><b>Specna Arms.</b> Dostajesz więcej za te same pieniądze. Seria <a href=\"@p/specna-arms-sa-c02-core/\">Core</a> ma obrotowy hop-up i szybką wymianę sprężyny, według gracza, który je rozbierał. Najczęstszy zarzut jest taki, że jedne egzemplarze są lepiej wykończone niż inne.</li><li><b>Cyma.</b> Metalowe AK (CM.04x) poleca się z tej marki najczęściej. W ostatnich latach bardzo się poprawiła.</li><li><b>G&amp;G.</b> Jej M4 mają opinię dobrze zrobionych fabrycznie. Za to podstawowe CM16 mają starszy, mniej dokładny hop-up.</li></ul><p>Prawie wszystko, co przeczytaliśmy, pochodzi z brytyjskich forów z lat 2021–2025. To opinie graczy, sami tych replik nie testowaliśmy.</p>"
+   ],
+   [
+    "Ile naprawdę wydasz",
+    "<p>Cena repliki to nie wszystko. Dolicz też:</p><ul><li><b>Gogle lub maskę.</b> Na samym początku. Zobacz, <a href=\"@guias/gafas-airsoft-antivaho/\">jak je wybrać</a>.</li><li><b>Baterię i ładowarkę LiPo.</b> Nie oszczędzaj na ładowarce: najtańsze mogą nie uratować mocno rozładowanej baterii. Pomożemy ci z <a href=\"@guias/bateria-airsoft-7-4-o-11-1-mosfet/\">baterią</a>.</li><li><b>Jeden lub dwa dodatkowe magazynki.</b></li><li><b>Kulki</b> 0,25 g lub cięższe.</li></ul>"
+   ],
+   [
+    "Jak wybrać między dwiema podobnymi",
+    "<ol><li><b>Weź tę, która ci się podoba.</b> To jej będziesz naprawdę używać.</li><li><b>Sprawdź magazynki.</b> Te do M4 i AK są wszędzie.</li><li><b>Sprawdź części</b> w dziale <a href=\"@compatibles/m4-aeg/\">części pasujące do M4</a>.</li><li><b>Przeczytaj o problemach</b> w dziale <a href=\"@merece-la-pena/\">Czy warto?</a></li><li><b>Rozważ używaną.</b> Poproś o pokazanie, jak strzela, i o dokumenty.</li></ol><p>Dalej nie wiesz? <a href=\"@tu-replica/\">Test z siedmioma pytaniami</a> poda ci trzy modele.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Która replika ASG ma najlepszy stosunek jakości do ceny?",
+    "Dla większości elektryczna M4 od Specna Arms lub G&G albo metalowe AK od Cymy. Wszystkie trzy znajdziesz poniżej 200 euro."
+   ],
+   [
+    "Czy Specna Arms to dobra marka?",
+    "Jak na swoją cenę tak: gracze chwalą to, ile dostaje się w standardzie. Najczęstszy zarzut jest taki, że jakość trochę się różni między egzemplarzami."
+   ],
+   [
+    "Czy Cyma to dobra marka?",
+    "Jej metalowe AK mają bardzo dobrą opinię jak na swoją cenę. O M4 zdania są bardziej podzielone, choć nowsze modele są lepsze."
+   ],
+   [
+    "Który pistolet ASG ma najlepszy stosunek jakości do ceny?",
+    "Action Army AAP-01 należy do najczęściej polecanych: kosztuje około 95 euro i ma ogromny wybór części. Licz się z tym, że prędzej czy później trzeba będzie wymienić kurek."
+   ]
+  ],
+  "nota": "Wybór jest nasz, na podstawie tego, co gracze mówią w źródłach. Nie wypróbowaliśmy wszystkich tych modeli. AirsoftZone to sklep partnerski i niektóre linki do sklepów mogą być afiliacyjne, ale repliki wybraliśmy sami."
+ },
+ "francotirador-airsoft-barato": {
+  "corto": "Co kupić, co wymienić i ile to naprawdę kosztuje",
+  "titulo": "Tania snajperka ASG: którą kupić i co ulepszyć",
+  "h1": "Tania snajperka ASG: którą kupić",
+  "desc": "Najlepsza tania snajperka ASG na początek: Cyma CM.701, T11 czy TAC-41. Co wymienić najpierw, ile to naprawdę kosztuje i ile FPS potrzebujesz.",
+  "lead": "Żeby spróbować bez dużych wydatków, weź Cyma CM.701: kosztuje około 120 € i przyjmuje wiele części VSR-10. Tania fabryczna snajperka strzela jednak niewiele dalej niż dobra elektryczna replika. Różnicę robią hop-up i ciężka kulka, dużo bardziej niż FPS.",
+  "s": [
+   [
+    "Co kupić na swój budżet",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Replika</th><th scope=\"col\">Cena</th><th scope=\"col\">Dla kogo</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/cyma-cm701-vsr-10-bolt-action-sniper-rifle/\">Cyma CM.701</a></th><td>119,90 €</td><td>Sprawdzić, czy ci się podoba, i ulepszać po trochu</td></tr><tr><th scope=\"row\"><a href=\"@p/action-army-aac-t11-short-bolt-action-sniper-rifle/\">Action Army T11 krótka</a></th><td>209,90 €</td><td>Wydać trochę więcej i mieć w standardzie spust 90 stopni</td></tr><tr><th scope=\"row\"><a href=\"@p/novritsch-ssg10-a3/\">Novritsch SSG10 A3</a></th><td>Zobacz stronę</td><td>Grać prawie bez żadnych zmian</td></tr><tr><th scope=\"row\"><a href=\"@p/silverback-tac-41/\">Silverback TAC-41</a></th><td>Zobacz stronę</td><td>Dla tych, którzy już wiedzą, że to dla nich</td></tr></tbody></table></div><p class=\"s\">Ceny AirsoftZone, sklepu, z którym współpracujemy, z 20 grudnia 2026.</p><p>Na forach często polecają też JG BAR-10. Przyjmuje części VSR-10, a jego cylinder dobrze się trzyma. Well MB-03 są tanie, ale kilka części jest niestandardowych i utrudnia ulepszanie.</p>"
+   ],
+   [
+    "Dlaczego VSR-10",
+    "<p>To system z największym wyborem części. Jeśli zaczniesz od kompatybilnej, kupione części przydadzą się także po zmianie snajperki. „Kompatybilna” nie zawsze znaczy w pełni, więc sprawdź każdą część ze swoim dokładnym modelem.</p><p>Oryginał to <a href=\"@p/tokyo-marui-vsr-10-pro-sniper/\">Tokyo Marui VSR-10</a>, bardzo dobrze spasowana i fabrycznie słaba.</p>"
+   ],
+   [
+    "Co wymienić i w jakiej kolejności",
+    "<ol><li><b>Ciężkie kulki.</b> 0,40 g lub więcej, do limitu w twoim kraju (0,45 g w Hiszpanii). To najtańsza zmiana.</li><li><b>Gumka hop-up</b> (od około 5 €), ustawiona bez pośpiechu. Zobacz, <a href=\"@guias/como-regular-el-hop-up/\">jak to zrobić</a>.</li><li><b>Komora hop-up</b> (od 27 do 60 €). To ona podnosi ciężką kulkę za każdym razem tak samo.</li><li><b>Lufa wewnętrzna</b> i dystanse, żeby się nie ruszała.</li><li><b>Sprężyna, tłok i spust.</b> Na końcu i razem: przy mocnej sprężynie fabryczne części cierpią. Do CM.701 jest <a href=\"@p/cyma-cm701-upgrade-piston-spring-spring-guide-kit/\">zestaw sprężyny, tłoka i prowadnicy</a> (34,90 €).</li></ol><p>Wszystko jest w działach <a href=\"@c/hop-up-y-canones-internos/\">hop-up i lufy</a> oraz <a href=\"@c/piezas-internas/\">części wewnętrzne</a>.</p>"
+   ],
+   [
+    "Ile FPS potrzebuję?",
+    "<p>Mniej, niż myślisz. Gracz z dwiema mocno przerobionymi snajperkami podsumowuje to tak: rządzi hop-up, a FPS prawie nic nie zmieniają. Mierz w dżulach i kulką, którą grasz.</p><p>Prawo ustala maksimum (3,5 dżula w Hiszpanii; sprawdź <a href=\"@normas/\">swój kraj</a>), ale pole ustala własne i zwykle wymaga <b>minimalnej odległości strzału</b>. Zapytaj, zanim kupisz sprężynę, i użyj <a href=\"@guias/calculadora-fps-julios-airsoft/\">kalkulatora</a>.</p>"
+   ],
+   [
+    "Co wiedzieć przed startem",
+    "<ul><li><b>Potrzebujesz pistoletu,</b> gdy przeciwnik jest blisko.</li><li><b>Lunetę kupuje się osobno</b> do wielu modeli.</li><li><b>Bywają dni z trzema strzałami.</b> Trzeba więcej cierpliwości i ukrywania się niż celności.</li><li><b>Ulepszanie kosztuje więcej niż sama snajperka.</b> Jeśli chcesz tylko zasięgu, dobrze ustawiona elektryczna replika jest blisko i strzela dużo więcej.</li></ul><p>W Hiszpanii snajperka sprężynowa to kategoria 4.ª, 2, więc wpisuje się ją na <a href=\"@guias/airsoft-legal-espana-tarjeta-de-armas/\">kartę B</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Jaka jest najlepsza tania snajperka ASG?",
+    "Na początek Cyma CM.701: kosztuje około 120 euro i przyjmuje wiele części VSR-10. Jeśli możesz wydać około 210 euro, zobacz Action Army T11."
+   ],
+   [
+    "Jaki zasięg ma snajperka ASG?",
+    "Zależy głównie od hop-upa i kulki. Gracz z mocno ulepszoną VSR i kulkami 0,48 g mówi o około 75 metrach skutecznego zasięgu. W Hiszpanii ta kulka jest nielegalna, a tania fabryczna snajperka strzela wyraźnie bliżej."
+   ],
+   [
+    "Czy warto zaczynać ASG jako snajper?",
+    "Nie polecamy. Na początku to frustrujące, a ulepszenia są drogie. Lepiej zacząć od elektrycznego karabinka."
+   ],
+   [
+    "Jakiej karty wymaga snajperka ASG w Hiszpanii?",
+    "Jeśli jest sprężynowa, karty B. Wydaje ją urząd gminy."
+   ]
+  ],
+  "nota": "Wybór i kolejność ulepszeń to nasza opinia na podstawie źródeł. AirsoftZone to sklep partnerski i niektóre linki do sklepów mogą być afiliacyjne."
+ },
+ "mejoras-aap-01": {
+  "corto": "Co wymienić najpierw, z częściami i cenami",
+  "titulo": "Ulepszenia AAP-01: co wymienić najpierw, z cenami",
+  "h1": "Ulepszenia AAP-01: co wymienić najpierw",
+  "desc": "Najlepsze ulepszenia Action Army AAP-01 po kolei: gumka i hop-up, stalowy kurek, lufa, short stroke i kolba. Z częściami i cenami.",
+  "lead": "Zacznij od gumki hop-up, bo za najmniejsze pieniądze czuć ją najbardziej. Potem stalowy kurek, bo fabryczny się zużywa. Reszta zależy od tego, czy chcesz celności, szybkostrzelności czy karabinka.",
+  "s": [
+   [
+    "Zalecana kolejność",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Ulepszenie</th><th scope=\"col\">Po co</th><th scope=\"col\">Cena</th></tr></thead><tbody><tr><th scope=\"row\">1. Gumka hop-up</th><td>Lepsze skupienie i podnosi cięższe kulki</td><td>Od 5 €</td></tr><tr><th scope=\"row\">2. <a href=\"@p/action-army-aap01-tm-g18c-cnc-steel-hammer/\">Stalowy kurek</a></th><td>Żeby cię nie zawiódł</td><td>28,90 €</td></tr><tr><th scope=\"row\">3. <a href=\"@p/action-army-aap01-hop-up-chamber/\">Komora hop-up</a></th><td>Dokładniejsza regulacja</td><td>44,90 €</td></tr><tr><th scope=\"row\">4. <a href=\"@p/tti-airsoft-6-03-129mm-inner-barrel-for-aap01/\">Lufa 6.03, 129 mm</a></th><td>Trochę równiejsze strzały</td><td>19,90 €</td></tr><tr><th scope=\"row\">5. <a href=\"@p/tti-airsoft-cnc-short-stroke-kit-for-aap01/\">Zestaw short stroke</a></th><td>Większa szybkostrzelność i mniej gazu na strzał</td><td>12,90 €</td></tr></tbody></table></div><p class=\"s\">Ceny AirsoftZone, sklepu, z którym współpracujemy, z 20 grudnia 2026.</p><p>Wymień jedną rzecz, sprawdź ją, a potem weź się za następną. Jeśli wymienisz pięć naraz i coś nie działa, nie dowiesz się, co zawiniło.</p>"
+   ],
+   [
+    "Jeśli chcesz celności",
+    "<p>Nowa gumka i komora hop-up. Fabryczna regulacja jest niewygodna, bo trzeba rozebrać pistolet, żeby się do niej dostać. Komory <b>TDC</b> ustawia się od góry, jak tę od <a href=\"@p/tti-airsoft-aap01-aap01c-one-piece-full-cnc-tdc-hop-up-unit/\">TTI do AAP-01 i AAP-01C</a> (58,90 €).</p><p>Lufę zostaw na później: bez dobrego hop-upa prawie jej nie poczujesz.</p>"
+   ],
+   [
+    "Jeśli ma być trwały",
+    "<p>Fabryczny kurek to słaby punkt, zwłaszcza przy ogniu ciągłym. Możesz poczekać, aż się podda, albo wymienić go wcześniej. Zobacz też <a href=\"@p/tti-airsoft-aap01-tm-g18c-stainless-steel-hammer-set/\">pełny zestaw ze stali nierdzewnej</a> (44,90 €). Daj smar na trące części metalowe i silikon na uszczelki.</p>"
+   ],
+   [
+    "Jeśli chcesz szybkostrzelności",
+    "<p>Short stroke skraca ruch zamka. Zwykle idzie w parze z mocniejszą sprężyną powrotną. Jeśli przesadzisz, pistolet może przestać zostawać otwarty po ostatniej kulce i źle podawać.</p><p>Zanim ją zwiększysz, pamiętaj, że ogniem ciągłym opróżnisz magazynek w moment, i zapytaj, czy twoje pole na to pozwala.</p>"
+   ],
+   [
+    "Jeśli chcesz karabinka",
+    "<ul><li><a href=\"@p/action-army-aap01-folding-stock/\">Składana kolba</a> (41,90 €): najbardziej pomaga celować.</li><li><a href=\"@p/tti-airsoft-ar-stock-adapter-for-aap01/\">Adapter do kolb AR</a> (69,90 €).</li><li>Kompletny <a href=\"@p/tti-airsoft-pcc-kit-for-aap01/\">zestaw PCC</a> (196,90 €): więcej niż pistolet, więc się zastanów.</li></ul><p>Pełna lista potwierdzonych części jest na <a href=\"@p/action-army-aap-01-assassin/\">stronie AAP-01</a>.</p>"
+   ],
+   [
+    "AAP-01 czy AAP-01C?",
+    "<p>Niektóre części nie pasują do obu. Zestawy korpusu Black Mamba na przykład są tylko do AAP-01. Zawsze sprawdź, czy podano twój model.</p><p>Oba przyjmują gazowe magazynki do Glocka w standardzie Tokyo Marui. Te do Glocków GHK nie pasują.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Co najpierw wymienić w AAP-01?",
+    "Gumkę hop-up. Kosztuje około 5 euro i najbardziej poprawia skupienie. Następny jest stalowy kurek."
+   ],
+   [
+    "Jakich magazynków używa AAP-01?",
+    "Gazowych magazynków do Glocka w standardzie Tokyo Marui. Te do Glocków GHK nie działają."
+   ],
+   [
+    "Czy warto ulepszać AAP-01?",
+    "Gumkę i kurek tak. Jeśli chcesz wydać więcej, niż kosztuje pistolet, zastanów się, czy inna replika nie ma więcej sensu."
+   ],
+   [
+    "Jakiej karty na broń wymaga AAP-01 w Hiszpanii?",
+    "Strzela ogniem ciągłym, więc w Hiszpanii to kategoria 4.ª, 1, czyli karta A. Sprawdź to w dokumentach swojego egzemplarza."
+   ]
+  ],
+  "nota": "Kompatybilność podajemy za sklepami, nie montowaliśmy wszystkich tych części. Kolejność to nasza opinia. AirsoftZone to sklep partnerski i niektóre linki do sklepów mogą być afiliacyjne."
+ },
  "primera-partida-airsoft": {
   "corto": "Co zabrać, o co cię zapytają i jak wygląda dzień",
   "titulo": "Twoja pierwsza gra ASG: co zabrać i czego się spodziewać",

@@ -717,7 +717,7 @@
           ${soldado()}
           ${votacionSemana()}
           <div class="lista grupos">${GRUPOS.map((g) => `<a class="fila" href="${href("g/" + g[0] + "/")}">${icono(g[3], "l")}<span class="fila-txt"><span class="t">${esc(L(...g[1]))}</span><span class="s">${esc(L(...g[2]))}</span></span><span class="cuenta">${prodGrupo(g).length}</span><span class="chev">›</span></a>`).join("")}</div>
-          ${Object.keys(GUIAS).length ? seccion(L("Guías de airsoft", "Airsoft guides"), listaGuias(EN ? [G_PRIMERA, G_MEJORAS, G_LIMPIAR, G_DMR] : [G_PRIMERA, G_EMPEZAR, G_LEGAL, G_GAFAS]), [L("Ver todas", "See all"), "guias/"]) : ""}
+          ${Object.keys(GUIAS).length ? seccion(L("Guías de airsoft", "Airsoft guides"), listaGuias(EN ? [G_PRIMERA, G_EMPEZAR, G_GAFAS, G_HOP] : [G_PRIMERA, G_EMPEZAR, G_LEGAL, G_GAFAS]), [L("Ver todas", "See all"), "guias/"]) : ""}
           <a class="promo test-promo" href="${href("configurador/")}"><span class="promo-t">${L("Configurador 3D de M4", "M4 3D configurator")}</span><span>${L("Monta tu M4 con mira, culata, bocacha y linterna, y mira qué piezas comprar.", "Build your M4 with optic, stock, muzzle and light, and see which parts to buy.")}</span></a>
           <a class="promo test-promo" href="${href("tiro-en-seco/")}"><span class="promo-t">${L("Entrena tiro en seco en la tele", "Dry-fire training on your TV")}</span><span>${L("Desenfunde, transiciones, reflejos y una casa táctica en 3D. Con pitidos, sin bolas y gratis.", "Draw, transitions, reflexes and a 3D shoot house. With beeps, no BBs, free.")}</span></a>
           <a class="promo test-promo" href="${href("editar-videos/")}"><span class="promo-t">${L("¿Grabas tus partidas?", "Do you film your games?")}</span><span>${L("Consejos para editar tus vídeos de airsoft y nuestro editor gratis para GoPro, DJI y RunCam.", "Tips to edit your airsoft videos and our free editor for GoPro, DJI and RunCam.")}</span></a>
@@ -854,7 +854,7 @@
         <p class="acciones"><a class="pill grande" href="#opinar">${L("¿La tienes? Da tu opinión", "Own one? Share your opinion")}</a>${vsDe(p).map((par) => { const o = D.porId[par.find((id) => id !== p.id)];
           return `<a class="pill grande gris" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${L("Comparar con", "Compare with")} ${esc(o.nombre)}</a>`; }).join("")}</p></div>`);
     }
-    // Guías (datos/guias.js, solo en español, y datos/guias-mas.js, en los dos idiomas): responden lo que la gente busca y enlazan al catálogo
+    // Guías (datos/guias.js y datos/guias-mas.js, en todos los idiomas): responden lo que la gente busca y enlazan al catálogo
     const GUIAS = !EN ? raiz.GUIAS || {} : Object.fromEntries(Object.entries(raiz.GUIAS || {}).map(([s, g]) => [s, g, IDI === "en" ? g.en : (TR.guias || {})[s]]).filter((x) => x[2]).map(([s, g, t]) => [s, { ...g, ...t, nota: t.nota || "" }]));
     const filaGuia = (s) => `<a class="fila" href="${href("guias/" + s + "/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${esc(GUIAS[s].h1)}</span><span class="s">${esc(GUIAS[s].corto)}</span></span><span class="chev">›</span></a>`;
     const listaGuias = (ss) => { const v = ss.filter((s) => GUIAS[s]); return v.length ? `<div class="lista guia">${v.map(filaGuia).join("")}</div>` : ""; };
