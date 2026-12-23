@@ -141,7 +141,7 @@ function escribir(rel, contenido) {
   // Lo mismo con las marcas que solo tienen unas pocas fichas de tienda sin contenido (tampoco se indexan).
   // En español se quedan sin archivo solo las fichas vacías de estas tres categorías (recambios sueltos, unas 2.600): también las
   // pinta la 404, siguen en listas y buscador, y vuelven a tener página en cuanto alguien les pone una review u opinión.
-  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas", "Hop-up y cañones internos"];
+  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas", "Hop-up y cañones internos", "Miras y ópticas"];
   const sinPaginaEs = (M, r) => { if (!r.startsWith("p/")) return false; const p = M.datos.porId[r.split("/")[1]];
     return CATS_SIN_PAGINA.includes(p.categoria) && !enGuias.has(p.id) && !M.conContenido(p); };
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remotos[idioma]);

@@ -717,11 +717,22 @@
     // «Lo último» de la portada: vídeos (uno por producto, el más nuevo) y opiniones, mezclados por fecha
     function novedades(max) {
       const xs = [];
+      // Las tandas de creadores entran como novedad el día que se añaden a la web: los 2 vídeos más recientes de cada uno, de productos distintos.
+      const alta = new Map(), tandas = {};
+      D.productos.forEach((p) => p.reviews.forEach((v) => { if (v.subido) (tandas[v.autor] = tandas[v.autor] || []).push(v); }));
+      Object.values(tandas).forEach((vs) => {
+        const vistos = new Set();
+        vs.sort((a, b) => b._t - a._t).forEach((v) => {
+          if (vistos.size >= 2 || vistos.has(v.producto) || [...vistos].some((id) => vs.some((o) => o.producto === id && o.url === v.url))) return;
+          vistos.add(v.producto); alta.set(v, Date.parse(v.subido));
+        });
+      });
+      const cuando = (v) => alta.get(v) || v._t;
       D.productos.forEach((p) => {
-        const v = p.reviews.filter((x) => x._t > 1e11).sort((a, b) => b._t - a._t)[0]; if (v) xs.push({ p, v, t: v._t });
+        const v = p.reviews.filter((x) => x._t > 1e11).sort((a, b) => cuando(b) - cuando(a))[0]; if (v) xs.push({ p, v, t: cuando(v), alta: alta.has(v) });
         p.opiniones.forEach((o) => { const t = Date.parse(o.fecha || ""); if (!isNaN(t)) xs.push({ p, o, t }); });
       });
-      xs.sort((a, b) => b.t - a.t);
+      xs.sort((a, b) => b.t - a.t || (a.v && b.v ? b.v._t - a.v._t : 0));
       // Que un solo creador no llene la portada: 4 vídeos por autor como mucho (si faltan, se completa) y, si se puede, sin dos suyos seguidos.
       // La primera es siempre la última publicada.
       const quien = (x) => x.v && x.v.autor || "", cuenta = {}, si = [], resto = [];
@@ -730,7 +741,7 @@
       while (cola.length) { const a = sale.length ? quien(sale[sale.length - 1]) : "", i = a ? cola.findIndex((x) => quien(x) !== a) : 0; sale.push(cola.splice(Math.max(i, 0), 1)[0]); }
       return sale;
     }
-    function htmlNovedad({ p, v, o, t }, i) {
+    function htmlNovedad({ p, v, o, t, alta }, i) {
       const d = new Date(t), dia = d.toLocaleDateString(CFG.idioma || "es", { day: "numeric", month: "short", timeZone: "Europe/Madrid", ...(Date.now() - t > 3e10 ? { year: "numeric" } : {}) });
       const vi = v && video(v.url), tipo = o ? L("Opinión", "Player rating") : vi.vertical ? L("Vídeo corto", "Short video") : TIPO_VIDEO_TXT[v.tipo] || "Review";
       const frase = o ? o.texto || o.pros || o.contras : "";
@@ -738,7 +749,7 @@
         : vi.yt ? `<img src="https://i.ytimg.com/vi/${esc(vi.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" ${i < 2 ? "" : `loading="lazy" `}width="320" height="180">` : icono(p.categoria, "xl");
       return `<a class="tarjeta" href="${href("p/" + p.id + "/")}${o ? "#opiniones" : vi.vertical ? "#cortos" : "#reviews"}">
         <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${portada}<span class="etq">${esc(tipo)}</span></span>
-        <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))} · ${esc(dia)}</span>${(o ? o.nombre : v.autor) ? `<span class="s">${esc(o ? o.nombre : v.autor)}</span>` : ""}${o && o.orig ? `<span class="s">${L("Traducido automáticamente", "Automatically translated")}</span>` : ""}</a>`;
+        <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))} · ${esc(alta ? L(`Añadida el ${dia}`, F`Added ${dia}`) : dia)}</span>${(o ? o.nombre : v.autor) ? `<span class="s">${esc(o ? o.nombre : v.autor)}</span>` : ""}${o && o.orig ? `<span class="s">${L("Traducido automáticamente", "Automatically translated")}</span>` : ""}</a>`;
     }
 
     function pagInicio(q, orden) {
