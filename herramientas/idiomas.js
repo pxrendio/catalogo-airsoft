@@ -27,7 +27,7 @@ function faltan(idi) {
   for (const f of ["nucleo.js", "app.js", "configurador.js", "tiro.js", "idiomas.js", "generar.js"]) sueltas(f).forEach((k) => { if (k && (T.t || {})[k] == null) W.FALTAN.add(k); });
   const X = W.CATALOGO_EN, bloques = {};
   for (const b of ["CAT", "PLAT", "SISTEMAS", "VAL"]) { const x = Object.entries(X[b]).filter(([k]) => !(T[b] || {})[k]); if (x.length) bloques[b] = Object.fromEntries(x); }
-  return { frases: [...W.FALTAN], ...bloques, fichas: Object.fromEntries(Object.entries(X.P).filter(([k]) => !(T.P || {})[k])), guias: Object.keys(W.GUIAS).filter((s) => W.GUIAS[s].en && !(T.guias || {})[s]) };
+  return { frases: [...W.FALTAN].filter((f) => !/^([\w-]+\.)+[a-z]{2,}$/.test(f)), ...bloques, fichas: Object.fromEntries(Object.entries(X.P).filter(([k]) => !(T.P || {})[k])), guias: Object.keys(W.GUIAS).filter((s) => W.GUIAS[s].en && !(T.guias || {})[s]) };
 }
 for (const [idi] of W.IDIOMAS_LISTA.slice(2)) { if (uno && uno !== idi) continue; const f = faltan(idi);
   if (uno) { if (!process.argv.includes("--fichas")) delete f.fichas; console.log(JSON.stringify(f, null, 0).replace(/","/g, '",\n"')); }
