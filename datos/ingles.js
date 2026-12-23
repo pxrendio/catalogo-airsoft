@@ -562,6 +562,7 @@
     "wolverine-airsoft-mtw-billet-tactical-14-5": [null, "HPA rifle modelled on the AR-15."],
     "krytac-trident-mk3": [null, "Electric rifle modelled on the M4."],
     "prow-mcx-11-5-gbbr": [null, "Gas blowback rifle modelled on the SIG MCX."],
+    "vfc-qrs-stock": [null, "Adjustable M4-type stock with a battery compartment and side storage."],
     "g-g-sr25-s-e2-apc-m-lok": [null, "Electric replica from the SR25 family with M-LOK handguard and E2 electronics. Full review by Aprende Airsoft."],
     "ares-amoeba-am-013-ar-soc": [null, "ARES M4 with an in-house gearbox design and M-LOK handguard."],
     "poseidon-avenger-qrf": [null, "Electric M4 by Poseidon."],

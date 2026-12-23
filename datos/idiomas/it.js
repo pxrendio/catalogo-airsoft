@@ -1633,6 +1633,7 @@ window.IDIOMAS.it = {
     "wolverine-airsoft-mtw-billet-tactical-14-5": [null, "Fucile HPA tipo AR-15."],
     "krytac-trident-mk3": [null, "Fucile elettrico tipo M4."],
     "prow-mcx-11-5-gbbr": [null, "Fucile a gas blowback tipo SIG MCX."],
+    "vfc-qrs-stock": [null, "Calcio regolabile tipo M4 con vano batteria e scomparti laterali."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Replica elettrica della famiglia SR25 con paramano M-LOK ed elettronica E2. Recensione completa di Aprende Airsoft."
