@@ -117,7 +117,7 @@
         const existente = porClave[clave(marca + modelo)];
         const id = existente ? existente.id : slug(marca + " " + modelo);
         if (!id) return;
-        if (enlace(x.review)) revRemotas.push({ producto: id, url: enlace(x.review), autor: texto(x.vendedor, 80) });
+        if (enlace(x.review)) revRemotas.push({ producto: id, url: enlace(x.review), autor: texto(x.vendedor, 80), fecha: x.fecha });
         const tienda = enlace(x.enlace_compra) ? { nombre: texto(x.vendedor, 80) || L("Web del vendedor", "Seller's site"), url: enlace(x.enlace_compra), precio: texto(x.precio, 20) } : null;
         const limpio = { material: texto(x.material, 60), color: texto(x.color, 60), sistema: sistemaNorm(x.sistema), descripcion: texto(x.descripcion, 1000) };
         if (existente) { // producto ya existente: suma tienda y completa datos que falten
@@ -336,6 +336,8 @@
     }
     // Orden en la ficha: primero las reviews largas (horizontales), luego Shorts, luego TikTok/Instagram
     const pesoVideo = (v) => { const i = video(v.url); return i.enlace ? 4 : !i.vertical ? 0 : i.yt ? 1 : 2; };
+    // Las reviews largas primero; entre iguales, la última que se ha subido
+    const ordenVideos = (a, b) => pesoVideo(a) - pesoVideo(b) || b._t - a._t;
     function htmlVideo(v, p) {
       const i = video(v.url);
       const pie = `<p class="video-pie">${v.tipo && TIPO_VIDEO_TXT[v.tipo] ? `<b>${esc(TIPO_VIDEO_TXT[v.tipo])}</b> · ` : ""}${esc(i.red)}${v.autor ? " · " + esc(v.autor) : ""}</p>`;
@@ -403,7 +405,7 @@
         ${p.reviews.length ? `<span class="chip-video" title="${L("Tiene review en vídeo", "Has a video review")}">▶</span>` : ""}<span class="pill">${L("Ver", "View")}</span></a>`;
     }
     function ficha(p) { // tarjeta grande para carruseles
-      const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((r) => video(r.url)).find((i) => i.yt); // portada: la review larga si la hay
+      const v = p.reviews.slice().sort(ordenVideos).map((r) => video(r.url)).find((i) => i.yt); // portada: la review larga si la hay
       return `<a class="tarjeta" href="${href("p/" + p.id + "/")}">
         <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${v ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" loading="lazy" width="320" height="180">` : p.foto && urlSegura(p.foto) ? `<img class="foto-t" src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" width="320" height="180" referrerpolicy="no-referrer">` : icono(p.categoria, "xl")}</span>
         <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))}</span>${nota(p)}</a>`;
@@ -551,7 +553,7 @@
     }
     function htmlRecomendacion(lista, r) {
       const ids = lista.map((x) => x.p.id);
-      return `<div class="recos">${lista.map(({ p, m, g }, i) => { const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b))[0];
+      return `<div class="recos">${lista.map(({ p, m, g }, i) => { const v = p.reviews.slice().sort(ordenVideos)[0];
         return `<article class="reco"><div class="reco-cab"><span class="reco-n">${i + 1}</span>${icono(p.categoria, "l")}<div><a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
           <span class="s">${esc(CAT(p.categoria))}${p.sistema ? " · " + esc(V(p.sistema)) : ""} · ${esc(GAMA_TXT[g])}</span></div></div>
           ${v ? `<div class="videos">${htmlVideo(v, p)}</div>` : `<p class="vacio-peq">${L("Aún no tiene vídeo. ¿Tienes uno?", "No video yet. Got one?")} <a href="${href("p/" + p.id + "/")}#reviews">${L("Añádelo", "Add it")}</a></p>`}
@@ -807,9 +809,10 @@
     const filaGuia = (s) => `<a class="fila" href="${href("guias/" + s + "/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${esc(GUIAS[s].h1)}</span><span class="s">${esc(GUIAS[s].corto)}</span></span><span class="chev">›</span></a>`;
     const listaGuias = (ss) => { const v = ss.filter((s) => GUIAS[s]); return v.length ? `<div class="lista guia">${v.map(filaGuia).join("")}</div>` : ""; };
     const G_LEGAL = "airsoft-legal-espana-tarjeta-de-armas", G_FPS = "calculadora-fps-julios-airsoft", G_BOLAS = "que-peso-de-bolas-airsoft-usar", G_BAT = "bateria-airsoft-7-4-o-11-1-mosfet", G_HOP = "como-regular-el-hop-up", G_EMPEZAR = "que-replica-de-airsoft-comprar-para-empezar", G_GAFAS = "gafas-airsoft-antivaho", G_PRECIO = "mejores-replicas-airsoft-calidad-precio", G_SNIPER = "francotirador-airsoft-barato", G_AAP = "mejoras-aap-01";
-    const G_LIMPIAR = "limpiar-mantener-replica-airsoft", G_AVERIAS = "averias-replica-electrica-airsoft", G_GAS = "gas-airsoft-green-gas-co2-frio", G_HPA = "hpa-airsoft-que-es", G_MEJORAS = "primeras-mejoras-replica-electrica", G_DMR = "montar-dmr-airsoft", G_MIRA = "mira-para-airsoft", G_EQUIPO = "equipo-airsoft-chaleco-walkie", G_PRIMERA = "primera-partida-airsoft", G_LLEVAR = "transportar-replica-airsoft", G_DUELE = "duele-el-airsoft", G_PRECISION = "mejorar-precision-airsoft";
+    const G_LIMPIAR = "limpiar-mantener-replica-airsoft", G_AVERIAS = "averias-replica-electrica-airsoft", G_GAS = "gas-airsoft-green-gas-co2-frio", G_HPA = "hpa-airsoft-que-es", G_MEJORAS = "primeras-mejoras-replica-electrica", G_DMR = "montar-dmr-airsoft", G_MIRA = "mira-para-airsoft", G_EQUIPO = "equipo-airsoft-chaleco-walkie", G_PRIMERA = "primera-partida-airsoft", G_LLEVAR = "transportar-replica-airsoft", G_DUELE = "duele-el-airsoft", G_PRECISION = "mejorar-precision-airsoft", G_METAL = "full-metal-airsoft", G_GLOCK = "que-glock-airsoft-comprar", G_M4 = "que-m4-airsoft-comprar", G_PAINT = "airsoft-o-paintball", G_CUESTA = "cuanto-cuesta-jugar-airsoft";
     const TEMAS_GUIA = [
-      [L("Empezar y jugar", "Getting started and playing"), [G_PRIMERA, G_DUELE, G_EMPEZAR, G_PRECIO, "modos-de-juego-airsoft", "consejos-cqb-airsoft", "comprar-replica-airsoft-segunda-mano", "glosario-airsoft"]],
+      [L("Empezar y jugar", "Getting started and playing"), [G_PRIMERA, G_CUESTA, G_DUELE, G_PAINT, "modos-de-juego-airsoft", "consejos-cqb-airsoft", "glosario-airsoft"]],
+      [L("Qué réplica comprar", "Which gun to buy"), [G_EMPEZAR, G_PRECIO, G_M4, G_GLOCK, G_METAL, "comprar-replica-airsoft-segunda-mano"]],
       [L("Ley y transporte", "Law and transport"), [G_LEGAL, G_LLEVAR]],
       [L("Usar y cuidar tu réplica", "Using and looking after your gun"), [G_HOP, G_BOLAS, G_FPS, G_BAT, G_GAS, G_LIMPIAR, G_AVERIAS]],
       [L("Mejoras y montajes", "Upgrades and builds"), [G_MEJORAS, G_PRECISION, G_DMR, G_SNIPER, G_AAP, G_HPA]],
@@ -817,7 +820,7 @@
     function guiasDe(cat, sis, id) {
       const g = (grupoDe(cat) || [])[0], c = slug(cat);
       if (/aap-?01/.test(id)) return g === "replicas" ? [G_AAP, G_HOP, G_BOLAS, G_LEGAL] : [G_AAP];
-      if (g === "replicas") return [...(/^dmr/.test(c) ? [G_SNIPER, G_DMR] : c === "pistolas" ? [G_AAP] : [G_PRECIO]), G_EMPEZAR, ...(sis === "AEG" ? [G_BAT, G_MEJORAS, G_AVERIAS] : /^GBB|CO2|gas/i.test(sis || "") ? [G_GAS] : sis === "HPA" ? [G_HPA] : []), G_HOP, G_BOLAS, G_LIMPIAR, G_LEGAL];
+      if (g === "replicas") return [...(/^dmr/.test(c) ? [G_SNIPER, G_DMR] : c === "pistolas" ? [G_GLOCK, G_AAP] : /^fusiles/.test(c) ? [G_M4, G_PRECIO] : [G_PRECIO]), G_EMPEZAR, ...(sis === "AEG" ? [G_BAT, G_MEJORAS, G_AVERIAS] : /^GBB|CO2|gas/i.test(sis || "") ? [G_GAS] : sis === "HPA" ? [G_HPA] : []), G_HOP, G_BOLAS, G_LIMPIAR, G_LEGAL];
       if (/^bater/.test(c) || c === "piezas-internas") return [G_BAT, G_MEJORAS, G_AVERIAS];
       if (/^hop-up/.test(c)) return [G_PRECISION, G_HOP, G_BOLAS, G_MEJORAS];
       if (/^bolas/.test(c)) return [G_BOLAS, G_FPS, G_GAS];
@@ -999,11 +1002,11 @@
           ${p.descripcion ? `<p class="lead">${esc(p.descripcion)}</p>` : ""}
           ${bloqueWeb(p)}
 
-          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `${chipsTipo(largos.map((v) => v.tipo || "review"), TIPO_VIDEO_TXT)}<div class="videos filtrable">${largos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
+          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `${chipsTipo(largos.map((v) => v.tipo || "review"), TIPO_VIDEO_TXT)}<div class="videos filtrable">${largos.slice().sort(ordenVideos).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
             <details class="hoja"><summary>${L("Añadir un vídeo", "Add a video")}</summary>${formReview(p)}</details>`)}
 
           ${cortos.length ? seccion("<span id=\"cortos\"></span>" + L("Vídeos cortos", "Short videos"), `<p class="nota">${L(`Partidas, sonido, trucos y más con ${esc(p.nombre)} en Shorts, TikTok e Instagram.`, `Gameplay, sound, tips and more with the ${esc(p.nombre)} on Shorts, TikTok and Instagram.`)}</p>
-            <div class="videos">${cortos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>`) : ""}
+            <div class="videos">${cortos.slice().sort(ordenVideos).map((v) => htmlVideo(v, p)).join("")}</div>`) : ""}
 
           ${seccion(L("Valoraciones y reseñas", "Ratings and reviews"), `<div class="valoracion"><div class="gordo"><b>${n ? p.media.toFixed(1) : "–"}</b><span>${L("de 5", "of 5")}</span></div>
               <div class="barras">${dist.map(([s, c]) => `<div class="barra"><span>${"★".repeat(s)}</span><div><i style="width:${n ? (c / n) * 100 : 0}%"></i></div></div>`).join("")}<span class="s">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Sin valoraciones todavía", "No ratings yet")}</span></div></div>
@@ -1248,7 +1251,7 @@
         ...(ps.some((p) => p.web) ? [[L("Gusta (según foros y reviews)", "Liked (forums and reviews)"), "si", "pros", "+"], [L("Pegas (según foros y reviews)", "Downsides (forums and reviews)"), "no", "contras", "−"]].map(([et, c, cl, sg]) =>
           [et, (p) => p.web ? p.web[c].map((x) => `<span class="${cl}">${sg} ${esc(L(...x))}</span>`).join("<br>") + `<br><a class="s" href="${href("p/" + p.id + "/")}#merece">${L("Ver fuentes", "See sources")}</a>` : "–", null]) : [])
       ];
-      const cab = ps.map((p) => { const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b))[0];
+      const cab = ps.map((p) => { const v = p.reviews.slice().sort(ordenVideos)[0];
         return `<div class="comp-cab">${icono(p.categoria, "l")}<a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
           ${v ? `<div class="video ${video(v.url).vertical ? "vertical" : "horizontal"} ${slug(video(v.url).red)}">${htmlVideo(v, p).replace(/^<div[^>]*><div[^>]*>|<\/div><p class="video-pie">[\s\S]*$/g, "")}</div>` : ""}
           <button class="pill gris quitar-comp" data-quitar="${esc(p.id)}" type="button">${L("Quitar", "Remove")}</button></div>`; }).join("");
