@@ -1485,7 +1485,7 @@
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 
-    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
+    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
   }
 
   // Lo aprobado en la Hoja, sin contar votos ni «me sirvió»: sirve para saber si una página ya generada está al día

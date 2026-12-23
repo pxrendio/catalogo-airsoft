@@ -943,7 +943,15 @@ window.IDIOMAS.de = {
     "Community-made catalogue curated by": "Katalog von der Community, betreut von",
     "Everything submitted is reviewed before going live. Some shop links may be affiliate links.": "Alles Eingesendete wird vor der Veröffentlichung geprüft. Manche Shop-Links können Affiliate-Links sein.",
     "Sections": "Bereiche",
-    "Page not found": "Seite nicht gefunden"
+    "Page not found": "Seite nicht gefunden",
+    "Which gun to buy": "Welche Replika kaufen",
+    "Your review in one sentence": "Deine Meinung in einem Satz",
+    "E.g. shoots straight, but the mags are weak": "Z. B. schießt gerade, aber die Magazine sind schwach",
+    "Add more details (optional)": "Mehr Details angeben (optional)",
+    "Loading…": "Wird geladen…",
+    "Couldn't load. Please try again in a while.": "Konnte nicht geladen werden. Versuch es später noch einmal.",
+    "Factory part": "Originalteil",
+    "Duration": "Dauer"
   },
   n: {"build":["Build","Builds"],"community build":["Community-Build","Community-Builds"],"rating":["Bewertung","Bewertungen"],"vote":["Stimme","Stimmen"],"result":["Ergebnis","Ergebnisse"],"product":["Produkt","Produkte"],"video review":["Videotest","Videotests"]},
   CAT: {

@@ -943,7 +943,15 @@ window.IDIOMAS.it = {
     "Community-made catalogue curated by": "Catalogo fatto dalla community e curato da",
     "Everything submitted is reviewed before going live. Some shop links may be affiliate links.": "Tutto quello che viene inviato si controlla prima di pubblicarlo. Alcuni link ai negozi possono essere affiliati.",
     "Sections": "Sezioni",
-    "Page not found": "Pagina non trovata"
+    "Page not found": "Pagina non trovata",
+    "Which gun to buy": "Quale replica comprare",
+    "Your review in one sentence": "La tua opinione in una frase",
+    "E.g. shoots straight, but the mags are weak": "Es.: tira dritto, ma i caricatori lasciano a desiderare",
+    "Add more details (optional)": "Aggiungi altri dettagli (facoltativo)",
+    "Loading…": "Caricamento…",
+    "Couldn't load. Please try again in a while.": "Caricamento non riuscito. Riprova tra un po'.",
+    "Factory part": "Di serie",
+    "Duration": "Durata"
   },
   n: {"build":["build","build"],"community build":["build della community","build della community"],"rating":["voto","voti"],"vote":["voto","voti"],"result":["risultato","risultati"],"product":["prodotto","prodotti"],"video review":["recensione video","recensioni video"]},
   CAT: {

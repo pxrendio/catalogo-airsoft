@@ -63,6 +63,15 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 - **Compatibilidades confirmadas en 2 webs:** están en `datos/compatibles-web.js`. Cada pieza de `si` necesita enlaces de dos webs distintas que nombren esa réplica; si falta una, `node generar.js` se para. En `no` va lo que no encaja. «Comprobado» sigue siendo solo lo que habéis probado vosotros.
 - Las traducciones del catálogo base están en `datos/ingles.js`. Si añades un producto a `datos/catalogo.js`, pon su traducción ahí (si no, en inglés sale el texto en español).
 
+### Más idiomas
+- Español en `/`; el resto en su carpeta: `/en/`, `/fr/`, `/de/`, `/it/`, `/pt/`, `/pl/`. La lista y los países están en `datos/idiomas/lista.js`.
+- Los textos se escriben `L("español", "inglés")`; si llevan variables, ``L(`… ${x}`, F`… ${x}`)`` con la F delante del inglés. Los demás idiomas buscan la frase inglesa en `datos/idiomas/<xx>.js`; si falta, sale en inglés.
+- Una frase inglesa con dos significados (p. ej. «Stock») necesita dos textos distintos, porque es la clave de la traducción.
+- `node herramientas/idiomas.js` dice cuántas frases, fichas y guías faltan por idioma; con `fr` detrás, la lista.
+- Guías y normas: `datos/idiomas/guias-<xx>.js` y `normas-<xx>.js`. Mientras no exista el archivo, esas páginas no salen en ese idioma.
+- Las fichas de tienda sin contenido propio solo tienen página en español. En los demás idiomas las pinta el `404.html` de su carpeta, para no pasar del límite de 20.000 archivos de Cloudflare.
+- Idioma nuevo: una línea en `lista.js`, su código en los países que lo hablan y su archivo de textos.
+
 ## Dominio propio (reviewairsoft.com)
 1. Cloudflare → Workers & Pages → tu proyecto → Custom domains → Set up a custom domain → `reviewairsoft.com` (y si quieres también `www.reviewairsoft.com`).
 2. Si el dominio ya está en Cloudflare, los DNS se crean solos. Si no, Cloudflare te dice qué registro CNAME poner en tu registrador.

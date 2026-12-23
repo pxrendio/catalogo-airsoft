@@ -73,12 +73,12 @@ svg { fill: currentColor; }
 .tabbar { display: none; }
 @media (max-width: 720px) {
   .cabecera nav, .cabecera .busca { display: none; }
-  .cabecera { justify-content: center; height: 46px; position: relative; }
-  .cabecera nav { display: flex; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+  .cabecera { height: 46px; position: relative; }
+  .cabecera nav { display: flex; }
   .cabecera nav > a { display: none; }
   .cabecera nav { gap: 8px; }
   .cabecera .logo { margin-right: auto; }
-  .idiomas-panel { position: fixed; left: 12px; right: 12px; top: 54px; width: auto; max-height: calc(100dvh - 140px); }
+  .idiomas-panel { position: fixed; left: 12px; right: 12px; top: 52px; width: auto; max-height: calc(100dvh - 140px); }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     background: var(--vidrio); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid var(--sep); }

@@ -61,7 +61,7 @@ function documento(N, pag, opciones) {
   const desc = recorta(pag.descripcion || "", 158);
   const ruta = pag.ruta, hay = o.hay || []; // idiomas que tienen esta página
   // Si un idioma no tiene la página: las guías llevan a su índice y las fichas de tienda (sin página propia) las pinta su 404
-  const hrefEn = (i) => N.hrefIdioma(hay.includes(i) || ruta.startsWith("p/") ? ruta : ruta.startsWith("guias/") ? "guias/" : "", i);
+  const hrefEn = (i) => N.hrefIdioma(hay.includes(i) || ruta.startsWith("p/") ? ruta : ["guias/", "normas/"].find((x) => ruta.startsWith(x) && ((o.indices || {})[x] || []).includes(i)) || "", i);
   const lenguas = LISTA.map(([i, nombre]) => `<a href="${hrefEn(i)}" hreflang="${i}" lang="${i}"${i === N.IDI ? ' aria-current="true"' : ""}${hay.includes(i) ? "" : ' rel="nofollow"'}>${nombre}</a>`);
   return `<!DOCTYPE html>
 <html lang="${N.IDI}">
@@ -136,11 +136,11 @@ function escribir(rel, contenido) {
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remoto);
     return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" || !r.startsWith("p/") || M.conContenido(M.datos.porId[r.split("/")[1]])) }; });
   const N = webs[0].N, rutas = webs[0].rutas, tiene = webs.map((w) => [w.idioma, new Set(w.rutas)]), hayEn = (r) => tiene.filter((x) => x[1].has(r)).map((x) => x[0]);
-  const enSitemap = [];
+  const indices = { "guias/": hayEn("guias/"), "normas/": hayEn("normas/") }, enSitemap = [];
   for (const w of webs) for (const r of w.rutas) {
     const pag = w.N.pagina(r);
     if (!pag) continue;
-    escribir(path.join(w.idioma === "es" ? "" : w.idioma, r, "index.html"), documento(w.N, pag, { hay: hayEn(r) }));
+    escribir(path.join(w.idioma === "es" ? "" : w.idioma, r, "index.html"), documento(w.N, pag, { hay: hayEn(r), indices }));
     if (w.idioma === "es" && pag.indexar !== false) enSitemap.push(r);
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)

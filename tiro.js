@@ -55,7 +55,7 @@ raiz.innerHTML = `
   <div class="tiro-col">
     <div class="lista">${EJERCICIOS.map((e) => `<button type="button" class="fila conf-op" data-pon="ej" data-v="${e}"><span class="fila-txt"><span class="t">${FICHA[e][0]}</span><span class="s">${FICHA[e][1]}</span></span><span class="conf-check">✓</span></button>`).join("")}</div>
     <h3 class="tiro-h">${L("Nivel", "Level")}</h3>${seg("nivel", N_NIVEL)}
-    <h3 class="tiro-h">${L("Duración", "Length")}</h3>${seg("dura", N_DURA)}
+    <h3 class="tiro-h">${L("Duración", "Duration")}</h3>${seg("dura", N_DURA)}
     <h3 class="tiro-h">${L("Luz", "Light")}</h3>${seg("luz", { dia: L("Encendida", "Lights on"), noche: L("A oscuras, con linterna", "Dark, with torch") })}
     <h3 class="tiro-h">${L("Tu pantalla", "Your screen")}</h3>
     <div class="lista">${paso("pulgadas", L("Tamaño", "Size"))}${paso("metros", L("Te colocas a", "Stand at"))}

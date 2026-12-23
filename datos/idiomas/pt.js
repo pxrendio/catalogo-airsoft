@@ -943,7 +943,15 @@ window.IDIOMAS.pt = {
     "Community-made catalogue curated by": "Catálogo feito pela comunidade e mantido por",
     "Everything submitted is reviewed before going live. Some shop links may be affiliate links.": "Tudo o que é enviado é revisto antes de ser publicado. Alguns links de lojas podem ser de afiliado.",
     "Sections": "Secções",
-    "Page not found": "Página não encontrada"
+    "Page not found": "Página não encontrada",
+    "Which gun to buy": "Que réplica comprar",
+    "Your review in one sentence": "A tua opinião numa frase",
+    "E.g. shoots straight, but the mags are weak": "Ex.: atira a direito, mas os carregadores são fracos",
+    "Add more details (optional)": "Acrescentar mais detalhes (opcional)",
+    "Loading…": "A carregar…",
+    "Couldn't load. Please try again in a while.": "Não foi possível carregar. Tenta de novo daqui a pouco.",
+    "Factory part": "De série",
+    "Duration": "Duração"
   },
   n: {"build":["build","builds"],"community build":["build da comunidade","builds da comunidade"],"rating":["avaliação","avaliações"],"vote":["voto","votos"],"result":["resultado","resultados"],"product":["produto","produtos"],"video review":["review em vídeo","reviews em vídeo"]},
   CAT: {

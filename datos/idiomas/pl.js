@@ -943,7 +943,15 @@ window.IDIOMAS.pl = {
     "Community-made catalogue curated by": "Katalog tworzony przez społeczność, prowadzi go",
     "Everything submitted is reviewed before going live. Some shop links may be affiliate links.": "Wszystko, co przysyłacie, sprawdzamy przed publikacją. Niektóre linki do sklepów mogą być afiliacyjne.",
     "Sections": "Sekcje",
-    "Page not found": "Nie znaleziono strony"
+    "Page not found": "Nie znaleziono strony",
+    "Which gun to buy": "Jaką replikę kupić",
+    "Your review in one sentence": "Twoja opinia w jednym zdaniu",
+    "E.g. shoots straight, but the mags are weak": "Np. strzela prosto, ale magazynki są słabe",
+    "Add more details (optional)": "Dodaj więcej szczegółów (opcjonalnie)",
+    "Loading…": "Ładowanie…",
+    "Couldn't load. Please try again in a while.": "Nie udało się wczytać. Spróbuj ponownie za chwilę.",
+    "Factory part": "Seryjna",
+    "Duration": "Czas trwania"
   },
   n: {"build":["build","buildy","buildów","buildu"],"community build":["build społeczności","buildy społeczności","buildów społeczności","buildu społeczności"],"rating":["ocena","oceny","ocen","oceny"],"vote":["głos","głosy","głosów","głosu"],"result":["wynik","wyniki","wyników","wyniku"],"product":["produkt","produkty","produktów","produktu"],"video review":["recenzja wideo","recenzje wideo","recenzji wideo","recenzji wideo"]},
   CAT: {

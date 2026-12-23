@@ -369,7 +369,7 @@
       if (!total) return;
       bs.forEach((b) => { b.dataset.n = Math.max(+v[b.dataset.votar] || 0, +b.dataset.n);
         const pc = Math.round(b.dataset.n * 100 / total); b.querySelector("i").style.width = pc + "%"; b.querySelector(".s").textContent = pc + " %"; });
-      s.querySelector("p.s").textContent = L(`${total} ${total === 1 ? "voto" : "votos"}`, `${total} ${total === 1 ? "vote" : "votes"}`);
+      s.querySelector("p.s").textContent = N.cuantos(total, "voto", "vote");
     });
     main.querySelectorAll("[data-util]").forEach((b) => { const n = +(d.utiles || {})[b.dataset.util] || 0, t = b.querySelector(".n"); if (n > +t.textContent) t.textContent = n; });
   }

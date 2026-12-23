@@ -943,7 +943,15 @@ window.IDIOMAS.fr = {
     "Community-made catalogue curated by": "Catalogue fait par la communauté et géré par",
     "Everything submitted is reviewed before going live. Some shop links may be affiliate links.": "Tout ce qui est envoyé est vérifié avant publication. Certains liens de boutique peuvent être affiliés.",
     "Sections": "Sections",
-    "Page not found": "Page introuvable"
+    "Page not found": "Page introuvable",
+    "Which gun to buy": "Quelle réplique acheter",
+    "Your review in one sentence": "Ton avis en une phrase",
+    "E.g. shoots straight, but the mags are weak": "Ex. : tire droit, mais les chargeurs pèchent",
+    "Add more details (optional)": "Ajouter des détails (facultatif)",
+    "Loading…": "Chargement…",
+    "Couldn't load. Please try again in a while.": "Impossible de charger la page. Réessaie dans un moment.",
+    "Factory part": "Pièce d'origine",
+    "Duration": "Durée"
   },
   n: {"build":["montage","montages"],"community build":["montage de la communauté","montages de la communauté"],"rating":["avis","avis"],"vote":["vote","votes"],"result":["résultat","résultats"],"product":["produit","produits"],"video review":["test en vidéo","tests en vidéo"]},
   CAT: {
