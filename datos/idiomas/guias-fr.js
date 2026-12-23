@@ -1,5 +1,433 @@
-// Guías en francés. Mismos campos que `en` en datos/guias-mas.js.
+// Guías en francés. Mismos campos que `en` en datos/guias.js y datos/guias-mas.js.
 window.IDIOMAS.fr.guias = {
+ "airsoft-legal-espana-tarjeta-de-armas": {
+  "corto": "Ce que dit la loi espagnole, carte A ou B, et à partir de quel âge",
+  "titulo": "L'airsoft est-il légal en Espagne ? Carte et joules",
+  "h1": "L'airsoft est-il légal en Espagne ? Carte d'armes, âge et joules",
+  "desc": "L'airsoft est légal en Espagne. La limite de 3,5 joules, quand il faut la carte d'armes espagnole, carte A ou B, l'âge minimum et où la demander, avec sources.",
+  "lead": "Oui, l'airsoft est légal en Espagne. La réplique ne peut pas dépasser 3,5 joules et, pour la transporter et l'utiliser hors de chez toi, il te faut une carte d'armes de ta mairie. Les répliques à ressort relèvent de la carte B, les automatiques de la carte A.",
+  "s": [
+   [
+    "Ce guide ne parle que de l'Espagne",
+    "<p>Tout ce qui suit est la loi espagnole et ne vaut pas dans les autres pays. Pour le tien, ouvre les <a href=\"@normas/\">lois sur l'airsoft par pays</a>.</p>"
+   ],
+   [
+    "Les limites fixées par la loi",
+    "<p>L'Orden INT/2860/2012 espagnole définit ce qu'est une réplique d'airsoft. Elle doit remplir les trois conditions :</p><ul><li><b>Énergie :</b> 3,5 joules maximum à la bouche du canon.</li><li><b>Poids de la bille :</b> 0,45 gramme maximum.</li><li><b>Diamètre de la bille :</b> 8 millimètres maximum.</li></ul><p>C'est la limite légale. Chaque terrain fixe la sienne, presque toujours plus basse, et c'est elle qui compte le jour de la partie. Tu peux convertir tes FPS en joules avec la <a href=\"@guias/calculadora-fps-julios-airsoft/\">calculatrice</a>.</p>"
+   ],
+   [
+    "Carte A ou carte B",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\"></th><th scope=\"col\">Carte A</th><th scope=\"col\">Carte B</th></tr></thead><tbody><tr><th scope=\"row\">Catégorie</th><td>4.ª, 1</td><td>4.ª, 2</td></tr><tr><th scope=\"row\">Répliques</th><td>Automatiques, et celles à gaz semi-automatiques ou à répétition</td><td>À ressort, et celles à gaz à un coup</td></tr><tr><th scope=\"row\">Combien</th><td>Jusqu'à 6</td><td>Sans limite</td></tr><tr><th scope=\"row\">Validité</th><td>5 ans</td><td>Permanente</td></tr></tbody></table></div><p>La mairie peut réduire le nombre de répliques et la durée de validité. Regarde la catégorie inscrite sur les papiers de ta réplique : c'est elle qui compte.</p>"
+   ],
+   [
+    "Où la demander et quels papiers fournir",
+    "<p>Elle se demande à la mairie de la commune où tu habites, et c'est le maire qui l'accorde. Les papiers changent d'un endroit à l'autre, alors regarde d'abord le site de ta mairie. Deux exemples :</p><ul><li><b>Saragosse</b> ne donne pas plus de trois cartes par personne.</li><li><b>Almería</b>, d'après le guide administratif Papelea, demande une pièce d'identité, un extrait de casier judiciaire, un certificat médical et psychologique, la facture de la réplique et un document d'un armurier avec marque, modèle, numéro et catégorie.</li></ul><p>Garde toujours la facture et les papiers fournis avec la réplique.</p>"
+   ],
+   [
+    "Si tu joues dans une autre commune",
+    "<p>Le règlement espagnol sur les armes dit que la carte n'est valable que dans la commune qui la délivre, et Saragosse le confirme sur son site. Si tu joues ailleurs, demande au terrain ou à sa mairie ce qu'il te faut. Transporte la réplique déchargée, dans sa housse et avec la carte.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Faut-il une carte pour garder une réplique chez soi en Espagne ?",
+    "Le règlement exige la carte pour transporter et utiliser la réplique hors du domicile. La mairie de Saragosse explique que l'achat seul ne la rend pas obligatoire, mais que la transporter et l'utiliser dans une activité autorisée, si."
+   ],
+   [
+    "À quel âge peut-on avoir la carte d'airsoft espagnole ?",
+    "Pour la carte A, il faut avoir au moins 14 ans. Si tu es mineur, la mairie peut demander l'autorisation de tes parents ou tuteurs."
+   ],
+   [
+    "Combien de joules peut avoir une réplique d'airsoft en Espagne ?",
+    "3,5 joules maximum à la bouche du canon, avec des billes de 0,45 gramme au plus. Les terrains fixent en général des limites plus basses."
+   ]
+  ],
+  "nota": "C'est un résumé pour t'orienter, pas un conseil juridique. En cas de doute, c'est le BOE (le journal officiel espagnol) et ta mairie qui font foi."
+ },
+ "calculadora-fps-julios-airsoft": {
+  "corto": "Convertis les FPS en joules avec n'importe quel poids de bille",
+  "titulo": "Calculatrice FPS en joules pour l'airsoft (avec tableau)",
+  "h1": "Calculatrice de FPS en joules pour l'airsoft",
+  "desc": "Convertis les FPS de ta réplique en joules selon le poids de la bille et vois l'équivalent avec d'autres billes. Avec tableau et limite légale espagnole.",
+  "lead": "Entre les FPS du chrony et le poids de la bille utilisée pour la mesure. Pour référence, 350 FPS avec une bille de 0,20 g font 1,14 joule.",
+  "s": [
+   [
+    "Calcule tes joules",
+    "<form class=\"calc-fps\" id=\"calc-fps\"><label>FPS <input name=\"fps\" type=\"number\" inputmode=\"decimal\" min=\"50\" max=\"900\" value=\"350\"></label><label>Poids de la bille <select name=\"g\"><option value=\"0.12\">0,12 g</option><option value=\"0.2\" selected>0,20 g</option><option value=\"0.23\">0,23 g</option><option value=\"0.25\">0,25 g</option><option value=\"0.28\">0,28 g</option><option value=\"0.3\">0,30 g</option><option value=\"0.32\">0,32 g</option><option value=\"0.36\">0,36 g</option><option value=\"0.4\">0,40 g</option><option value=\"0.43\">0,43 g</option><option value=\"0.45\">0,45 g</option></select></label><output aria-live=\"polite\"><b>1,14 J</b></output></form>"
+   ],
+   [
+    "Tableau des FPS en joules",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">FPS</th><th scope=\"col\">0,20 g</th><th scope=\"col\">0,25 g</th><th scope=\"col\">0,28 g</th><th scope=\"col\">0,30 g</th><th scope=\"col\">0,36 g</th><th scope=\"col\">0,43 g</th></tr></thead><tbody><tr><th scope=\"row\">250</th><td>0,58 J</td><td>0,73 J</td><td>0,81 J</td><td>0,87 J</td><td>1,05 J</td><td>1,25 J</td></tr><tr><th scope=\"row\">280</th><td>0,73 J</td><td>0,91 J</td><td>1,02 J</td><td>1,09 J</td><td>1,31 J</td><td>1,57 J</td></tr><tr><th scope=\"row\">300</th><td>0,84 J</td><td>1,05 J</td><td>1,17 J</td><td>1,25 J</td><td>1,51 J</td><td>1,80 J</td></tr><tr><th scope=\"row\">330</th><td>1,01 J</td><td>1,26 J</td><td>1,42 J</td><td>1,52 J</td><td>1,82 J</td><td>2,18 J</td></tr><tr><th scope=\"row\">350</th><td>1,14 J</td><td>1,42 J</td><td>1,59 J</td><td>1,71 J</td><td>2,05 J</td><td>2,45 J</td></tr><tr><th scope=\"row\">370</th><td>1,27 J</td><td>1,59 J</td><td>1,78 J</td><td>1,91 J</td><td>2,29 J</td><td>2,73 J</td></tr><tr><th scope=\"row\">400</th><td>1,49 J</td><td>1,86 J</td><td>2,08 J</td><td>2,23 J</td><td>2,68 J</td><td>3,20 J</td></tr><tr><th scope=\"row\">450</th><td>1,88 J</td><td>2,35 J</td><td>2,63 J</td><td>2,82 J</td><td>3,39 J</td><td>4,04 J</td></tr><tr><th scope=\"row\">500</th><td>2,32 J</td><td>2,90 J</td><td>3,25 J</td><td>3,48 J</td><td>4,18 J</td><td>4,99 J</td></tr><tr><th scope=\"row\">550</th><td>2,81 J</td><td>3,51 J</td><td>3,93 J</td><td>4,22 J</td><td>5,06 J</td><td>6,04 J</td></tr></tbody></table></div><p>Cherche la ligne avec les FPS donnés par le chrony et la colonne de la bille que tu as utilisée.</p>"
+   ],
+   [
+    "Combien de FPS pour la même énergie avec une autre bille",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Joules</th><th scope=\"col\">0,20 g</th><th scope=\"col\">0,25 g</th><th scope=\"col\">0,28 g</th><th scope=\"col\">0,30 g</th><th scope=\"col\">0,36 g</th><th scope=\"col\">0,43 g</th></tr></thead><tbody><tr><th scope=\"row\">1,00 J</th><td>328</td><td>293</td><td>277</td><td>268</td><td>245</td><td>224</td></tr><tr><th scope=\"row\">1,14 J</th><td>350</td><td>313</td><td>296</td><td>286</td><td>261</td><td>239</td></tr><tr><th scope=\"row\">1,50 J</th><td>402</td><td>359</td><td>340</td><td>328</td><td>299</td><td>274</td></tr><tr><th scope=\"row\">2,00 J</th><td>464</td><td>415</td><td>392</td><td>379</td><td>346</td><td>316</td></tr><tr><th scope=\"row\">2,50 J</th><td>519</td><td>464</td><td>438</td><td>424</td><td>387</td><td>354</td></tr><tr><th scope=\"row\">3,50 J</th><td>614</td><td>549</td><td>519</td><td>501</td><td>457</td><td>419</td></tr></tbody></table></div><p>La ligne de 3,5 J est le maximum légal en Espagne. Les autres pays fixent d'autres chiffres : cherche le tien dans les <a href=\"@normas/\">lois sur l'airsoft par pays</a>. Les terrains autorisent en général moins.</p>"
+   ],
+   [
+    "Comment ça se calcule",
+    "<p>Joules = ½ × poids de la bille en kilos × vitesse en mètres par seconde au carré. Pour passer des FPS aux mètres par seconde, multiplie par 0,3048.</p><p>Avec des billes plus lourdes, certaines répliques donnent plus de joules qu'avec de la 0,20 g, parce qu'elles exploitent mieux l'air. On appelle ça le « joule creep ». Mesure toujours avec la bille avec laquelle tu vas jouer.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Combien de joules font 350 FPS ?",
+    "Avec une bille de 0,20 g, 350 FPS font 1,14 joule. Avec une bille de 0,25 g, les mêmes 350 FPS font 1,42 joule."
+   ],
+   [
+    "Combien de FPS fait 1 joule ?",
+    "Avec une bille de 0,20 g, 1 joule fait environ 328 FPS. Avec 0,25 g, c'est 293, et avec 0,28 g, 277."
+   ],
+   [
+    "Quelle est la limite légale en joules pour l'airsoft ?",
+    "Ça dépend du pays. En Espagne, c'est 3,5 joules, soit environ 614 FPS avec une bille de 0,20 g. La limite de ton terrain sera presque sûrement plus basse."
+   ]
+  ]
+ },
+ "que-peso-de-bolas-airsoft-usar": {
+  "corto": "0,20, 0,25, 0,28 ou plus lourd, selon ta puissance",
+  "titulo": "Quel poids de billes airsoft : 0,20, 0,25 ou 0,28",
+  "h1": "Quel poids de billes d'airsoft utiliser ?",
+  "desc": "Tableau pour choisir des billes d'airsoft de 0,20, 0,25, 0,28 g ou plus selon les FPS et joules de ta réplique, et ce qui change quand tu montes en poids.",
+  "lead": "Pour la plupart des répliques électriques et des pistolets, commence avec de la 0,25 g. Si ta réplique dépasse 1 joule ou si tu joues dehors, essaie la 0,28 g. Les snipers utilisent 0,40 g et plus.",
+  "s": [
+   [
+    "Tableau des poids selon la puissance",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Bille</th><th scope=\"col\">FPS (avec 0,20 g)</th><th scope=\"col\">Joules</th></tr></thead><tbody><tr><th scope=\"row\">0,25 g</th><td>230–330</td><td>0,5–1,0</td></tr><tr><th scope=\"row\">0,28 g</th><td>330–400</td><td>1,0–1,5</td></tr><tr><th scope=\"row\">0,30 g</th><td>360–400</td><td>1,2–1,5</td></tr><tr><th scope=\"row\">0,36 g</th><td>400–470</td><td>1,5–2,0</td></tr><tr><th scope=\"row\">0,40 g</th><td>430–520</td><td>1,7–2,5</td></tr><tr><th scope=\"row\">0,43 g</th><td>450–520</td><td>1,9–2,5</td></tr><tr><th scope=\"row\">0,46 g*</th><td>490–700</td><td>2,2–4,5</td></tr></tbody></table></div><p>Ce sont les plages données par Novritsch, à titre indicatif. *En Espagne, la bille ne peut pas peser plus de 0,45 g ni la réplique dépasser 3,5 joules, donc cette dernière ligne n'y est pas permise. Vérifie la limite dans <a href=\"@normas/\">ton pays</a>.</p>"
+   ],
+   [
+    "Ce qui change avec une bille plus lourde",
+    "<ul><li><b>Plus lourde :</b> elle vole plus stable, le vent la dévie moins et elle groupe mieux de loin. Elle met plus de temps à arriver.</li><li><b>Plus légère :</b> elle part plus vite, marche bien de près et coûte moins cher. De loin, elle dévie plus tôt.</li></ul><p>Si tu changes de poids, il faut <a href=\"@guias/como-regular-el-hop-up/\">régler le hop-up</a> à nouveau. Si ta réplique n'arrive pas à lever la bille, prends plus léger.</p>"
+   ],
+   [
+    "Avant d'acheter",
+    "<ul><li>Regarde quelles billes ton terrain autorise : beaucoup limitent le poids ou exigent du biodégradable.</li><li>Achète un petit sachet de deux poids et essaie-les dans ta réplique.</li><li>N'utilise pas de billes ramassées par terre : elles peuvent bloquer ou casser la réplique.</li></ul><p>Voici les <a href=\"@c/bolas-gas-y-consumibles/\">billes et consommables du catalogue</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Des billes de 0,20 ou de 0,25 g ?",
+    "0,25 g pour presque tout : elle résiste mieux au vent et groupe mieux. Garde la 0,20 g pour l'intérieur, les répliques faibles et le chrony."
+   ],
+   [
+    "Quelles billes utiliser dans un pistolet à gaz ?",
+    "La 0,25 g convient à la plupart. S'il lève la bille facilement, essaie la 0,28 g."
+   ],
+   [
+    "Quelles billes utilise un sniper en airsoft ?",
+    "En général 0,40 ou 0,43 g. En Espagne, le maximum légal est de 0,45 g."
+   ]
+  ]
+ },
+ "bateria-airsoft-7-4-o-11-1-mosfet": {
+  "corto": "Laquelle va à ta réplique et à quoi sert un mosfet",
+  "titulo": "Batterie airsoft : 7,4 ou 11,1 V ? Quand mettre un mosfet",
+  "h1": "Batterie airsoft : 7,4 ou 11,1 V ? Faut-il un mosfet ?",
+  "desc": "Quelle batterie mettre dans ta réplique électrique : LiPo 7,4 V, LiPo 11,1 V ou NiMH. Ce qui use les pièces, le rôle du mosfet et la charge sans risque.",
+  "lead": "Si ta réplique est d'origine, mets une LiPo 7,4 V. Une 11,1 V donne plus de cadence et une détente plus rapide, mais use plus vite les pièces : ne l'utilise que si le fabricant l'autorise et que tu as un mosfet.",
+  "s": [
+   [
+    "Comparaison rapide",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\"></th><th scope=\"col\">NiMH 9.6 V</th><th scope=\"col\">LiPo 7.4 V</th><th scope=\"col\">LiPo 11.1 V</th></tr></thead><tbody><tr><th scope=\"row\">Réponse</th><td>Normale</td><td>Bonne</td><td>Très rapide</td></tr><tr><th scope=\"row\">Usure</th><td>Faible</td><td>Faible</td><td>Élevée</td></tr><tr><th scope=\"row\">Mosfet</th><td>Pas nécessaire</td><td>Recommandé</td><td>Oui</td></tr><tr><th scope=\"row\">Entretien</th><td>Peu</td><td>Chargeur LiPo</td><td>Chargeur LiPo</td></tr><tr><th scope=\"row\">Pour qui</th><td>Ceux qui veulent du simple</td><td>Presque tout le monde</td><td>Répliques prévues pour</td></tr></tbody></table></div>"
+   ],
+   [
+    "Ce que fait un mosfet",
+    "<p>Sans mosfet, tout le courant du moteur passe par les contacts de la détente. À haute tension, ils font des étincelles, brûlent, et un jour la réplique ne tire plus. Avec un mosfet, seul un petit signal passe par la détente et le courant va directement au moteur.</p><p>Il ne renforce <b>pas</b> la gearbox. Même avec un mosfet, une 11,1 V reste dure pour le pignon, les engrenages et le piston.</p>"
+   ],
+   [
+    "À vérifier avant d'acheter",
+    "<ol><li><b>Qu'elle rentre.</b> Mesure l'espace : c'est l'erreur la plus courante.</li><li><b>Le connecteur.</b> Tamiya ou Deans (T). Il doit être le même que celui de ta réplique.</li><li><b>La tension</b> admise par le fabricant. « LiPo ready » ne veut pas dire qu'elle supporte 11,1 V.</li><li><b>Les mAh</b> indiquent combien de temps elle dure. Ils ne disent rien de la puissance.</li></ol><p>Regarde les <a href=\"@c/baterias-y-cargadores-de-bateria/\">batteries du catalogue</a> et les <a href=\"@c/piezas-internas/\">pièces internes</a>.</p>"
+   ],
+   [
+    "La charger sans risque",
+    "<ul><li>Utilise toujours un chargeur LiPo avec équilibreur et branche la petite prise.</li><li>Ne la laisse pas charger sans surveillance.</li><li>Si elle est gonflée ou enfoncée, ne l'utilise pas.</li><li>Débranche-la de la réplique quand tu as fini.</li><li>Si tu ne joues pas pendant des semaines, range-la à moitié chargée, avec le mode « storage » du chargeur.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Puis-je mettre une 11,1 V dans une réplique d'origine ?",
+    "Seulement si le fabricant dit qu'elle la supporte. Sinon, prends une 7,4 V : elle marche bien et use beaucoup moins les pièces."
+   ],
+   [
+    "Qu'est-ce qu'un mosfet en airsoft ?",
+    "Une carte qui retire le courant fort des contacts de la détente et l'envoie directement au moteur. Elle les protège et améliore la réponse."
+   ],
+   [
+    "LiPo ou NiMH, laquelle est la meilleure ?",
+    "Une LiPo 7,4 V répond mieux et prend moins de place. La NiMH pardonne plus de négligences. Pour débuter, les deux conviennent."
+   ]
+  ]
+ },
+ "como-regular-el-hop-up": {
+  "corto": "Ce que c'est et comment le régler en cinq minutes",
+  "titulo": "Hop-up airsoft : ce que c'est et comment le régler",
+  "h1": "Hop-up : ce que c'est et comment le régler",
+  "desc": "Le hop-up fait tourner la bille pour qu'elle aille plus loin. Comment le régler pas à pas, que faire si la bille monte ou tombe, et quoi changer sinon.",
+  "lead": "Le hop-up est un joint qui frotte la bille et la fait tourner vers l'arrière pour qu'elle vole plus droit et plus loin. Il est bien réglé quand la bille vole à plat et ne monte qu'un peu à la fin, juste avant de tomber.",
+  "s": [
+   [
+    "Comment le régler, pas à pas",
+    "<ol><li>Mets tes lunettes et trouve un endroit sûr avec au moins 30 ou 40 mètres dégagés.</li><li>Charge la bille avec laquelle tu vas jouer. Si tu changes de poids, il faut recommencer.</li><li>Enlève tout le hop-up. La bille tombera vite.</li><li>Monte petit à petit et tire plusieurs fois en semi après chaque cran.</li><li>Quand la bille commence à trop monter, reviens d'un cran.</li><li>Arrête quand elle vole à plat et ne monte qu'un peu à la fin.</li></ol>"
+   ],
+   [
+    "Ce que tes tirs te disent",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Ce que tu vois</th><th scope=\"col\">Ce qui ne va pas</th><th scope=\"col\">Quoi faire</th></tr></thead><tbody><tr><th scope=\"row\">La bille tombe tout de suite</th><td>Pas assez de hop-up</td><td>Monte d'un cran</td></tr><tr><th scope=\"row\">La bille part vers le ciel</th><td>Trop de hop-up</td><td>Descends d'un cran</td></tr><tr><th scope=\"row\">Certaines montent, d'autres tombent</th><td>Joint sale ou usé, ou mauvaises billes</td><td>Nettoie le canon et essaie d'autres billes</td></tr><tr><th scope=\"row\">Même au maximum, elle ne se lève pas</th><td>Bille trop lourde</td><td>Prends plus léger ou change le joint</td></tr><tr><th scope=\"row\">Elle part toujours du même côté</th><td>Joint tourné ou mal monté</td><td>Démonte et remets-le en place</td></tr></tbody></table></div>"
+   ],
+   [
+    "Où se trouve la molette",
+    "<p>Sur la plupart des M4 électriques, derrière la fenêtre d'éjection : tire le levier d'armement et tu la verras. Sur beaucoup de pistolets, il faut reculer ou enlever la culasse. Sur d'autres, comme le <a href=\"@p/novritsch-ssp28/\">SSP28</a>, ça se règle par le dessus avec une clé. Si tu ne la trouves pas, regarde le manuel.</p>"
+   ],
+   [
+    "Si tu es au bout du réglage",
+    "<p>Les premières choses à changer sont le joint et le nub, qui ne coûtent pas cher. Avant de commander, vérifie qu'ils vont sur ta réplique : voici les <a href=\"@c/hop-up-y-canones-internos/\">joints et canons du catalogue</a>. Un doute sur la bille ? Regarde <a href=\"@guias/que-peso-de-bolas-airsoft-usar/\">quel poids utiliser</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Qu'est-ce que le hop-up en airsoft ?",
+    "Un joint dans la réplique qui frotte le dessus de la bille et la fait tourner vers l'arrière. Cette rotation la garde plus longtemps en l'air."
+   ],
+   [
+    "Tous les combien faut-il régler le hop-up ?",
+    "Chaque fois que tu changes de poids de bille. Vérifie-le aussi en début de partie, parce que le froid et la chaleur le font bouger."
+   ],
+   [
+    "Le hop-up donne-t-il plus de puissance ?",
+    "Non. Il donne plus de portée utile, parce que la bille met plus de temps à tomber, mais elle ne sort pas plus fort."
+   ]
+  ]
+ },
+ "que-replica-de-airsoft-comprar-para-empezar": {
+  "corto": "Électrique, gaz, ressort ou HPA, et quoi acheter d'abord",
+  "titulo": "Quelle réplique airsoft pour débuter : AEG, gaz ou HPA",
+  "h1": "Quelle réplique d'airsoft acheter pour débuter ?",
+  "desc": "Les différences entre répliques électriques (AEG), à gaz (GBB), à ressort et HPA, laquelle prendre pour débuter et ce qu'il te faut pour ta première partie.",
+  "lead": "Pour débuter, on te conseille une électrique (AEG) : elle marche sur batterie, ne dépend ni du gaz ni de la météo et coûte peu à l'usage. Avant d'acheter quoi que ce soit, loue sur un terrain et essaie une partie.",
+  "s": [
+   [
+    "AEG, GBB, ressort ou HPA",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Type</th><th scope=\"col\">Fonctionnement</th><th scope=\"col\">Points forts</th><th scope=\"col\">Points faibles</th></tr></thead><tbody><tr><th scope=\"row\">AEG</th><td>Batterie et moteur</td><td>Facile, pas chère à l'usage, beaucoup de billes</td><td>Peu de recul</td></tr><tr><th scope=\"row\">GBB</th><td>Gaz, avec recul</td><td>La plus réaliste</td><td>N'aime pas le froid, chargeurs chers</td></tr><tr><th scope=\"row\">Ressort</th><td>S'arme à la main</td><td>Simple et fiable</td><td>Un tir à la fois</td></tr><tr><th scope=\"row\">HPA</th><td>Air d'une bouteille</td><td>Très régulière</td><td>Chère et avec un tuyau</td></tr></tbody></table></div><p>Tu peux les voir par type : <a href=\"@c/fusiles-de-asalto/aeg/\">fusils électriques</a>, <a href=\"@c/fusiles-de-asalto/gbb/\">fusils à gaz</a>, <a href=\"@c/pistolas/\">pistolets</a> et <a href=\"@c/dmr-y-francotirador/\">fusils de sniper</a>.</p>"
+   ],
+   [
+    "Dans quoi dépenser d'abord",
+    "<ol><li><b>La protection.</b> Des lunettes ou un masque faits pour l'airsoft, qui encaissent les impacts. Ne fais pas d'économies là-dessus. Regarde les <a href=\"@c/gafas-y-mascaras/\">lunettes et masques</a>.</li><li><b>Des chaussures</b> qui tiennent la cheville.</li><li><b>La réplique.</b></li><li><b>Deux ou trois chargeurs de plus,</b> avant une réplique plus chère.</li><li><b>Une batterie et un bon chargeur.</b> On t'explique <a href=\"@guias/bateria-airsoft-7-4-o-11-1-mosfet/\">quelle batterie choisir</a>.</li></ol>"
+   ],
+   [
+    "Comment choisir le modèle",
+    "<ul><li><b>Où joues-tu ?</b> En intérieur, quelque chose de court. En forêt, un fusil normal.</li><li><b>Y a-t-il des pièces ?</b> Celles de M4 et d'AK se trouvent partout. Regarde les <a href=\"@compatibles/m4-aeg/\">pièces compatibles avec une M4</a>.</li><li><b>Qu'est-ce qui tombe en panne ?</b> Lis les problèmes avant de payer dans <a href=\"@merece-la-pena/\">Ça vaut le coup ?</a></li></ul><p>Ne commence pas comme sniper : c'est le rôle qui frustre le plus de monde. Tu veux qu'on te propose trois modèles ? Fais le <a href=\"@tu-replica/\">test de sept questions</a>.</p>"
+   ],
+   [
+    "Les papiers",
+    "<p>Chaque pays a ses règles d'âge, de puissance et de permis : regarde le tien dans les <a href=\"@normas/\">lois sur l'airsoft par pays</a>. En Espagne, il faut une carte de ta mairie pour transporter et utiliser la réplique hors de chez toi, et tout est dans <a href=\"@guias/airsoft-legal-espana-tarjeta-de-armas/\">la loi sur l'airsoft en Espagne</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "AEG ou GBB pour débuter ?",
+    "Une AEG. Elle est plus facile à utiliser, les chargeurs coûtent moins cher et elle marche aussi bien en hiver. La GBB est plus amusante à tirer, mais demande plus d'argent et de soin."
+   ],
+   [
+    "Que faut-il pour jouer ma première partie ?",
+    "Des lunettes ou un masque d'airsoft, des vêtements longs et de bonnes chaussures. Beaucoup de terrains te loueront la réplique."
+   ],
+   [
+    "J'achète d'abord le pistolet ou le fusil ?",
+    "Le fusil. Tu peux jouer toute la partie avec, et le pistolet est un plus."
+   ]
+  ],
+  "nota": "Les recommandations de ce guide sont notre opinion."
+ },
+ "gafas-airsoft-antivaho": {
+  "corto": "Quel marquage chercher et comment éviter la buée",
+  "titulo": "Lunettes airsoft antibuée : lesquelles choisir et quelle norme",
+  "h1": "Lunettes d'airsoft sans buée : comment les choisir",
+  "desc": "Quelles lunettes d'airsoft s'embuent le moins : double écran, ventilateur ou grille. Ce que veulent dire EN 166 F, B et A, et que faire avec des lunettes de vue.",
+  "lead": "Cherche des lunettes fermées à double écran (thermique) avec un marquage EN 166 B. Si elles s'embuent quand même, c'est un ventilateur qui marche le mieux. Aucune n'est infaillible : ta transpiration et le masque que tu portes dessous comptent aussi.",
+  "s": [
+   [
+    "D'abord la protection : ce que veut dire EN 166",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Marque</th><th scope=\"col\">Vitesse du test</th><th scope=\"col\">Énergie</th><th scope=\"col\">Pour l'airsoft</th></tr></thead><tbody><tr><th scope=\"row\">F</th><td>45 m/s</td><td>0,87 J</td><td>Juste : en dessous de beaucoup de répliques</td></tr><tr><th scope=\"row\">B</th><td>120 m/s</td><td>6,2 J</td><td>Celle qu'on recommande</td></tr><tr><th scope=\"row\">A</th><td>190 m/s</td><td>15,5 J</td><td>Largement assez</td></tr></tbody></table></div><p>Le test se fait avec une bille d'acier de 6 mm et 0,86 gramme. La lettre est gravée sur l'écran ou la monture. S'il n'y a que « EN 166 », sans lettre, tu ne sais pas quel impact elle encaisse.</p><p>Autres bons signes : <b>Z87+</b> (avec le signe plus, car le test sans lui est moins exigeant), <b>MIL-PRF-32432</b> et <b>ASTM F2879</b>, conçue pour l'airsoft. Compare avec les joules de ton terrain dans la <a href=\"@guias/calculadora-fps-julios-airsoft/\">calculatrice</a>.</p>"
+   ],
+   [
+    "Quel type s'embue le moins",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Type</th><th scope=\"col\">Buée</th><th scope=\"col\">Inconvénient</th></tr></thead><tbody><tr><th scope=\"row\">Écran simple avec traitement antibuée</th><td>Tient un moment</td><td>Le traitement s'use et se raye si tu frottes mouillé</td></tr><tr><th scope=\"row\">Double écran (thermique)</th><td>Nettement mieux</td><td>Il faut de l'aération ; l'eau entre les écrans est difficile à enlever</td></tr><tr><th scope=\"row\">Avec ventilateur</th><td>Le plus efficace, selon plusieurs joueurs</td><td>Plus cher, et il faut des piles</td></tr><tr><th scope=\"row\">Grille</th><td>Pas de buée</td><td>On voit moins bien et des morceaux de bille peuvent entrer</td></tr><tr><th scope=\"row\">Masque intégral de paintball</th><td>Très peu</td><td>Encombrant, et difficile d'épauler la réplique</td></tr></tbody></table></div><p>Les joueurs ne sont pas d'accord sur la grille : certains la portent depuis des années sans souci, d'autres n'en voudraient jamais, parce qu'elle n'a en général aucune norme et qu'une bille peut éclater contre le métal. Nous, on recommande un écran.</p>"
+   ],
+   [
+    "Pourquoi elles s'embuent et que faire",
+    "<p>L'air chaud et humide de ton visage touche un écran plus froid et se condense. Dans l'ordre, du gratuit au plus cher :</p><ol><li><b>Regarde ton bas de masque.</b> Beaucoup renvoient le souffle vers le haut, droit dans les lunettes. Essaie-en un autre ou un tour de cou en tissu.</li><li><b>Couvre-toi moins.</b> Moins de sueur, moins de buée.</li><li><b>Bouge.</b> En marchant, l'air entre et elles se dégagent.</li><li><b>Lingettes antibuée.</b> Elles aident, même si avec beaucoup de sueur elles finissent par laisser l'écran flou.</li><li><b>Double écran.</b></li><li><b>Un ventilateur,</b> intégré ou ajouté.</li></ol><p>N'enlève jamais tes lunettes sur le terrain pour les nettoyer. Va en zone sûre.</p>"
+   ],
+   [
+    "Si tu portes des lunettes de vue",
+    "<ul><li><b>Insert correcteur :</b> une petite monture qui se met à l'intérieur. Il doit être celui de ton modèle, comme celui des <a href=\"@p/swisseye-f-tac-goggle-smoke-orange-clear/\">SwissEye F-Tac</a>.</li><li><b>Lunettes à porter par-dessus (OTG) :</b> vérifie qu'elles n'appuient pas sur les branches et ne touchent pas tes verres.</li><li><b>Lentilles :</b> le plus confortable si tu en portes déjà.</li></ul><p>Tes lunettes de tous les jours ne protègent pas : il te faut toujours quelque chose par-dessus.</p>"
+   ],
+   [
+    "Comment en prendre soin",
+    "<ul><li>Si elles sont mouillées, tamponne-les avec une microfibre. Ne frotte pas.</li><li>Pas d'alcool ni de solvants : ils rongent le traitement antibuée.</li><li>Ne les range pas humides dans un étui fermé.</li><li>Change-les si l'écran a une fissure ou une trace d'impact nette.</li></ul><p>Regarde toutes les <a href=\"@c/gafas-y-mascaras/\">lunettes et tous les masques du catalogue</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Quelles lunettes d'airsoft ne s'embuent pas ?",
+    "Aucune à 100 %. Celles à ventilateur s'embuent le moins, puis celles à double écran bien aérées. La grille ne s'embue pas, mais protège moins bien des morceaux de bille."
+   ],
+   [
+    "Les lunettes EN 166 F suffisent-elles pour l'airsoft ?",
+    "La F est testée à 0,87 joule, moins que ce que donnent beaucoup de répliques. Mieux vaut l'EN 166 B, testée à environ 6,2 joules."
+   ],
+   [
+    "Peut-on utiliser des lunettes de soleil ou de chantier ?",
+    "De soleil, non. De chantier, seulement si leur marquage d'impact est suffisant et qu'elles ferment bien sur les côtés. Des ricochets peuvent passer par les trous."
+   ],
+   [
+    "Peut-on jouer à l'airsoft avec des lunettes de vue ?",
+    "Oui, mais toujours avec une protection par-dessus ou un insert correcteur dans les lunettes d'airsoft."
+   ]
+  ],
+  "nota": "Recommander un écran EN 166 B est notre opinion. On n'a testé aucune de ces lunettes en laboratoire. Vérifie aussi quelle protection ton terrain exige."
+ },
+ "mejores-replicas-airsoft-calidad-precio": {
+  "corto": "Specna, Cyma ou G&G : quoi acheter à moins de 200 €",
+  "titulo": "Répliques airsoft : le meilleur rapport qualité-prix (- de 200 €)",
+  "h1": "Les répliques d'airsoft au meilleur rapport qualité-prix",
+  "desc": "Quelle réplique d'airsoft acheter à moins de 200 € : Specna Arms, Cyma ou G&G. Le bon et le moins bon de chacune selon les joueurs, avec les prix.",
+  "lead": "À moins de 200 €, les joueurs conseillent en général trois options : une M4 Specna Arms, une M4 G&G ou une AK métal Cyma. En pistolet, l'AAP-01. Choisis d'abord la forme qui te plaît, car les différences entre elles sont petites.",
+  "s": [
+   [
+    "Comparaison rapide",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Réplique</th><th scope=\"col\">Prix</th><th scope=\"col\">Point fort</th><th scope=\"col\">Point faible</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/cyma-cm513-m4/\">Cyma CM513 (M4)</a></th><td>99,90 €</td><td>La moins chère pour débuter</td><td>Les M4 de Cyma plaisent moins que ses AK</td></tr><tr><th scope=\"row\"><a href=\"@p/g-g-cm16-raider/\">G&amp;G CM16 Raider</a></th><td>141,71 €</td><td>Fabrication plus régulière</td><td>Hop-up ancien, qui peut bouger tout seul</td></tr><tr><th scope=\"row\"><a href=\"@p/specna-arms-sa-e01-edge/\">Specna Arms SA-E01 Edge</a></th><td>142,75 €</td><td>Beaucoup d'équipement pour le prix</td><td>Plaintes sur le contrôle qualité en 2021</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm047c-ak74-black-full-metal/\">Cyma CM047C (AK74)</a></th><td>163,90 €</td><td>En métal, avec une bonne réputation</td><td>Plus lourde qu'une M4 en plastique</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm032-m14/\">Cyma CM032 (M14)</a></th><td>181,90 €</td><td>Longue portée d'origine, selon deux propriétaires</td><td>Longue et lourde</td></tr><tr><th scope=\"row\"><a href=\"@p/action-army-aap-01-assassin/\">Action Army AAP-01</a></th><td>94,90 €</td><td>Le pistolet avec le plus de pièces</td><td>Le marteau s'use</td></tr></tbody></table></div><p class=\"s\">Prix d'AirsoftZone, une boutique avec laquelle on collabore, au 20 décembre 2026. Ils changent souvent : regarde celui du jour sur la fiche.</p>"
+   ],
+   [
+    "Specna Arms, Cyma ou G&G ?",
+    "<ul><li><b>Specna Arms.</b> Tu as plus pour le même argent. La gamme <a href=\"@p/specna-arms-sa-c02-core/\">Core</a> a un hop-up rotatif et un changement rapide de ressort, selon un joueur qui en a démonté. Le reproche le plus fréquent : certaines sortent mieux finies que d'autres.</li><li><b>Cyma.</b> Les AK métal (les CM.04x) sont ce qu'on conseille le plus de la marque. Elle a beaucoup progressé ces dernières années.</li><li><b>G&amp;G.</b> Ses M4 ont la réputation de bien sortir d'usine. En contrepartie, les CM16 de base ont un hop-up plus ancien et moins précis.</li></ul><p>Presque tout ce qu'on a lu vient de forums britanniques entre 2021 et 2025. Ce sont des avis de joueurs ; on n'a pas testé les répliques nous-mêmes.</p>"
+   ],
+   [
+    "Ce que tu vas vraiment dépenser",
+    "<p>Le prix de la réplique n'est pas le total. Compte aussi :</p><ul><li><b>Des lunettes ou un masque.</b> En premier. Regarde <a href=\"@guias/gafas-airsoft-antivaho/\">comment les choisir</a>.</li><li><b>Une batterie et un chargeur LiPo.</b> N'économise pas sur le chargeur : les moins chers peuvent ne pas récupérer une batterie très déchargée. On t'aide avec <a href=\"@guias/bateria-airsoft-7-4-o-11-1-mosfet/\">la batterie</a>.</li><li><b>Un ou deux chargeurs de plus.</b></li><li><b>Des billes</b> de 0,25 g ou plus.</li></ul>"
+   ],
+   [
+    "Choisir entre deux répliques proches",
+    "<ol><li><b>Prends celle qui te plaît.</b> C'est celle que tu sortiras vraiment.</li><li><b>Regarde les chargeurs.</b> Ceux de M4 et d'AK sont partout.</li><li><b>Regarde les pièces</b> dans <a href=\"@compatibles/m4-aeg/\">compatibles avec une M4</a>.</li><li><b>Lis les problèmes</b> dans <a href=\"@merece-la-pena/\">Ça vaut le coup ?</a></li><li><b>Pense à l'occasion.</b> Demande à la voir tirer et à voir les papiers.</li></ol><p>Tu hésites encore ? Le <a href=\"@tu-replica/\">test de sept questions</a> te donne trois modèles.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Quelle est la réplique d'airsoft au meilleur rapport qualité-prix ?",
+    "Pour la plupart, une M4 électrique de Specna Arms ou G&G, ou une AK métal de Cyma. Les trois se trouvent à moins de 200 euros."
+   ],
+   [
+    "Specna Arms est-elle une bonne marque ?",
+    "Pour son prix, oui : les joueurs soulignent tout ce qui est fourni d'origine. La critique la plus répétée est que la qualité varie un peu d'un exemplaire à l'autre."
+   ],
+   [
+    "Cyma est-elle une bonne marque ?",
+    "Ses AK métal ont très bonne réputation pour leur prix. Les avis sur ses M4 sont plus partagés, même si les modèles récents ont progressé."
+   ],
+   [
+    "Quel est le pistolet d'airsoft au meilleur rapport qualité-prix ?",
+    "L'Action Army AAP-01 est l'un des plus conseillés : il coûte environ 95 euros et a énormément de pièces. Attends-toi à changer le marteau tôt ou tard."
+   ]
+  ],
+  "nota": "La sélection est la nôtre, d'après ce que disent les joueurs dans les sources. On n'a pas essayé tous ces modèles. AirsoftZone est une boutique partenaire et certains liens de boutique peuvent être affiliés, mais on a choisi les répliques nous-mêmes."
+ },
+ "francotirador-airsoft-barato": {
+  "corto": "Quoi acheter, quoi changer et ce que ça coûte vraiment",
+  "titulo": "Sniper airsoft pas cher : lequel acheter et améliorer",
+  "h1": "Sniper airsoft pas cher : lequel acheter",
+  "desc": "Le meilleur sniper airsoft pas cher pour débuter : Cyma CM.701, T11 ou TAC-41. Quoi changer d'abord, ce que ça coûte vraiment et combien de FPS il faut.",
+  "lead": "Pour essayer sans trop dépenser, prends le Cyma CM.701 : il est autour de 120 € et accepte beaucoup de pièces de VSR-10. Mais un fusil pas cher d'origine porte à peine plus loin qu'une bonne électrique. C'est le hop-up et la bille lourde qui font la différence, bien plus que les FPS.",
+  "s": [
+   [
+    "Quoi acheter selon ton budget",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Réplique</th><th scope=\"col\">Prix</th><th scope=\"col\">Pour qui</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/cyma-cm701-vsr-10-bolt-action-sniper-rifle/\">Cyma CM.701</a></th><td>119,90 €</td><td>Voir si ça te plaît et l'améliorer petit à petit</td></tr><tr><th scope=\"row\"><a href=\"@p/action-army-aac-t11-short-bolt-action-sniper-rifle/\">Action Army T11 court</a></th><td>209,90 €</td><td>Dépenser un peu plus et avoir d'origine la détente à 90 degrés</td></tr><tr><th scope=\"row\"><a href=\"@p/novritsch-ssg10-a3/\">Novritsch SSG10 A3</a></th><td>Voir la fiche</td><td>Jouer sans presque rien toucher</td></tr><tr><th scope=\"row\"><a href=\"@p/silverback-tac-41/\">Silverback TAC-41</a></th><td>Voir la fiche</td><td>Ceux qui savent déjà que c'est leur truc</td></tr></tbody></table></div><p class=\"s\">Prix d'AirsoftZone, une boutique avec laquelle on collabore, au 20 décembre 2026.</p><p>Sur les forums, on conseille aussi beaucoup le JG BAR-10. Il accepte les pièces de VSR-10 et son cylindre tient bien. Les Well MB-03 sont bon marché, mais plusieurs pièces sont propres à la marque et compliquent les améliorations.</p>"
+   ],
+   [
+    "Pourquoi le VSR-10",
+    "<p>C'est le système avec le plus de pièces. Si tu commences avec un compatible, les pièces que tu achètes te servent encore si tu changes de fusil. « Compatible » ne l'est pas toujours à 100 %, alors vérifie chaque pièce avec ton modèle exact.</p><p>L'original est le <a href=\"@p/tokyo-marui-vsr-10-pro-sniper/\">Tokyo Marui VSR-10</a>, très bien ajusté et peu puissant d'origine.</p>"
+   ],
+   [
+    "Quoi changer, et dans quel ordre",
+    "<ol><li><b>Des billes lourdes.</b> 0,40 g ou plus, jusqu'à la limite de ton pays (0,45 g en Espagne). C'est le changement le moins cher.</li><li><b>Le joint hop-up</b> (à partir de 5 € environ), en prenant le temps de le régler. Regarde <a href=\"@guias/como-regular-el-hop-up/\">comment faire</a>.</li><li><b>La chambre hop-up</b> (de 27 à 60 €). C'est elle qui lève la bille lourde toujours de la même façon.</li><li><b>Le canon interne</b> et des entretoises pour qu'il ne bouge pas.</li><li><b>Ressort, piston et détente.</b> En dernier, et ensemble : avec un ressort fort, les pièces d'origine souffrent. Pour le CM.701, il y a un <a href=\"@p/cyma-cm701-upgrade-piston-spring-spring-guide-kit/\">kit ressort, piston et guide</a> (34,90 €).</li></ol><p>Tout est dans <a href=\"@c/hop-up-y-canones-internos/\">hop-up et canons</a> et <a href=\"@c/piezas-internas/\">pièces internes</a>.</p>"
+   ],
+   [
+    "Combien de FPS me faut-il ?",
+    "<p>Moins que tu ne crois. Un joueur avec deux fusils très travaillés le résume ainsi : c'est le hop-up qui commande, les FPS ne changent presque rien. Mesure en joules et avec la bille avec laquelle tu joues.</p><p>La loi fixe un maximum (3,5 joules en Espagne ; regarde <a href=\"@normas/\">celui de ton pays</a>), mais le terrain fixe le sien et demande en général une <b>distance minimale d'engagement</b>. Demande avant d'acheter un ressort, et utilise la <a href=\"@guias/calculadora-fps-julios-airsoft/\">calculatrice</a>.</p>"
+   ],
+   [
+    "À savoir avant de commencer",
+    "<ul><li><b>Il te faut un pistolet</b> pour quand ils sont près.</li><li><b>La lunette est vendue à part</b> sur beaucoup de modèles.</li><li><b>Il y a des jours à trois tirs.</b> C'est plus de la patience et du camouflage que de l'adresse.</li><li><b>L'améliorer coûte plus cher que le fusil.</b> Si tu veux seulement tirer loin, une électrique bien réglée s'en approche et tire beaucoup plus.</li></ul><p>En Espagne, un fusil à ressort est de catégorie 4.ª, 2, donc il relève de la <a href=\"@guias/airsoft-legal-espana-tarjeta-de-armas/\">carte B</a>.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Quel est le meilleur sniper airsoft pas cher ?",
+    "Pour débuter, le Cyma CM.701 : il est autour de 120 euros et accepte beaucoup de pièces de VSR-10. Si tu peux mettre environ 210 euros, regarde l'Action Army T11."
+   ],
+   [
+    "Quelle est la portée d'un sniper airsoft ?",
+    "Ça dépend surtout du hop-up et de la bille. Un joueur avec un VSR très amélioré et des billes de 0,48 g parle d'environ 75 mètres efficaces. Cette bille n'est pas légale en Espagne, et un fusil pas cher d'origine reste nettement en dessous."
+   ],
+   [
+    "Est-ce une bonne idée de débuter l'airsoft comme sniper ?",
+    "On ne le conseille pas. C'est frustrant au début et les améliorations coûtent cher. Commence plutôt avec un fusil électrique."
+   ],
+   [
+    "Quelle carte faut-il pour un sniper airsoft en Espagne ?",
+    "S'il est à ressort, la carte B. C'est ta mairie qui la délivre."
+   ]
+  ],
+  "nota": "La sélection et l'ordre des améliorations sont notre opinion, d'après les sources. AirsoftZone est une boutique partenaire et certains liens de boutique peuvent être affiliés."
+ },
+ "mejoras-aap-01": {
+  "corto": "Quoi changer d'abord, avec pièces et prix",
+  "titulo": "Améliorer l'AAP-01 : quoi changer d'abord, avec les prix",
+  "h1": "Améliorer l'AAP-01 : quoi changer d'abord",
+  "desc": "Les meilleures améliorations de l'Action Army AAP-01 dans l'ordre : joint et hop-up, marteau acier, canon, short stroke et crosse. Avec pièces et prix.",
+  "lead": "Commence par le joint hop-up : c'est le changement le plus sensible pour le moins d'argent. Ensuite le marteau en acier, parce que celui d'origine s'use. Le reste dépend de ce que tu veux : précision, cadence ou carabine.",
+  "s": [
+   [
+    "Ordre conseillé",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Amélioration</th><th scope=\"col\">Pour quoi faire</th><th scope=\"col\">Prix</th></tr></thead><tbody><tr><th scope=\"row\">1. Joint hop-up</th><td>Groupe mieux et lève des billes plus lourdes</td><td>À partir de 5 €</td></tr><tr><th scope=\"row\">2. <a href=\"@p/action-army-aap01-tm-g18c-cnc-steel-hammer/\">Marteau en acier</a></th><td>Pour ne pas tomber en panne</td><td>28,90 €</td></tr><tr><th scope=\"row\">3. <a href=\"@p/action-army-aap01-hop-up-chamber/\">Chambre hop-up</a></th><td>Réglage plus fin</td><td>44,90 €</td></tr><tr><th scope=\"row\">4. <a href=\"@p/tti-airsoft-6-03-129mm-inner-barrel-for-aap01/\">Canon 6.03 de 129 mm</a></th><td>Un peu plus de régularité</td><td>19,90 €</td></tr><tr><th scope=\"row\">5. <a href=\"@p/tti-airsoft-cnc-short-stroke-kit-for-aap01/\">Kit short stroke</a></th><td>Plus de cadence et moins de gaz par tir</td><td>12,90 €</td></tr></tbody></table></div><p class=\"s\">Prix d'AirsoftZone, une boutique avec laquelle on collabore, au 20 décembre 2026.</p><p>Change une chose, teste-la, puis passe à la suivante. Si tu en changes cinq d'un coup et que ça ne marche plus, tu ne sauras pas laquelle est en cause.</p>"
+   ],
+   [
+    "Si tu veux de la précision",
+    "<p>Un joint neuf et une chambre hop-up. Le réglage d'origine est pénible parce qu'il faut démonter pour y accéder. Les chambres <b>TDC</b> se règlent par le dessus, comme celle de <a href=\"@p/tti-airsoft-aap01-aap01c-one-piece-full-cnc-tdc-hop-up-unit/\">TTI pour AAP-01 et AAP-01C</a> (58,90 €).</p><p>Garde le canon pour plus tard : sans un bon hop-up, tu le sentiras à peine.</p>"
+   ],
+   [
+    "Si tu veux qu'il dure",
+    "<p>Le marteau d'origine est le point faible, surtout si tu tires en rafale. Tu peux attendre qu'il lâche ou le changer avant. Regarde aussi le <a href=\"@p/tti-airsoft-aap01-tm-g18c-stainless-steel-hammer-set/\">jeu complet en acier inoxydable</a> (44,90 €). Mets de la graisse sur les pièces métalliques qui frottent et du silicone sur les joints.</p>"
+   ],
+   [
+    "Si tu veux de la cadence",
+    "<p>Le short stroke raccourcit la course de la culasse. Il va en général avec un ressort de rappel plus fort. Si tu exagères, le pistolet peut ne plus rester ouvert à la fin des billes et mal alimenter.</p><p>Avant de l'augmenter, pense qu'en rafale tu vides le chargeur en un instant, et demande si ton terrain l'autorise.</p>"
+   ],
+   [
+    "Si tu veux une carabine",
+    "<ul><li><a href=\"@p/action-army-aap01-folding-stock/\">Crosse pliante</a> (41,90 €) : ce qui aide le plus à viser.</li><li><a href=\"@p/tti-airsoft-ar-stock-adapter-for-aap01/\">Adaptateur pour crosse AR</a> (69,90 €).</li><li><a href=\"@p/tti-airsoft-pcc-kit-for-aap01/\">Kit PCC</a> complet (196,90 €) : plus que le pistolet, réfléchis bien.</li></ul><p>La liste complète des pièces confirmées est sur <a href=\"@p/action-army-aap-01-assassin/\">la fiche de l'AAP-01</a>.</p>"
+   ],
+   [
+    "AAP-01 ou AAP-01C ?",
+    "<p>Certaines pièces ne vont pas sur les deux. Les kits de corps Black Mamba, par exemple, sont réservés à l'AAP-01. Vérifie toujours que ton modèle est indiqué.</p><p>Les deux prennent des chargeurs de Glock à gaz au standard Tokyo Marui. Ceux des Glock GHK ne vont pas.</p>"
+   ]
+  ],
+  "faq": [
+   [
+    "Que faut-il changer en premier sur l'AAP-01 ?",
+    "Le joint hop-up. Il coûte environ 5 euros et c'est ce qui améliore le plus le groupement. Ensuite, le marteau en acier."
+   ],
+   [
+    "Quels chargeurs utilise l'AAP-01 ?",
+    "Des chargeurs de Glock à gaz au standard Tokyo Marui. Ceux des Glock GHK ne marchent pas."
+   ],
+   [
+    "Est-ce que ça vaut le coup d'améliorer l'AAP-01 ?",
+    "Le joint et le marteau, oui. Si tu comptes dépenser plus que le prix du pistolet, demande-toi si une autre réplique n'est pas un meilleur choix."
+   ],
+   [
+    "Quelle carte d'armes faut-il pour l'AAP-01 en Espagne ?",
+    "Il tire en automatique, donc en Espagne il est en catégorie 4.ª, 1, soit la carte A. Vérifie-le sur les papiers du tien."
+   ]
+  ],
+  "nota": "Les compatibilités sont celles indiquées par les boutiques ; on n'a pas monté toutes ces pièces. L'ordre est notre opinion. AirsoftZone est une boutique partenaire et certains liens de boutique peuvent être affiliés."
+ },
  "primera-partida-airsoft": {
   "corto": "Quoi emporter, ce qu'on va te demander et comment se passe la journée",
   "titulo": "Ta première partie d'airsoft : quoi emporter et à quoi t'attendre",

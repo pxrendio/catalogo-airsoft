@@ -133,8 +133,10 @@ function escribir(rel, contenido) {
   // Todos los idiomas se preparan antes de escribir: cada página necesita saber en cuáles existe.
   // Las fichas de tienda sin contenido (noindex) solo tienen página en español: en los demás idiomas las pinta su 404.html en el
   // navegador. Sin esto, 7 idiomas × 7.500 fichas no caben en los 20.000 archivos de Cloudflare Pages.
+  // Las que enlaza una guía sí tienen página en todos los idiomas, para que la guía no lleve a una dirección que responde 404.
+  const enGuias = new Set(JSON.stringify(ctx.window.GUIAS).match(/(?<=@p\/)[a-z0-9-]+/g));
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remoto);
-    return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" || !r.startsWith("p/") || M.conContenido(M.datos.porId[r.split("/")[1]])) }; });
+    return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" || !r.startsWith("p/") || enGuias.has(r.split("/")[1]) || M.conContenido(M.datos.porId[r.split("/")[1]])) }; });
   const N = webs[0].N, rutas = webs[0].rutas, tiene = webs.map((w) => [w.idioma, new Set(w.rutas)]), hayEn = (r) => tiene.filter((x) => x[1].has(r)).map((x) => x[0]);
   const indices = { "guias/": hayEn("guias/"), "normas/": hayEn("normas/"), "donde-jugar/": hayEn("donde-jugar/") }, enSitemap = [];
   for (const w of webs) for (const r of w.rutas) {

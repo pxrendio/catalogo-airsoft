@@ -2,7 +2,6 @@
 //  MÁS GUÍAS, en español e inglés. Mismo formato que datos/guias.js, y además:
 //  tema: grupo en el índice (TEMAS_GUIA en nucleo.js)
 //  en: { titulo, h1, desc, corto, lead, s, faq, nota } con la versión inglesa (las fuentes «f» se comparten)
-//  En la versión inglesa solo se enlazan guías que existan en inglés (las de este archivo).
 // ===================================================================
 (function () {
   const REGL = "https://www.boe.es/buscar/act.php?id=BOE-A-1993-6202", ORDEN = "https://www.boe.es/buscar/act.php?id=BOE-A-2013-153", f = "2026-12-23";
