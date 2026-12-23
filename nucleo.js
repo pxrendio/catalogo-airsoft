@@ -887,7 +887,7 @@
       return { ruta: "guias/", indexar: true, titulo: L("Guías de airsoft: empezar, ley, mejoras y mantenimiento", "Airsoft guides: getting started, upgrades and care"),
         descripcion: L("Guías cortas de airsoft en español y con fuentes: primera partida, qué réplica comprar, tarjeta de armas, averías, mejoras, DMR, HPA y equipo.", "Short airsoft guides with sources: first game, maintenance, troubleshooting, upgrades, DMR, HPA, gas, optics and gear."),
         jsonld: [migasLd([[L("Guías", "Guides"), null]], "guias/"), { "@context": "https://schema.org", "@type": "ItemList", name: L("Guías de airsoft", "Airsoft guides"), itemListElement: Object.keys(GUIAS).map((s, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("guias/" + s + "/"), name: GUIAS[s].h1 })) }],
-        html: `${migas([[L("Guías", "Guides"), null]])}<header class="titular"><h1>${L("Guías de airsoft", "Airsoft guides")}</h1></header><p class="lead">${L("Respuestas cortas a lo que más se pregunta, con las fuentes enlazadas.", "Short answers to common questions, with linked sources.")}</p>${seccion(L("Normas por país", "Laws by country"), `<div class="lista guia"><a class="fila" href="${href("normas/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${L("Normas de airsoft por país", "Airsoft laws by country")}</span><span class="s">${L("Julios, edad, permisos y transporte, con la fuente oficial", "Joules, age, permits and transport, with official sources")}</span></span><span class="chev">›</span></a></div>`)}${TEMAS_GUIA.map(([t, ss]) => ((l) => l ? seccion(esc(t), l) : "")(listaGuias(ss))).join("")}` };
+        html: `${migas([[L("Guías", "Guides"), null]])}<header class="titular"><h1>${L("Guías de airsoft", "Airsoft guides")}</h1></header><p class="lead">${L("Respuestas cortas a lo que más se pregunta, con las fuentes enlazadas.", "Short answers to common questions, with linked sources.")}</p>${seccion(paisesCampos().length ? L("Campos y normas", "Fields and laws") : L("Normas por país", "Laws by country"), `<div class="lista guia"><a class="fila" href="${href("normas/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${L("Normas de airsoft por país", "Airsoft laws by country")}</span><span class="s">${L("Julios, edad, permisos y transporte, con la fuente oficial", "Joules, age, permits and transport, with official sources")}</span></span><span class="chev">›</span></a>${paisesCampos().length ? filaDonde("donde-jugar/", L("Dónde jugar a airsoft", "Where to play airsoft"), L("Campos por ciudad y por país", "Fields by city and country")) : ""}</div>`)}${TEMAS_GUIA.map(([t, ss]) => ((l) => l ? seccion(esc(t), l) : "")(listaGuias(ss))).join("")}` };
     }
     function pagGuia(s) {
       const g = GUIAS[s]; if (!g) return null;
@@ -955,9 +955,56 @@
           ${n.j ? seccion(L("Pasado a FPS", "In FPS"), tablaNorma(["", L("Julios", "Joules"), L("FPS con bola de 0,20 g", "FPS with a 0.20 g BB")], n.j.map(([t, j]) => `<tr><th scope="row">${esc(L(...t))}</th><td>${String(j).replace(".", IDI === "en" ? "." : ",")} J</td><td>${fpsDe020(j)}</td></tr>`)) + `<p>${L("Es la equivalencia por cálculo, para que te hagas una idea. El límite del campo donde juegues puede ser más bajo.", "That's the calculated equivalent, to give you an idea. The limit at the field where you play may be lower.")}</p>`) : ""}
           ${seccion(L("Fuentes", "Sources"), `<ol>${n.f.map((x, i) => `<li><a href="${esc(urlSegura(x[1]))}" target="_blank" rel="noopener">${esc(nf(i))}</a></li>`).join("")}</ol>`)}
           ${avisoNormas()}
+          ${CAMPOS[k] ? seccion(L("Dónde jugar", "Where to play"), listaPaisesCampos([k])) : ""}
           ${WEBS[k] ? seccion(L(`Webs de airsoft en ${pais}`, F`Airsoft websites in ${pais}`), websPais(WEBS[k])) : ""}
           ${vec.length ? seccion(L("Comparar con otros países", "Compare with other countries"), tablaPaises([k, ...vec]), [L("Ver todos", "See all"), "normas/"]) : ""}</article>
           ${((l) => l ? seccion(L("Guías relacionadas", "Related guides"), l) : "")(listaGuias([...(k === "es" ? [G_LEGAL] : []), G_LLEVAR, G_FPS]))}` };
+    }
+    // Dónde jugar (datos/campos.js): índice, una página por país y, en España, una por provincia. De momento solo en español e inglés
+    const CAMPOS = IDI === "es" || IDI === "en" ? raiz.CAMPOS || {} : {}, CAMPOS_ES = raiz.CAMPOS_ES || {}, CAMPOS_DIR = raiz.CAMPOS_DIR || {}, CAMPOS_FECHA = raiz.CAMPOS_FECHA || "";
+    const paisesCampos = () => Object.keys(CAMPOS).filter((k) => NORMAS[k]), rutaCampos = (k) => "donde-jugar/" + NORMAS[k].slug + "/";
+    const LUGAR_EN = raiz.CAMPOS_LUGAR_EN || {}, lugar = (t) => IDI !== "en" ? t : Object.keys(LUGAR_EN).reduce((x, k) => x.replace(k, LUGAR_EN[k]), t);
+    const TIPO_CAMPO = { c: "CQB", ci: L("CQB interior", "Indoor CQB"), b: L("Bosque", "Woodland"), a: L("Campo abierto", "Open ground"), f: L("Fortificado", "Fortified"), u: L("Urbano", "Urban"), i: L("Interior", "Indoor") };
+    const urlCampo = (f) => f[2][0] === "@" ? CAMPOS_DIR[f[2].slice(1)][1] : f[2];
+    const REDES_CAMPO = { "facebook.com": "Facebook", "instagram.com": "Instagram", "plairsoft.com": L("Ficha en Plairsoft", "Plairsoft page"), "spawnforge.fr": L("Ficha en SpawnForge", "SpawnForge page"), "airsoft.bio": L("Ficha en airsoft.bio", "airsoft.bio page") };
+    const textoCampo = (f) => { if (f[2][0] === "@") { const d = CAMPOS_DIR[f[2].slice(1)][0]; return L(`Lista de ${d}`, F`${d} list`); } return REDES_CAMPO[new URL(f[2]).hostname.replace("www.", "")] || L("Web", "Website"); };
+    const tablaCampos = (fs) => tablaNorma([L("Campo", "Field"), L("Dónde", "Where"), L("Enlace", "Link")], fs.map((f) => `<tr><th scope="row">${esc(f[0])}</th><td>${esc(lugar(f[1]))}${TIPO_CAMPO[f[3]] ? `<br><small class="s">${TIPO_CAMPO[f[3]]}</small>` : ""}</td><td><a href="${esc(urlSegura(urlCampo(f)))}" target="_blank" rel="noopener">${esc(textoCampo(f))}</a>${f[4] ? ` · <a href="https://plairsoft.com/campo/${esc(f[4])}" target="_blank" rel="noopener">${L("Partidas en diciembre", "December games")}</a>` : ""}</td></tr>`));
+    const notaCampos = () => `<p class="s">${L("Lista hecha con directorios de campos y, cuando la tienen, con la web de cada uno. No está completa. Consultado el", "Compiled from field directories and, where there is one, each field's own website. It isn't complete. Checked on")} <time datetime="${CAMPOS_FECHA}">${fechaLarga(CAMPOS_FECHA)}</time>.</p>`;
+    const antesDeIr = (k) => seccion(L("Antes de ir", "Before you go"), `<p>${L("Escribe al campo y confirma que hay partida ese día. Los horarios cambian, algunos solo abren con reserva y los hay que cierran sin borrar su web.", "Message the field and confirm there's a game that day. Opening times change, some only open if you've booked, and a few close down without taking their website offline.")}</p><p>${L("Pregunta también por la edad mínima, el límite de julios de tu tipo de réplica, el alquiler y si las bolas tienen que ser biodegradables. Cada campo lo decide por su cuenta.", "Ask about the minimum age, the joule limit for your type of gun, rentals and whether BBs have to be biodegradable. Each field sets its own rules.")}</p>${((l) => l ? `<div class="lista guia">${l}</div>` : "")((k && NORMAS[k] ? `<a class="fila" href="${href("normas/" + NORMAS[k].slug + "/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${esc(L(`Normas de airsoft en ${enPais(NORMAS[k])}`, F`Airsoft laws in ${enPais(NORMAS[k])}`))}</span><span class="s">${L("Julios, edad y transporte", "Joules, age and transport")}</span></span><span class="chev">›</span></a>` : "") + [G_PRIMERA, G_CUESTA, G_LLEVAR].filter((x) => GUIAS[x]).map(filaGuia).join(""))}`);
+    const ldCampos = (nombre, fs) => ({ "@context": "https://schema.org", "@type": "ItemList", name: nombre, numberOfItems: fs.length, itemListElement: fs.map((f, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "SportsActivityLocation", name: f[0], address: lugar(f[1]), ...(f[2][0] !== "@" ? { url: f[2] } : {}) } })) });
+    const camposDe = (k) => [...(k === "es" ? Object.values(CAMPOS_ES).flatMap((z) => z.f) : []), ...CAMPOS[k].f];
+    const filaDonde = (ruta, t, s) => `<a class="fila" href="${href(ruta)}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${esc(t)}</span><span class="s">${esc(s)}</span></span><span class="chev">›</span></a>`;
+    const nCampos = (n) => L(`${n} campos`, F`${n} fields`);
+    const listaCiudades = (menos) => `<div class="lista guia">${Object.entries(CAMPOS_ES).filter(([s]) => s !== menos).map(([s, z]) => filaDonde("donde-jugar/" + s + "/", lugar(z.nombre), nCampos(z.f.length))).join("")}</div>`;
+    const listaPaisesCampos = (ks) => `<div class="lista guia">${porNombre(ks).map((k) => filaDonde(rutaCampos(k), L(...NORMAS[k].nombre), nCampos(camposDe(k).length))).join("")}</div>`;
+    function pagDonde() {
+      const ks = paisesCampos(); if (!ks.length) return null;
+      const h1 = L("Dónde jugar a airsoft", "Where to play airsoft"), total = ks.reduce((n, k) => n + camposDe(k).length, 0);
+      const desc = L(`${total} campos de airsoft en ${ks.length} países, con enlace a cada uno. En España, por ciudad: Madrid, Barcelona, Valencia, Sevilla, Málaga y más.`, F`${total} airsoft fields in ${ks.length} countries, with a link to each one. Fields in Spain are listed by city, from Madrid to Málaga.`);
+      const otros = (raiz.CAMPOS_OTROS || []).filter((x) => NORMAS[x[0]]).sort((a, b) => L(...NORMAS[a[0]].nombre).localeCompare(L(...NORMAS[b[0]].nombre), LOC));
+      return { ruta: "donde-jugar/", indexar: true, titulo: L("Dónde jugar a airsoft: campos por ciudad y país", "Where to play airsoft: fields by city and country"), descripcion: desc,
+        jsonld: [organizacion(), migasLd([[h1, null]], "donde-jugar/"), { "@context": "https://schema.org", "@type": "ItemList", name: h1, itemListElement: [...Object.entries(CAMPOS_ES).map(([s, z]) => ["donde-jugar/" + s + "/", lugar(z.nombre)]), ...ks.map((k) => [rutaCampos(k), L(...NORMAS[k].nombre)])].map(([r, n], i) => ({ "@type": "ListItem", position: i + 1, url: absoluta(r), name: n })) }],
+        html: `${migas([[h1, null]])}<article class="guia-texto"><header class="titular"><h1>${h1}</h1></header><p class="lead">${L(`Hemos reunido ${total} campos de ${ks.length} países. Elige tu ciudad o tu país y verás dónde está cada uno y cómo escribirle.`, F`We've put together ${total} fields in ${ks.length} countries. Pick your city or country to see where each one is and how to contact it.`)}</p>
+          ${seccion(L("España, por ciudad", "Spain, by city"), listaCiudades(), [L("Toda España", "All of Spain"), rutaCampos("es")])}
+          ${[["europa", L("Europa", "Europe")], ["america", L("América", "The Americas")], ["resto", L("Oceanía", "Oceania")]].map(([r, t]) => seccion(t, listaPaisesCampos(ks.filter((k) => NORMAS[k].region === r)))).join("")}
+          ${seccion(L("Otros países", "Other countries"), `<p>${L("De estos no tenemos lista propia todavía. El enlace lleva a quien mejor los reúne.", "We don't have our own list for these yet. The link goes to the best source we found.")}</p><ul class="webs">${otros.map((x) => `<li><b>${esc(L(...NORMAS[x[0]].nombre))}: <a href="${esc(urlSegura(x[2]))}" target="_blank" rel="noopener">${esc(x[1])}</a></b><span>${esc(L(...x[3]))}</span></li>`).join("")}</ul>`)}
+          ${antesDeIr()}${notaCampos()}</article>` };
+    }
+    // Página de un país o de una provincia española: mismo esquema, cambian el texto y la lista
+    function pagDondeEn(s) {
+      const z = paisesCampos().length ? CAMPOS_ES[s] : null, k = z ? "es" : paisesCampos().find((x) => NORMAS[x].slug === s); if (!k) return null;
+      const n = NORMAS[k], c = CAMPOS[k], fs = z ? z.f : camposDe(k), sitio = z ? lugar(z.nombre) : enPais(n), ruta = "donde-jugar/" + s + "/", inicio = [L("Dónde jugar", "Where to play"), "donde-jugar/"];
+      const mig = z ? [inicio, [L(...n.nombre), rutaCampos("es")], [lugar(z.nombre), null]] : [inicio, [L(...n.nombre), null]], h1 = L(`Dónde jugar a airsoft en ${sitio}`, F`Where to play airsoft in ${sitio}`), lead = L(...(z || c).lead);
+      const cuerpo = z ? seccion(L("Los campos", "The fields"), tablaCampos(z.f) + `<p>${esc(L(...z.nota))}</p>`)
+        : k === "es" ? seccion(L("Por ciudad", "By city"), listaCiudades()) + seccion(L("En otras provincias", "In other provinces"), tablaCampos(c.f)) : seccion(L("Los campos", "The fields"), tablaCampos(c.f));
+      return { ruta, indexar: true, titulo: L(`Campos de airsoft en ${sitio}: dónde jugar`, F`Airsoft fields in ${sitio}: where to play`), descripcion: lead,
+        jsonld: [organizacion(), migasLd(mig, ruta), ldCampos(h1, fs)],
+        html: `${migas(mig)}<article class="guia-texto"><header class="titular"><h1>${esc(h1)}</h1></header><p class="lead">${esc(lead)}</p>
+          ${cuerpo}
+          ${seccion(L("Directorios para buscar más", "Directories to find more"), `<ul>${(z ? CAMPOS.es : c).dir.map(([t, u]) => `<li><a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`)}
+          ${antesDeIr(k)}
+          ${z ? seccion(L("Otras ciudades", "Other cities"), listaCiudades(s), [L("Toda España", "All of Spain"), rutaCampos("es")]) : ((v) => v.length ? seccion(L("Países cercanos", "Nearby countries"), listaPaisesCampos(v), [L("Ver todos", "See all"), "donde-jugar/"]) : "")((VECINOS[k] || "").split(" ").filter((x) => CAMPOS[x] && NORMAS[x]))}
+          ${notaCampos()}</article>` };
     }
     // «¿Merece la pena?» dentro de un ranking: texto propio de la categoría, no solo la rejilla de productos
     const mereceEn = (arr) => { const ps = arr.filter((p) => p.web).slice(0, 6);
@@ -1482,6 +1529,7 @@
       if (t[0] === "merece-la-pena") return pagMerece();
       if (t[0] === "guias") return t[1] ? pagGuia(t[1]) : pagGuias();
       if (t[0] === "normas") return t[1] ? pagNorma(t[1]) : pagNormas();
+      if (t[0] === "donde-jugar") return t[1] ? pagDondeEn(t[1]) : pagDonde();
       if (t[0] === "sobre") return pagSobre();
       if (t[0] === "privacidad") return pagPrivacidad();
       if (t[0] === "configurador") return pagConfigurador();
@@ -1499,6 +1547,7 @@
       GRUPOS.forEach((g) => r.push("g/" + g[0] + "/"));
       if (Object.keys(GUIAS).length) r.push("guias/", ...Object.keys(GUIAS).map((s) => "guias/" + s + "/"));
       if (Object.keys(NORMAS).length) r.push("normas/", ...Object.values(NORMAS).map((n) => "normas/" + n.slug + "/"));
+      if (paisesCampos().length) r.push("donde-jugar/", ...paisesCampos().map(rutaCampos), ...Object.keys(CAMPOS_ES).map((s) => "donde-jugar/" + s + "/"));
       paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
       return r;
     }
@@ -1540,7 +1589,7 @@
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 
-    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
+    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, hayCampos: paisesCampos().length > 0, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
   }
 
   // Lo aprobado en la Hoja, sin contar votos ni «me sirvió»: sirve para saber si una página ya generada está al día
