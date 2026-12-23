@@ -359,7 +359,7 @@
     const autorVideo = (a) => canalDe(a) ? `<a href="${esc(canalDe(a))}" target="_blank" rel="noopener">${esc(a)}</a>` : esc(a);
     function htmlVideo(v, p) {
       const i = video(v.url);
-      const pie = `<p class="video-pie">${v.tipo && TIPO_VIDEO_TXT[v.tipo] ? `<b>${esc(TIPO_VIDEO_TXT[v.tipo])}</b> · ` : ""}${esc(i.red)}${v.autor ? " · " + autorVideo(v.autor) : ""}</p>`;
+      const pie = `<p class="video-pie">${v.tipo && TIPO_VIDEO_TXT[v.tipo] ? `<b>${esc(TIPO_VIDEO_TXT[v.tipo])}</b> · ` : ""}${esc(i.red)}${v.autor ? " · " + autorVideo(v.autor) : ""}${i.yt && canalDe(v.autor) ? ` · <a href="https://www.youtube.com/watch?v=${esc(i.yt)}" target="_blank" rel="noopener">${L("Ver el vídeo original", "Watch the original video")}</a>` : ""}</p>`;
       const alt = L("Review de ", "Review of ") + p.nombre + (v.autor ? L(" por ", " by ") + v.autor : "");
       if (i.enlace) return `<div><a class="enlace-video" href="${esc(v.url)}" target="_blank" rel="noopener nofollow">▶ ${esc(alt)}</a></div>`;
       const red = slug(i.red);

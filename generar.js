@@ -139,9 +139,9 @@ function escribir(rel, contenido) {
   // Las que enlaza una guía sí tienen página en todos los idiomas, para que la guía no lleve a una dirección que responde 404.
   const enGuias = new Set(JSON.stringify(ctx.window.GUIAS).match(/(?<=@p\/)[a-z0-9-]+/g));
   // Lo mismo con las marcas que solo tienen unas pocas fichas de tienda sin contenido (tampoco se indexan).
-  // En español se quedan sin archivo solo las fichas vacías de estas dos categorías (recambios sueltos, unas 2.100): también las
+  // En español se quedan sin archivo solo las fichas vacías de estas tres categorías (recambios sueltos, unas 2.600): también las
   // pinta la 404, siguen en listas y buscador, y vuelven a tener página en cuanto alguien les pone una review u opinión.
-  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas"];
+  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas", "Hop-up y cañones internos"];
   const sinPaginaEs = (M, r) => { if (!r.startsWith("p/")) return false; const p = M.datos.porId[r.split("/")[1]];
     return CATS_SIN_PAGINA.includes(p.categoria) && !enGuias.has(p.id) && !M.conContenido(p); };
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remotos[idioma]);
