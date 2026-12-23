@@ -255,6 +255,9 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .resenas { grid-auto-columns: minmax(280px, 32%); }
 @media (max-width: 720px) { .resenas { grid-auto-columns: 84%; } }
 .resena { scroll-snap-align: start; background: var(--celda); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 4px; align-content: start; box-shadow: var(--sombra); font-size: 15px; }
+.traducido { display: grid; gap: 4px; } .traducido > div:not([hidden]) { display: grid; gap: 4px; }
+.traducido > div[hidden]:first-child ~ p span { display: none; } /* viendo el original */
+.ver-original { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--naranja); cursor: pointer; }
 .resena-cab { display: flex; justify-content: space-between; }
 .pros span { color: var(--verde); font-weight: 700; } .contras span { color: var(--rojo); font-weight: 700; }
 .codigo { font-family: ui-monospace, "SF Mono", monospace; font-weight: 600; color: var(--naranja); }

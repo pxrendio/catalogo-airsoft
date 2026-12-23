@@ -400,7 +400,8 @@
 
   // Arranque. Página normal: ya viene pintada, solo se activa. Búsquedas, filtros, comparador y fichas nuevas (404): hace falta el catálogo entero.
   let guardado = null;
-  try { guardado = JSON.parse(localStorage.getItem("catalogo-remoto") || "null"); } catch (e) {}
+  const guardadoEn = "catalogo-remoto" + (N.IDI === "es" ? "" : "-" + N.IDI); // cada idioma trae sus traducciones
+  try { guardado = JSON.parse(localStorage.getItem(guardadoEn) || "null"); } catch (e) {}
   remoto = guardado;
   N.construir(guardado);
   const auto = document.body.dataset.ruta === "auto", necesita = !CFG.modoHash && (auto || hayParams);
@@ -416,10 +417,10 @@
   main.addEventListener("click", (e) => { if (e.target.closest("form.formulario, button.yt")) tocado = true; });
   if (CFG.modoHash) window.addEventListener("hashchange", () => { pintar(true); scrollTo(0, 0); });
   if (CFG.urlHoja) {
-    fetch(CFG.urlHoja + "?accion=datos").then((r) => r.json()).then((d) => {
+    fetch(CFG.urlHoja + "?accion=datos&idioma=" + N.IDI).then((r) => r.json()).then((d) => {
       const nuevo = JSON.stringify(d), igual = nuevo === JSON.stringify(guardado);
       remoto = d;
-      try { localStorage.setItem("catalogo-remoto", nuevo); } catch (e) {}
+      try { localStorage.setItem(guardadoEn, nuevo); } catch (e) {}
       if (necesita || CFG.modoHash) { if (!igual) return conCatalogo().then(() => { N.construir(d); if (!tocado) pintar(true); }); return; }
       if (completo) N.construir(d);
       ponerVotos(d); ponerAviso();
@@ -429,6 +430,13 @@
     }).catch((e) => console.warn("No se pudo leer la hoja", e));
   }
 })();
+
+// ---------- «Ver original» / «Ver traducción» ----------
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".ver-original"); if (!b) return;
+  [...b.closest(".traducido").children].slice(0, 2).forEach((d) => { d.hidden = !d.hidden; });
+  const t = b.textContent; b.textContent = b.dataset.otro; b.dataset.otro = t;
+});
 
 // ---------- botón modo claro / noche ----------
 document.addEventListener("click", (e) => {

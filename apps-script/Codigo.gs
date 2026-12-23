@@ -8,6 +8,9 @@
  *  - Para borrar spam, borra la fila.
  *  - Si quien envía una review u opinión deja su correo, recibe un aviso (uno solo) unos 10 minutos después de que la apruebes.
  *    Los correos están en la pestaña «avisos», que nunca se envía a la web. No compartas esta hoja con enlace público.
+ *  - Lo aprobado se traduce solo a los idiomas de la web (unos 10 minutos después) con el traductor de Google, gratis.
+ *    Las traducciones están en la pestaña «traducciones»: puedes corregir cualquiera a mano y el script respeta tu cambio.
+ *    Lo que escribió la gente no se toca nunca.
  *
  * Instalación: ver LEEME.md (pegar este código, ejecutar "configurar" e implementar como App web).
  */
@@ -37,19 +40,26 @@ const HOJAS = {
   guias: ["id", "producto", "tipo", "titulo", "problema", "solucion", "video", "piezas", "piezas_ref", "autor"]
 };
 
+// Idiomas de la web (los mismos que datos/idiomas/lista.js) y su código en el traductor. Uno nuevo: añádelo aquí, ejecuta «configurar» y publica versión nueva
+const IDIOMAS_TR = { es: "es", en: "en", fr: "fr", de: "de", it: "it", pt: "pt-PT", pl: "pl" };
+const CON_TRADUCCION = { opiniones: ["pros", "contras", "texto"], guias: ["titulo", "problema", "solucion"], builds: ["nota"], compatibilidades: ["nota"], productos: ["descripcion"] };
+
 /** Columnas de cada pestaña. «ref» une la fila con su aviso; es un código al azar, sin datos de nadie. */
 function cabeceraDe(nombre) { return ["aprobado", "fecha"].concat(HOJAS[nombre], CON_AVISO.indexOf(nombre) >= 0 ? ["ref"] : []); }
 
 /** Ejecuta esto desde el editor (botón ▶ con "configurar" elegido). Se puede repetir sin perder nada:
- *  crea las pestañas que falten, compacta los envíos para que queden arriba, uno por fila, y activa los avisos por correo. */
+ *  crea las pestañas que falten, compacta los envíos para que queden arriba, uno por fila, activa los avisos por correo
+ *  y las traducciones, y traduce lo que ya esté aprobado. */
 function configurar() {
   const cerrojo = LockService.getScriptLock();
   cerrojo.waitLock(30000); // que no entre ningún envío ni salga ningún aviso a medias
   try { prepararHojas(); } finally { SpreadsheetApp.flush(); cerrojo.releaseLock(); }
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "avisarPublicadas") ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger("avisarPublicadas").timeBased().everyMinutes(10).create();
+  const cada10 = ["avisarPublicadas", "traducirPublicadas"];
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (cada10.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  cada10.forEach(function (f) { ScriptApp.newTrigger(f).timeBased().everyMinutes(10).create(); });
   PropertiesService.getScriptProperties().setProperty("avisos", "si"); // desde ahora la web enseña el campo del correo
-  CacheService.getScriptCache().remove("datos");
+  olvidarDatos();
+  traducirPublicadas(); // lo que ya estaba aprobado
 }
 
 function prepararHojas() {
@@ -58,7 +68,8 @@ function prepararHojas() {
     let hoja = libro.getSheetByName(nombre) || libro.insertSheet(nombre);
     const cabecera = cabeceraDe(nombre);
     // Guardar los envíos que ya haya (filas con fecha), estén donde estén
-    const filas = hoja.getLastRow() > 1 ? hoja.getRange(2, 1, hoja.getLastRow() - 1, cabecera.length).getValues().filter(function (f) { return f[1] !== ""; }) : [];
+    const filas = hoja.getLastRow() > 1 ? hoja.getRange(2, 1, hoja.getLastRow() - 1, cabecera.length).getValues().filter(function (f) { return f[1] !== ""; })
+      .map(function (f) { return f.map(function (x) { return typeof x === "string" && /^[=+\-@']/.test(x) ? "'" + x : x; }); }) : []; // que un texto que empieza por «=» no se vuelva fórmula al recolocarlo
     hoja.getRange(2, 1, hoja.getMaxRows() - 1, hoja.getMaxColumns()).clearContent().clearDataValidations();
     hoja.getRange(1, 1, 1, cabecera.length).setValues([cabecera]).setFontWeight("bold").setBackground("#ffe8d6");
     hoja.setFrozenRows(1);
@@ -80,16 +91,25 @@ function prepararHojas() {
   const avisos = libro.getSheetByName("avisos") || libro.insertSheet("avisos");
   avisos.getRange(1, 1, 1, CAB_AVISOS.length).setValues([CAB_AVISOS]).setFontWeight("bold").setBackground("#ffe8d6");
   avisos.setFrozenRows(1);
+  // Traducciones: una fila por texto. Si falta la columna de un idioma, se añade al final
+  const tr = libro.getSheetByName("traducciones") || libro.insertSheet("traducciones");
+  const hay = tr.getLastColumn() ? tr.getRange(1, 1, 1, tr.getLastColumn()).getValues()[0].map(String).filter(String) : [];
+  const cabTr = hay.concat(["original"].concat(Object.keys(IDIOMAS_TR)).filter(function (c) { return hay.indexOf(c) < 0; }));
+  tr.getRange(1, 1, 1, cabTr.length).setValues([cabTr]).setFontWeight("bold").setBackground("#ffe8d6");
+  tr.setFrozenRows(1);
   const sobrante = libro.getSheetByName("Hoja 1") || libro.getSheetByName("Sheet1");
   if (sobrante && libro.getSheets().length > 1) libro.deleteSheet(sobrante);
 }
 
-/** La web pide aquí todo lo aprobado. */
+/** La web pide aquí todo lo aprobado. Con «&idioma=fr», cada fila lleva además «tr» con sus textos en francés (solo los traducidos). */
 function doGet(e) {
+  const pedido = String(e && e.parameter && e.parameter.idioma || "");
+  const idioma = Object.prototype.hasOwnProperty.call(IDIOMAS_TR, pedido) ? pedido : "";
   const cache = CacheService.getScriptCache();
-  let json = cache.get("datos");
+  let json = cache.get("datos" + idioma);
   if (!json) {
     const libro = SpreadsheetApp.getActiveSpreadsheet();
+    const traducido = idioma ? leerTraducciones(libro).filas : {};
     const salida = {};
     Object.keys(HOJAS).forEach(function (nombre) {
       const hoja = libro.getSheetByName(nombre);
@@ -102,6 +122,10 @@ function doGet(e) {
         const o = {};
         // Solo salen las columnas públicas: cualquier otra que haya en la hoja se queda aquí
         cab.forEach(function (c, i) { if (c === "fecha" || HOJAS[nombre].indexOf(c) >= 0) o[c] = f[i] instanceof Date ? f[i].toISOString() : f[i]; });
+        (CON_TRADUCCION[nombre] || []).forEach(function (c) {
+          const t = (traducido[textoTr(o[c])] || {})[idioma];
+          if (t && !mismoTexto(t, o[c])) (o.tr = o.tr || {})[c] = t; // si ya estaba en ese idioma, no hay nada que traducir
+        });
         salida[nombre].push(o);
       });
     });
@@ -120,7 +144,7 @@ function doGet(e) {
       const id = String(f[0]); if (id) salida.utiles[id] = (salida.utiles[id] || 0) + 1;
     });
     json = JSON.stringify(salida);
-    try { cache.put("datos", json, 60); } catch (err) { /* demasiado grande para la caché: no pasa nada */ }
+    try { cache.put("datos" + idioma, json, 60); } catch (err) { /* demasiado grande para la caché: no pasa nada */ }
   }
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
@@ -270,7 +294,7 @@ function avisarPublicadas() {
   if (!tanda.length) return;
 
   // 2) Enviar sin bloquear la hoja, para que sigan entrando reviews
-  CacheService.getScriptCache().remove("datos"); // que la review se vea ya al abrir el enlace
+  olvidarDatos(); // que la review se vea ya al abrir el enlace
   tanda.forEach(function (a) {
     try {
       const m = textoAviso(a);
@@ -321,6 +345,104 @@ const TEXTOS_AVISO = {
     nota: "Wysyłamy tę wiadomość tylko raz, bo poproszono nas o to powiadomienie. Adres usuniemy automatycznie za {dias} dni. Aby usunąć go wcześniej, wystarczy odpowiedzieć na tę wiadomość." }
 };
 
+/* ---------- Traducciones ---------- */
+
+function textoTr(v) { return v instanceof Date ? "" : String(v == null ? "" : v).trim(); }
+function mismoTexto(a, b) { const f = function (s) { return textoTr(s).toLowerCase().replace(/[\s.,;:!?¡¿'"«»()-]+/g, ""); }; return f(a) === f(b); }
+
+/** Pestaña «traducciones»: { cab: [columnas], filas: { texto original: { n: nº de fila, en: "…", fr: "…" } } } */
+function leerTraducciones(libro) {
+  const hoja = libro.getSheetByName("traducciones"), r = { hoja: hoja, cab: [], filas: {} };
+  if (!hoja || !hoja.getLastRow()) return r;
+  const v = hoja.getDataRange().getValues(); r.cab = v[0].map(String);
+  const c = r.cab.indexOf("original"); if (c < 0) return r;
+  v.slice(1).forEach(function (f, i) {
+    const k = textoTr(f[c]); if (!k || Object.prototype.hasOwnProperty.call(r.filas, k)) return;
+    const o = r.filas[k] = { n: i + 2 };
+    Object.keys(IDIOMAS_TR).forEach(function (id) { const j = r.cab.indexOf(id); o[id] = j < 0 ? "" : textoTr(f[j]); });
+  });
+  return r;
+}
+
+/** Se ejecuta sola cada 10 minutos (la programa «configurar»). Traduce lo aprobado que aún no tenga traducción, sin tocar el original.
+ *  Google permite 5.000 traducciones al día en una cuenta de Gmail; una opinión gasta 7, una por idioma. */
+function traducirPublicadas() {
+  const inicio = Date.now(), libro = SpreadsheetApp.getActiveSpreadsheet(), cache = CacheService.getScriptCache();
+  const antes = leerTraducciones(libro); if (!antes.hoja || antes.cab.indexOf("original") < 0) return; // falta «configurar»
+  const enUso = {}, pendientes = [];
+  Object.keys(CON_TRADUCCION).forEach(function (nombre) {
+    const hoja = libro.getSheetByName(nombre); if (!hoja || hoja.getLastRow() < 2) return;
+    const v = hoja.getDataRange().getValues(), cab = v[0].map(String);
+    v.slice(1).forEach(function (f) {
+      // Los textos de un mismo envío van juntos: con más contexto, Google acierta mejor el idioma
+      const textos = CON_TRADUCCION[nombre].map(function (c) { return textoTr(f[cab.indexOf(c)]); }).filter(function (t) { return /[a-zA-Z\u00C0-\uFFFF]{2}/.test(t); });
+      textos.forEach(function (t) { enUso[t] = true; });
+      if (f[0] !== true) return;
+      Object.keys(IDIOMAS_TR).forEach(function (id) {
+        const faltan = textos.filter(function (t) { return !(antes.filas[t] || {})[id]; });
+        if (faltan.length) pendientes.push({ id: id, textos: faltan });
+      });
+    });
+  });
+
+  // 1) Traducir, sin bloquear la hoja. Lo que falle se deja para dentro de unas horas y mientras sale el original
+  const nuevas = {}; let fallos = 0;
+  for (let i = 0; i < pendientes.length && fallos < 3 && Date.now() - inicio < 180000; i++) {
+    const p = pendientes[i], marca = "tr" + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, p.id + p.textos.join("\n"), Utilities.Charset.UTF_8));
+    if (cache.get(marca)) continue;
+    try {
+      traducirJuntos(p.textos, p.id).forEach(function (t, j) { if (t) (nuevas[p.textos[j]] = nuevas[p.textos[j]] || {})[p.id] = t; });
+    } catch (err) { fallos++; cache.put(marca, "1", 14400); console.warn("Sin traducir (" + p.id + "): " + err); }
+  }
+  const sobran = Object.keys(antes.filas).some(function (t) { return !enUso[t]; });
+  if (!Object.keys(nuevas).length && !sobran) return;
+
+  // 2) Guardar. Nunca se pisa una celda que ya tenga algo: puede ser una corrección tuya
+  const cerrojo = LockService.getScriptLock(); cerrojo.waitLock(30000);
+  try {
+    const t = leerTraducciones(libro), alta = [];
+    const celda = function (s) { return s ? "'" + s : ""; }; // el apóstrofo la deja como texto: ni fórmulas, ni fechas, ni números
+    Object.keys(nuevas).forEach(function (original) {
+      const ya = t.filas[original];
+      if (!ya) { alta.push(t.cab.map(function (c) { return celda(c === "original" ? original : nuevas[original][c]); })); return; }
+      Object.keys(nuevas[original]).forEach(function (id) { const c = t.cab.indexOf(id); if (c >= 0 && !ya[id]) t.hoja.getRange(ya.n, c + 1).setValue(celda(nuevas[original][id])); });
+    });
+    if (alta.length) t.hoja.getRange(t.hoja.getLastRow() + 1, 1, alta.length, t.cab.length).setValues(alta);
+    // Si borras una opinión (o cambias su texto), su traducción antigua también se va
+    Object.keys(t.filas).filter(function (o) { return !enUso[o] && !nuevas[o]; }).map(function (o) { return t.filas[o].n; })
+      .sort(function (a, b) { return b - a; }).forEach(function (n) { t.hoja.deleteRow(n); });
+    SpreadsheetApp.flush();
+  } finally { cerrojo.releaseLock(); }
+  olvidarDatos();
+}
+
+/** Traduce varios textos en una sola llamada, uno por línea. Si no vuelven las mismas líneas, los traduce de uno en uno. */
+function traducirJuntos(textos, id) {
+  const lineas = textos.map(function (t) { return t.split(/\s*\n\s*/); }), total = lineas.reduce(function (n, l) { return n + l.length; }, 0);
+  const r = traducir(lineas.map(function (l) { return l.join("\n"); }).join("\n"), id).split("\n");
+  if (r.length !== total || r.some(function (x) { return !x.trim(); })) return textos.map(function (t) { return traducir(t, id); });
+  return lineas.map(function (l) { return r.splice(0, l.length).join("\n").trim(); });
+}
+
+function traducir(texto, id) {
+  const s = jerga(texto, id); let r;
+  try { r = LanguageApp.translate(s, "", IDIOMAS_TR[id]); } // origen vacío: Google detecta el idioma
+  catch (err) { if (IDIOMAS_TR[id] === id) throw err; r = LanguageApp.translate(s, "", id); } // «pt-PT» → «pt»
+  r = String(r || "").trim();
+  if (id === "en") r = r.replace(/ammunition magazine/g, "magazine").replace(/Ammunition magazine/g, "Magazine");
+  if (id === "de") r = r.replace(/Munitionsmagazin/g, "Magazin");
+  if (id === "it" && /cargador/i.test(texto) && !/bater/i.test(texto)) r = r.replace(/caricabatterie/g, "caricatori").replace(/Caricabatterie/g, "Caricatori");
+  return r;
+}
+
+/** Palabras de airsoft que Google confunde: cargador → «charger» (el del móvil), muelle → «dock», hop → «salto». */
+function jerga(s, id) {
+  if (id === "es") return s;
+  s = s.replace(/\bhop\b(?![\s-]*up)/gi, "hop-up").replace(/\bmuelle\b/gi, "resorte").replace(/\bmuelles\b/gi, "resortes").replace(/\b(bolas|bbs)\b/gi, "BBs");
+  if (["en", "de", "pl"].indexOf(id) >= 0) s = s.replace(/\b(cargador(?:es)?)\b(?!\s+(?:de|para)\s+(?:las?\s+)?(?:bater|lipo|munici))/gi, "$1 de munición");
+  return s;
+}
+
 /** Un voto del comparador. Solo acepta comparaciones con forma «id-vs-id» y una elección que sea uno de esos ids. */
 function votar(d, respuesta) {
   const k = String(d.comparacion || ""), id = String(d.eleccion || "");
@@ -358,7 +480,10 @@ function meSirvio(d, respuesta) {
 }
 
 /** Si al aprobar algo quieres verlo al instante en la web (sin esperar 1 minuto). */
-function onEdit() { CacheService.getScriptCache().remove("datos"); }
+function onEdit() { olvidarDatos(); }
+
+/** Que la web lea la hoja de nuevo en vez de la copia de hace un minuto. */
+function olvidarDatos() { CacheService.getScriptCache().removeAll([""].concat(Object.keys(IDIOMAS_TR)).map(function (i) { return "datos" + i; })); }
 
 /* ---------- Regenerar la web (para Google) ----------
  * Lo aprobado sale en la web al momento, pero para que Google lo indexe bien
