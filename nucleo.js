@@ -50,19 +50,29 @@
   function crear(CFG, BASE) {
     const PLAT = BASE.PLATAFORMAS;
     const nombreWeb = CFG.nombreWeb || "Catálogo Airsoft";
-    // ---------- idioma: español en "/", inglés en "/en/" ----------
-    const EN = CFG.idioma === "en", X = raiz.CATALOGO_EN || {}, OPW = raiz.OPINIONES_WEB || {}, CPW = raiz.COMPATIBLES_WEB || {};
-    const L = (es, en) => EN ? en : es;
+    // ---------- idioma: español en "/", los demás en "/en/", "/fr/"… (lista en datos/idiomas/lista.js) ----------
+    // EN = «no es español». Los textos se escriben L("español", "inglés"); el resto de idiomas se busca por el texto inglés
+    // en datos/idiomas/<idioma>.js y, si falta, sale en inglés. Si el texto lleva variables, el inglés va con F`…${x}…`
+    // (así la clave es «…{0}…»). «node herramientas/idiomas.js» lista lo que falta por traducir.
+    const IDI = CFG.idioma || "es", EN = IDI !== "es", TR = (raiz.IDIOMAS || {})[IDI] || {}, LOC = ((raiz.IDIOMAS_LISTA || []).find((x) => x[0] === IDI) || [0, 0, IDI === "en" ? "en-GB" : "es-ES"])[2];
+    const XE = raiz.CATALOGO_EN || {}, X = IDI === "es" || IDI === "en" ? XE : Object.fromEntries(["CAT", "PLAT", "SISTEMAS", "VAL", "P"].map((k) => [k, { ...XE[k], ...TR[k] }]));
+    const OPW = raiz.OPINIONES_WEB || {}, CPW = raiz.COMPATIBLES_WEB || {};
+    const { F, L } = raiz.Traductor(IDI, TR);
+    // Cantidad + palabra con su plural (en polaco hay tres formas): datos/idiomas/<idioma>.js → n: { "rating": [una por forma] }
+    const PLU = EN && TR.n ? new Intl.PluralRules(LOC) : null, FORMAS = PLU ? ["one", "few", "many", "other"].filter((x) => PLU.resolvedOptions().pluralCategories.includes(x)) : [];
+    const cuantos = (n, es, en, esP) => { if (!EN) return plural(n, es, esP); const t = PLU && TR.n[en];
+      if (PLU && !t && raiz.FALTAN) raiz.FALTAN.add("n: " + en);
+      return t ? n + " " + (t[FORMAS.indexOf(PLU.select(n))] || t[t.length - 1]) : plural(n, en); };
     const V = (v) => (EN && X.VAL && X.VAL[v]) || v; // valor suelto (sistema, material, color, marca)
     const CAT = (c) => (EN && X.CAT && X.CAT[c]) || c;
     const PLATN = (k) => (EN && X.PLAT && X.PLAT[k]) || PLAT[k] || k;
     const SIS = EN && X.SISTEMAS ? X.SISTEMAS : SISTEMAS;
-    const PRE = EN ? "en/" : "", OTRO = EN ? "" : "en/";
+    const PRE = EN ? IDI + "/" : "";
     const base = CFG.rutaBase || "/", sitio = (CFG.urlSitio || "").replace(/\/$/, "") + "/";
     const href = (r) => CFG.modoHash ? "#/" + r : base + PRE + r;
     const absoluta = (r) => sitio + PRE + r;
-    const hrefOtro = (r) => base + OTRO + r, absOtro = (r) => sitio + OTRO + r;
-    const absIdioma = (r, en) => sitio + (en ? "en/" : "") + r;
+    const pre = (i) => (!i || i === "es" ? "" : i + "/"); // carpeta de un idioma
+    const hrefIdioma = (r, i) => base + pre(i) + r, absIdioma = (r, i) => sitio + pre(i) + r;
     const recurso = (f) => base + f; // css/js, siempre en la raíz
     let D = null;
     const CAT_FIJAS = ["Accesorios impresos en 3D"]; // existen aunque aún no tengan productos
@@ -76,13 +86,13 @@
     function descAuto(p) {
       const f = p.ficha || {}, d = [];
       if (f.arma) d.push(L("plataforma ", "platform ") + f.arma);
-      if (f.fps) d.push(f.fps + " FPS"); else if (f.julios) d.push(String(f.julios).replace(".", EN ? "." : ",") + " J");
-      if (f.cargador) d.push(L(`cargador de ${f.cargador} bolas`, `${f.cargador}-round magazine`));
+      if (f.fps) d.push(f.fps + " FPS"); else if (f.julios) d.push(String(f.julios).replace(".", IDI === "en" ? "." : ",") + " J");
+      if (f.cargador) d.push(L(`cargador de ${f.cargador} bolas`, F`${f.cargador}-round magazine`));
       if (f.gearbox) d.push("gearbox " + f.gearbox);
       if (f.rail) d.push(L("raíl ", "") + f.rail);
       if (f.rosca) d.push(L("rosca ", "thread ") + f.rosca);
-      if (f.peso) d.push(f.peso >= 1000 ? String(+(f.peso / 1000).toFixed(2)).replace(".", EN ? "." : ",") + " kg" : f.peso + " g");
-      const tipo = p.sistema ? L(`${CAT(p.categoria)} · sistema ${p.sistema}`, `${CAT(p.categoria)} · ${V(p.sistema)} system`) : (p.hojaAz && EN ? CAT(p.categoria) + " · " + p.hojaAz : CAT(p.categoria));
+      if (f.peso) d.push(f.peso >= 1000 ? String(+(f.peso / 1000).toFixed(2)).replace(".", IDI === "en" ? "." : ",") + " kg" : f.peso + " g");
+      const tipo = p.sistema ? L(`${CAT(p.categoria)} · sistema ${p.sistema}`, F`${CAT(p.categoria)} · ${V(p.sistema)} system`) : (p.hojaAz && EN ? CAT(p.categoria) + " · " + p.hojaAz : CAT(p.categoria));
       return `${tipo}${d.length ? ". " + d.join(", ").replace(/^./, (x) => x.toUpperCase()) : ""}.`;
     }
 
@@ -95,7 +105,7 @@
       const AZ = raiz.AIRSOFTZONE;
       if (AZ && Array.isArray(AZ.filas)) AZ.filas.forEach(([c, marcaAz, modelo, sistema, plats, ruta, precio, foto, fichaAz, hoja, disponible, igual]) => {
         const marca = marcaNorm(marcaAz), k = clave(marca + modelo), url = "https://www.airsoftzone.com/en/p/" + ruta + "/";
-        const tienda = { nombre: "AirsoftZone", url, precio: precio ? (EN ? "€" + (+precio).toFixed(2) : (+precio).toFixed(2).replace(".", ",") + " €") : "", codigo: "AIRSOFTSP", az: true, agotado: !disponible };
+        const tienda = { nombre: "AirsoftZone", url, precio: precio ? (IDI === "en" ? "€" + (+precio).toFixed(2) : (+precio).toFixed(2).replace(".", ",") + " €") : "", codigo: "AIRSOFTSP", az: true, agotado: !disponible };
         const fichaP = fichaAz ? { ...fichaAz, fuente: url } : null, fotoP = foto ? "https://res.cloudinary.com/tmh-trading-gmbh/image/private/" + foto : "";
         const ya = (igual && porId[igual]) || porClave[k];
         if (ya) { if (!ya.tiendas.some((t) => t.az)) ya.tiendas.push(tienda); if (!ya.ficha && fichaP) ya.ficha = fichaP; if (!ya.foto) ya.foto = fotoP; return; }
@@ -245,7 +255,7 @@
           ...(X.VAL ? valores(p.material + "/" + p.color).map((v) => X.VAL[v]) : [])].filter(Boolean).join(" "));
         p.modeloOrig = p.modelo;
         p.web = OPW[p.id] || null; // resumen con fuentes de datos/opiniones-web.js
-        if (EN && t) { if (t[0]) p.modelo = t[0]; if (t[1]) p.descripcion = t[1]; }
+        if (EN && t) { if (t[0] || (XE.P[p.id] || [])[0]) p.modelo = t[0] || XE.P[p.id][0]; if (t[1]) p.descripcion = t[1]; }
         p.nombre = (p.marca === "VARIOS" ? p.modelo : V(p.marca) + " " + p.modelo).trim(); // «Varios» no es una marca: no se pone delante
       });
       const categorias = [...new Set([...productos.map((p) => p.categoria), ...CAT_FIJAS])];
@@ -312,7 +322,7 @@
       const grupos = {};
       const añadir = (o, nota) => { (grupos[o.categoria] = grupos[o.categoria] || new Map()).set(o.id, { o, nota }); };
       p.compat.slice().sort((a, b) => (b.builds || 0) - (a.builds || 0)).forEach((c) => añadir(D.porId[c.id], c.nota ||
-        (c.builds ? (EN ? "Used in " + plural(c.builds, "build") : "Usada en " + plural(c.builds, "build")) : L("Indicado por la comunidad", "Suggested by the community"))));
+        (c.builds ? L("Usada en ", "Used in ") + cuantos(c.builds, "build", "build") : L("Indicado por la comunidad", "Suggested by the community"))));
       if (mias.size) ordenados().forEach((o) => {
         // automático solo entre réplica ↔ pieza/accesorio (dos réplicas no son "compatibles", son alternativas)
         if (o.id === p.id || o.categoria === p.categoria || esReplica(o) === esReplica(p)) return;
@@ -456,7 +466,7 @@
             <noscript><button class="pill">${L("Aplicar", "Apply")}</button></noscript>
           </form>
           ${activos.length || f.q ? `<a class="limpiar" href="${href("")}?buscar=1">${L("Quitar todos los filtros", "Clear all filters")}</a>` : ""}
-          <div class="barra-filtros"><span>${plural(res.length, L("resultado", "result"))}</span>${ordenSelect(f.q ? orden : orden === "relevancia" ? "valorados" : orden, !!f.q)}</div>${rejilla(res, 150)}
+          <div class="barra-filtros"><span>${cuantos(res.length, "resultado", "result")}</span>${ordenSelect(f.q ? orden : orden === "relevancia" ? "valorados" : orden, !!f.q)}</div>${rejilla(res, 150)}
           ${res.length > 150 ? `<p class="nota">${L("Mostrando 150. Afina con los filtros.", "Showing 150. Narrow it down with the filters.")}</p>` : ""}` };
     }
 
@@ -541,12 +551,12 @@
           const k = r.modificar === "fondo" ? 1.2 : 0.6; s += Math.min(mod, 3) * k + Math.min(p.compat.length, 10) * 0.1 * k;
           if (/Next Gen|NGRS/i.test(nom)) s -= r.modificar === "fondo" ? 3 : 1;
           if (mod >= 2) m.push(L("Plataforma estándar: muchas piezas compatibles", "Standard platform: lots of compatible parts"));
-          if (p.builds.length) m.push(EN ? plural(p.builds.length, "community build") : plural(p.builds.length, "build") + L(" de la comunidad", ""));
+          if (p.builds.length) m.push(cuantos(p.builds.length, "build de la comunidad", "community build", "builds de la comunidad"));
         }
         if (r.color === "tan" && /tan|fde|coyote|arena|desert/i.test(p.color + " " + nom)) { s += 1; m.push("Tan / FDE"); }
         s += (p.puntuacion - 3.5) * 2 + Math.min(p.reviews.length, 3) * 1.2 + Math.min(p.guias.length, 3) * 0.3;
         if (p.opiniones.length) m.push(`★ ${p.media.toFixed(1)} ${L("según la comunidad", "from the community")}`);
-        if (p.reviews.length) m.push(EN ? plural(p.reviews.length, "video review") : plural(p.reviews.length, "review") + " en vídeo");
+        if (p.reviews.length) m.push(cuantos(p.reviews.length, "review en vídeo", "video review", "reviews en vídeo"));
         return { p, s, m: [...new Set(m)].slice(0, 4), g };
       };
       return cands.map(puntua).sort((a, b) => b.s - a.s || a.p.nombre.localeCompare(b.p.nombre)).slice(0, 3);
@@ -574,7 +584,7 @@
           ${PREGUNTAS.map(([k, t, ops], i) => `<fieldset class="test-p" data-i="${i}"><legend>${esc(t)}</legend><div class="lista">${ops.map(([v, txt]) => `<label class="fila test-op"><input type="radio" name="${k}" value="${esc(v)}" required><span class="t">${esc(txt)}</span><span class="chev">›</span></label>`).join("")}</div></fieldset>`).join("")}
           <div class="test-nav"><button type="button" class="pill grande gris test-atras">${L("Atrás", "Back")}</button><span class="s test-paso"></span><noscript><button class="pill grande">${L("Ver resultado", "See result")}</button></noscript></div></form>`;
       return { ruta: "tu-replica/", indexar: !completo,
-        titulo: L(`¿Qué réplica de airsoft comprar? Test para elegir la tuya | ${nombreWeb}`, `Which airsoft replica should I buy? Find yours | ${nombreWeb}`),
+        titulo: L(`¿Qué réplica de airsoft comprar? Test para elegir la tuya | ${nombreWeb}`, F`Which airsoft replica should I buy? Find yours | ${nombreWeb}`),
         descripcion: L("Responde 7 preguntas (presupuesto, estilo de juego, campo, sistema…) y te recomendamos 3 réplicas de airsoft según la comunidad, con sus reviews en vídeo.", "Answer 7 questions (budget, play style, field, system…) and get 3 airsoft replica picks based on community ratings, with video reviews."),
         html };
     }
@@ -597,11 +607,11 @@
 
     function pagGrupo(k, orden) {
       const g = GRUPOS.find((x) => x[0] === k); if (!g) return null;
-      const cs = catsGrupo(g), arr = prodGrupo(g), nombre = L(...g[1]);
+      const cs = catsGrupo(g), arr = prodGrupo(g), nombre = L(...g[1]), nomMin = IDI === "de" ? nombre : nombre.toLowerCase();
       const conVideo = recientes(arr).slice(0, 12);
       return { ruta: "g/" + k + "/", indexar: true,
-        titulo: L(`${nombre} de airsoft: opiniones y reviews | ${nombreWeb}`, `Airsoft ${nombre.toLowerCase()}: ratings and reviews | ${nombreWeb}`),
-        descripcion: L(`${nombre} de airsoft: ${cs.map(CAT).join(", ")}. Opiniones de jugadores, reviews en vídeo y compatibilidades.`, `Airsoft ${nombre.toLowerCase()}: ${cs.map(CAT).join(", ")}. Player ratings, video reviews and compatible parts.`),
+        titulo: L(`${nombre} de airsoft: opiniones y reviews | ${nombreWeb}`, F`Airsoft ${nomMin}: ratings and reviews | ${nombreWeb}`),
+        descripcion: L(`${nombre} de airsoft: ${cs.map(CAT).join(", ")}. Opiniones de jugadores, reviews en vídeo y compatibilidades.`, F`Airsoft ${nomMin}: ${cs.map(CAT).join(", ")}. Player ratings, video reviews and compatible parts.`),
         html: `${migas([[nombre, null]])}<header class="titular con-ico">${icono(g[3], "l")}<h1>${esc(nombre)}</h1></header>
           <div class="lista grupo-cats">${cs.map((c) => `<a class="fila" href="${href("c/" + slug(c) + "/")}">${icono(c, "s")}<span class="fila-txt"><span class="t">${esc(CAT(c))}</span></span><span class="cuenta">${porCategoria(slug(c)).length}</span><span class="chev">›</span></a>`).join("")}</div>
           ${conVideo.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conVideo)) : ""}
@@ -610,35 +620,35 @@
     }
 
     // Quién está detrás de la web (Google y los asistentes de IA lo usan para saber de quién es y si fiarse)
-    const organizacion = () => ({ "@context": "https://schema.org", "@type": "Organization", "@id": absIdioma("", false) + "#organizacion", name: nombreWeb, url: absoluta(""),
-      logo: absIdioma("icono-512.png", false), description: L("Catálogo de airsoft hecho por la comunidad y cuidado por " + ((CFG.canal || {}).nombre || nombreWeb) + ".", "Community-made airsoft catalogue curated by " + ((CFG.canal || {}).nombre || nombreWeb) + "."),
+    const organizacion = () => ({ "@context": "https://schema.org", "@type": "Organization", "@id": absIdioma("", "es") + "#organizacion", name: nombreWeb, url: absoluta(""),
+      logo: absIdioma("icono-512.png", "es"), description: L("Catálogo de airsoft hecho por la comunidad y cuidado por " + ((CFG.canal || {}).nombre || nombreWeb) + ".", F`Community-made airsoft catalogue curated by ${(CFG.canal || {}).nombre || nombreWeb}.`),
       sameAs: [(CFG.canal || {}).youtube, ...(((CFG.canal || {}).redes) || [])].filter(Boolean) });
 
     function pagSobre() {
       const canal = (CFG.canal || {}).nombre || nombreWeb, yt = (CFG.canal || {}).youtube || "";
       const nRev = D.productos.reduce((a, p) => a + p.reviews.length, 0);
       const preguntas = [
-        [L(`¿Qué es ${nombreWeb}?`, `What is ${nombreWeb}?`), L(`Un catálogo de airsoft en español e inglés con ${D.productos.length} réplicas, accesorios y equipo. Cada ficha reúne reviews en vídeo, opiniones de jugadores, ficha técnica, piezas compatibles y dónde encontrarlo.`, `An airsoft catalogue in Spanish and English with ${D.productos.length} replicas, accessories and gear. Each page gathers video reviews, player ratings, specs, compatible parts and where to find it.`)],
-        [L("¿Quién lo hace?", "Who runs it?"), L(`Lo cuida ${canal}, un canal de YouTube de airsoft en español. Las opiniones, compatibilidades, guías y builds las envían los jugadores sin registrarse, y todo se revisa antes de publicarse.`, `It's curated by ${canal}, a Spanish airsoft YouTube channel. Ratings, compatible parts, guides and builds are sent in by players without signing up, and everything is reviewed before going live.`)],
+        [L(`¿Qué es ${nombreWeb}?`, F`What is ${nombreWeb}?`), L(`Un catálogo de airsoft en varios idiomas con ${D.productos.length} réplicas, accesorios y equipo. Cada ficha reúne reviews en vídeo, opiniones de jugadores, ficha técnica, piezas compatibles y dónde encontrarlo.`, F`An airsoft catalogue in several languages with ${D.productos.length} replicas, accessories and gear. Each page gathers video reviews, player ratings, specs, compatible parts and where to find it.`)],
+        [L("¿Quién lo hace?", "Who runs it?"), L(`Lo cuida ${canal}, un canal de YouTube de airsoft en español. Las opiniones, compatibilidades, guías y builds las envían los jugadores sin registrarse, y todo se revisa antes de publicarse.`, F`It's curated by ${canal}, a Spanish airsoft YouTube channel. Ratings, compatible parts, guides and builds are sent in by players without signing up, and everything is reviewed before going live.`)],
         [L("¿De dónde salen los datos técnicos?", "Where do the specs come from?"), L("De las webs de los fabricantes y del catálogo de la tienda AirsoftZone, con la que colaboramos. Cada ficha técnica enlaza su fuente. Los FPS son datos de referencia: cambian según la versión y el país.", "From manufacturers' websites and from the AirsoftZone shop catalogue, which we collaborate with. Each spec sheet links its source. FPS figures are reference values: they vary by version and country.")],
         [L("¿Cómo se ordenan los rankings?", "How are the rankings sorted?"), L("Por la valoración media de los jugadores y, a igualdad, por número de reviews en vídeo. Ninguna marca ni tienda paga por salir más arriba.", "By average player rating and then by number of video reviews. No brand or shop pays to rank higher.")],
-        [L("¿Qué significa «Comprobado» en una compatibilidad?", "What does “Verified” mean on a compatible part?"), L(`Que ${canal} ha comprobado que esa pieza encaja. «2 webs» o más quiere decir que lo dicen al menos dos webs distintas, enlazadas, pero no lo hemos probado. El resto son compatibilidades que aportan los jugadores: compruébalas siempre con medidas y versiones.`, `That ${canal} has checked the part fits. “2 sites” or more means at least two different linked sites say so, but we haven't tested it. The rest are submitted by players: always check sizes and versions.`)],
+        [L("¿Qué significa «Comprobado» en una compatibilidad?", "What does “Verified” mean on a compatible part?"), L(`Que ${canal} ha comprobado que esa pieza encaja. «2 webs» o más quiere decir que lo dicen al menos dos webs distintas, enlazadas, pero no lo hemos probado. El resto son compatibilidades que aportan los jugadores: compruébalas siempre con medidas y versiones.`, F`That ${canal} has checked the part fits. “2 sites” or more means at least two different linked sites say so, but we haven't tested it. The rest are submitted by players: always check sizes and versions.`)],
         [L("¿Vendéis algo?", "Do you sell anything?"), L("No. La web es para informarse. Algunos enlaces de tienda pueden ser de afiliado y hay códigos de descuento de tiendas colaboradoras (por ejemplo AIRSOFTSP en AirsoftZone).", "No. The site is for research. Some shop links may be affiliate links and there are discount codes from partner shops (e.g. AIRSOFTSP at AirsoftZone).")],
         [L("¿Puedo citar o usar los datos?", "Can I quote or reuse the data?"), L("Sí, citando la fuente con un enlace. Hay una versión en texto para asistentes de IA (llms.txt), cada ficha en Markdown (index.md) y los datos abiertos en JSON.", "Yes, linking back as the source. There's a plain-text version for AI assistants (llms.txt), every product page in Markdown (index.md) and open data in JSON.")]
       ];
       return { ruta: "sobre/", indexar: true,
-        titulo: L(`Sobre ${nombreWeb}: quién lo hace y de dónde salen los datos`, `About ${nombreWeb}: who runs it and where the data comes from`),
-        descripcion: L(`${nombreWeb} es un catálogo de airsoft hecho por la comunidad y cuidado por ${canal}: ${D.productos.length} productos, ${nRev} reviews en vídeo, opiniones revisadas y compatibilidades.`, `${nombreWeb} is a community-made airsoft catalogue curated by ${canal}: ${D.productos.length} products, ${nRev} video reviews, moderated ratings and compatible parts.`),
-        html: `${migas([[L("Sobre la web", "About"), null]])}<header class="titular"><h1>${L(`Sobre ${nombreWeb}`, `About ${nombreWeb}`)}</h1></header>
+        titulo: L(`Sobre ${nombreWeb}: quién lo hace y de dónde salen los datos`, F`About ${nombreWeb}: who runs it and where the data comes from`),
+        descripcion: L(`${nombreWeb} es un catálogo de airsoft hecho por la comunidad y cuidado por ${canal}: ${D.productos.length} productos, ${nRev} reviews en vídeo, opiniones revisadas y compatibilidades.`, F`${nombreWeb} is a community-made airsoft catalogue curated by ${canal}: ${D.productos.length} products, ${nRev} video reviews, moderated ratings and compatible parts.`),
+        html: `${migas([[L("Sobre la web", "About"), null]])}<header class="titular"><h1>${L(`Sobre ${nombreWeb}`, F`About ${nombreWeb}`)}</h1></header>
           <p class="lead">${esc(preguntas[0][1])}</p>
           <div class="lista">${preguntas.slice(1).map(([q, a]) => `<div class="fila"><span class="fila-txt"><span class="t">${esc(q)}</span><span class="s">${esc(a)}</span></span></div>`).join("")}</div>
           <p class="mas-enlaces">${yt ? `<a href="${esc(yt)}" target="_blank" rel="noopener">${esc(canal)} ${L("en YouTube", "on YouTube")}</a> · ` : ""}<a href="${href("colabora/")}">${L("Colabora", "Contribute")}</a> · <a href="${recurso("llms.txt")}">llms.txt</a> · <a href="${recurso("api/catalogo.json")}">JSON</a></p>`,
-        jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "AboutPage", name: L(`Sobre ${nombreWeb}`, `About ${nombreWeb}`), url: absoluta("sobre/"), about: { "@id": absIdioma("", false) + "#organizacion" } },
+        jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "AboutPage", name: L(`Sobre ${nombreWeb}`, F`About ${nombreWeb}`), url: absoluta("sobre/"), about: { "@id": absIdioma("", "es") + "#organizacion" } },
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] };
     }
 
     function pagMarcas() {
-      return { ruta: "marcas/", indexar: true, titulo: L(`Marcas de airsoft | ${nombreWeb}`, `Airsoft brands | ${nombreWeb}`),
+      return { ruta: "marcas/", indexar: true, titulo: L(`Marcas de airsoft | ${nombreWeb}`, F`Airsoft brands | ${nombreWeb}`),
         descripcion: L("Todas las marcas de airsoft del catálogo, con sus réplicas, accesorios y opiniones.", "Every airsoft brand in the catalogue, with their replicas, accessories and ratings."),
         html: `${migas([[L("Marcas", "Brands"), null]])}<header class="titular"><h1>${L("Marcas", "Brands")}</h1></header>
           <div class="nube">${Object.entries(D.marcas).sort((a, b) => b[1].n - a[1].n).map(([s, m]) => `<a href="${href("marca/" + s + "/")}">${esc(m.nombre)}</a>`).join("")}</div>` };
@@ -657,11 +667,11 @@
       const conReview = recientes(D.productos).slice(0, 12);
       return {
         ruta: "", indexar: true,
-        titulo: L(`${nombreWeb}: opiniones de réplicas y piezas compatibles`, `${nombreWeb}: airsoft replica reviews and compatible parts`),
+        titulo: L(`${nombreWeb}: opiniones de réplicas y piezas compatibles`, F`${nombreWeb}: airsoft replica reviews and compatible parts`),
         descripcion: L(`Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo: reviews en vídeo, opiniones de jugadores, dónde comprar y qué piezas son compatibles.`,
-          `Airsoft catalogue with ${D.productos.length} replicas, accessories and gear: video reviews, player ratings, where to find them and which parts are compatible.`),
+          F`Airsoft catalogue with ${D.productos.length} replicas, accessories and gear: video reviews, player ratings, where to find them and which parts are compatible.`),
         html: `<header class="titular"><p class="sobre">${L("Reviews · opiniones · compatibles", "Reviews · ratings · compatible parts")}</p><h1>${L("Explorar", "Explore")}</h1></header>
-          <p class="lead">${L(`Reviews en vídeo, opiniones de jugadores y piezas compatibles de ${D.productos.length} réplicas, accesorios y equipo de airsoft.`, `Video reviews, player ratings and compatible parts for ${D.productos.length} airsoft replicas, accessories and gear.`)}</p>
+          <p class="lead">${L(`Reviews en vídeo, opiniones de jugadores y piezas compatibles de ${D.productos.length} réplicas, accesorios y equipo de airsoft.`, F`Video reviews, player ratings and compatible parts for ${D.productos.length} airsoft replicas, accessories and gear.`)}</p>
           ${buscador()}
           ${soldado()}
           ${votacionSemana()}
@@ -674,7 +684,7 @@
           <a class="promo test-promo" href="${href("merece-la-pena/")}"><span class="promo-t">${L("¿Merece la pena?", "Is it worth it?")}</span><span>${L("Qué gusta y qué falla de cada réplica según los jugadores. Entra y di si estás de acuerdo.", "What players like and what fails on each replica. Go in and say if you agree.")}</span></a>
           ${conReview.length ? seccion(L("Con review en vídeo", "With video review"), carrusel(conReview)) : ""}
           <p class="mas-enlaces"><a href="${href("marcas/")}">${L("Marcas", "Brands")}</a> · <a href="${href("colabora/")}">${L("¿Haces reviews o tienes tienda? Colabora", "Make reviews or run a shop? Contribute")}</a></p>`,
-        jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "WebSite", name: nombreWeb, url: absoluta(""), inLanguage: L("es-ES", "en"), publisher: { "@id": absIdioma("", false) + "#organizacion" },
+        jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "WebSite", name: nombreWeb, url: absoluta(""), inLanguage: LOC, publisher: { "@id": absIdioma("", "es") + "#organizacion" },
           potentialAction: { "@type": "SearchAction", target: absoluta("?q={q}"), "query-input": "required name=q" } }]
       };
     }
@@ -683,8 +693,8 @@
       const res = ordenar(arr, orden);
       return { ruta, titulo, descripcion, indexar: arr.length > 0,
         html: `${migas(mig)}<header class="titular con-ico">${cat ? icono(cat, "l") : ""}<h1>${esc(h1)}</h1></header><p class="lead">${esc(intro)}</p>
-          ${filtrosHtml || ""}<div class="barra-filtros"><span>${plural(res.length, L("producto", "product"))}</span><span>${filtro ? `<a href="${href("")}?${filtro}">${L("Filtrar por marca, material, color…", "Filter by brand, material, colour…")}</a> · ` : ""}${ordenSelect(orden)}</span></div>
-          ${arriba || ""}${rejilla(res, 300)}${res.length > 300 ? `<p class="nota">${L(`Se ven los 300 primeros de ${res.length}.`, `Showing the first 300 of ${res.length}.`)}${filtro ? ` <a href="${href("")}?${filtro}">${L("Filtra por marca, sistema o color", "Filter by brand, system or colour")}</a> ${L("o usa el buscador para ver el resto.", "or use search to see the rest.")}` : ""}</p>` : ""}${extra || ""}`,
+          ${filtrosHtml || ""}<div class="barra-filtros"><span>${cuantos(res.length, "producto", "product")}</span><span>${filtro ? `<a href="${href("")}?${filtro}">${L("Filtrar por marca, material, color…", "Filter by brand, material, colour…")}</a> · ` : ""}${ordenSelect(orden)}</span></div>
+          ${arriba || ""}${rejilla(res, 300)}${res.length > 300 ? `<p class="nota">${L(`Se ven los 300 primeros de ${res.length}.`, F`Showing the first 300 of ${res.length}.`)}${filtro ? ` <a href="${href("")}?${filtro}">${L("Filtra por marca, sistema o color", "Filter by brand, system or colour")}</a> ${L("o usa el buscador para ver el resto.", "or use search to see the rest.")}` : ""}</p>` : ""}${extra || ""}`,
         jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: res.length,
           itemListElement: res.slice(0, 50).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
           migasLd(mig, ruta)] };
@@ -705,18 +715,18 @@
       const arr = sisSlug ? todos.filter((p) => slug(p.sistema) === sisSlug) : todos;
       const sis = sisSlug ? (arr[0] || {}).sistema : "";
       if (sisSlug && !arr.length) return null;
-      const catMin = (EN ? CAT(cat).toLowerCase() : cat.toLowerCase()).replace(/3d\b/, "3D"), sisV = V(sis);
-      const h1 = L(sis ? `Mejores ${catMin} ${sis} de airsoft` : `Mejores ${catMin} de airsoft`, `Best airsoft ${sis ? sisV + " " : ""}${catMin}`);
+      const catMin = (IDI === "de" ? CAT(cat) : CAT(cat).toLowerCase()).replace(/3d\b/, "3D"), sisV = V(sis);
+      const h1 = L(sis ? `Mejores ${catMin} ${sis} de airsoft` : `Mejores ${catMin} de airsoft`, F`Best airsoft ${sis ? sisV + " " : ""}${catMin}`);
       const anyo = new Date().getFullYear();
       const sisLinks = sistemasDe(todos);
       return pagLista({
         ruta: "c/" + catSlug + "/" + (sisSlug ? sisSlug + "/" : ""), orden, arr, cat, filtro: "tipo=" + catSlug + (sisSlug ? "&sistema=" + sisSlug : ""),
         h1: h1 + L(" según la comunidad", " according to the community"),
-        titulo: L(`${h1} (${anyo}): opiniones | ${nombreWeb}`, `${h1} (${anyo}): reviews | ${nombreWeb}`),
+        titulo: L(`${h1} (${anyo}): opiniones | ${nombreWeb}`, F`${h1} (${anyo}): reviews | ${nombreWeb}`),
         descripcion: L(`Ranking de ${arr.length} ${catMin}${sis ? " " + sis : ""} de airsoft según las opiniones de los jugadores. Reviews en vídeo, puntos fuertes y flojos, dónde comprar y compatibilidades. ${destacan(arr)}`,
-          `Ranking of ${arr.length} airsoft ${sis ? sisV + " " : ""}${catMin} based on player ratings. Video reviews, pros and cons, where to find them and compatible parts. ${destacan(arr)}`),
-        intro: !arr.length ? L(`Todavía no hay ${catMin} en el catálogo. Si tienes o fabricas uno, añádelo y saldrá aquí.`, `No ${catMin} in the catalogue yet. If you own or make one, add it and it will show up here.`) : L(`Lista de ${arr.length} ${catMin}${sis ? " " + sis : ""} ordenada por la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
-          `${arr.length} ${sis ? sisV + " " : ""}${catMin} sorted by community rating, with video reviews, pros and cons and compatible parts. ${destacan(arr)}${sis && SIS[sis] ? " System: " + SIS[sis] + "." : ""}`),
+          F`Ranking of ${arr.length} airsoft ${sis ? sisV + " " : ""}${catMin} based on player ratings. Video reviews, pros and cons, where to find them and compatible parts. ${destacan(arr)}`),
+        intro: !arr.length ? L(`Todavía no hay ${catMin} en el catálogo. Si tienes o fabricas uno, añádelo y saldrá aquí.`, F`No ${catMin} in the catalogue yet. If you own or make one, add it and it will show up here.`) : L(`Lista de ${arr.length} ${catMin}${sis ? " " + sis : ""} ordenada por la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
+          F`${arr.length} ${sis ? sisV + " " : ""}${catMin} sorted by community rating, with video reviews, pros and cons and compatible parts. ${destacan(arr)}${sis && SIS[sis] ? " " + L("Sistema", "System") + ": " + SIS[sis] + "." : ""}`),
         arriba: mereceEn(arr) + ((g) => g ? seccion(L("Antes de comprar", "Before you buy"), g) : "")(listaGuias(guiasDe(cat, sis))),
         extra: cat === "Accesorios impresos en 3D" ? `<a class="promo" href="${href("anadir/")}"><span class="promo-t">${L("¿Diseñas o imprimes piezas en 3D?", "Do you design or print 3D parts?")}</span><span>${L("Sube tu adaptador, montura, pistolera o mejora impresa: elige la categoría «Accesorios impresos en 3D», pon dónde se compra o se descarga el archivo y para qué réplica es. Gratis y sin registro.", "List your printed adapter, mount, holster or upgrade: pick «3D printed accessories», add where to buy it or download the file and which replica it fits. Free, no sign-up.")}</span><span class="pill blanco">${L("Añadir", "Add")}</span></a>` : "",
         mig: [...(grupoDe(cat) ? [[L(...grupoDe(cat)[1]), "g/" + grupoDe(cat)[0] + "/"]] : []), ...(sis ? [[CAT(cat), "c/" + catSlug + "/"], [sisV, null]] : [[CAT(cat), null]])],
@@ -728,10 +738,10 @@
       const m = D.marcas[s]; if (!m) return null;
       const arr = D.productos.filter((p) => slug(p.marca) === s);
       const r = pagLista({ ruta: "marca/" + s + "/", orden, arr, filtro: "marca=" + s, mig: [[L("Marcas", "Brands"), null], [m.nombre, null]],
-        h1: L(`${m.nombre}: réplicas y accesorios de airsoft`, `${m.nombre}: airsoft replicas and accessories`),
-        titulo: L(`${m.nombre} airsoft: opiniones, reviews y catálogo | ${nombreWeb}`, `${m.nombre} airsoft: ratings, reviews and catalogue | ${nombreWeb}`),
-        descripcion: L(`Todos los productos de ${m.nombre} para airsoft con opiniones de jugadores, reviews en vídeo y compatibilidades. ${destacan(arr)}`, `Every ${m.nombre} airsoft product with player ratings, video reviews and compatible parts. ${destacan(arr)}`),
-        intro: L(`${plural(arr.length, "producto")} de ${m.nombre} en el catálogo, ordenados por la valoración de la comunidad.`, `${plural(arr.length, "product")} by ${m.nombre} in the catalogue, sorted by community rating.`) });
+        h1: L(`${m.nombre}: réplicas y accesorios de airsoft`, F`${m.nombre}: airsoft replicas and accessories`),
+        titulo: L(`${m.nombre} airsoft: opiniones, reviews y catálogo | ${nombreWeb}`, F`${m.nombre} airsoft: ratings, reviews and catalogue | ${nombreWeb}`),
+        descripcion: L(`Todos los productos de ${m.nombre} para airsoft con opiniones de jugadores, reviews en vídeo y compatibilidades. ${destacan(arr)}`, F`Every ${m.nombre} airsoft product with player ratings, video reviews and compatible parts. ${destacan(arr)}`),
+        intro: L(`${plural(arr.length, "producto")} de ${m.nombre} en el catálogo, ordenados por la valoración de la comunidad.`, F`${cuantos(arr.length, "producto", "product")} by ${m.nombre} in the catalogue, sorted by community rating.`) });
       r.indexar = arr.length >= 10 || arr.some(conContenido); // marcas con 1-9 fichas de tienda sin contenido: no se indexan aún
       return r;
     }
@@ -740,18 +750,18 @@
       if (!PLAT[k]) return null; const nombre = PLATN(k);
       const arr = D.productos.filter((p) => p.plataformas.includes(k));
       return pagLista({ ruta: "compatibles/" + k + "/", orden, arr, mig: [[L("Compatibilidades", "Compatibility"), null], [nombre, null]],
-        h1: L(`Compatible con ${nombre}`, `Compatible with ${nombre}`),
-        titulo: L(`Piezas y accesorios compatibles con ${nombre} | ${nombreWeb}`, `Parts and accessories compatible with ${nombre} | ${nombreWeb}`),
-        descripcion: L(`Lista de réplicas, cargadores, piezas internas y accesorios de airsoft compatibles con ${nombre}, con opiniones y reviews de la comunidad.`, `Airsoft replicas, magazines, internal parts and accessories compatible with ${nombre}, with community ratings and reviews.`),
-        intro: L(`Réplicas y piezas que comparten plataforma «${nombre}». Es una guía orientativa: comprueba siempre medidas y versiones antes de comprar, y si algo no encaja, avísanos desde la ficha.`, `Replicas and parts that share the "${nombre}" platform. It's a guide only: always check sizes and versions before buying, and if something doesn't fit, tell us from the product page.`) });
+        h1: L(`Compatible con ${nombre}`, F`Compatible with ${nombre}`),
+        titulo: L(`Piezas y accesorios compatibles con ${nombre} | ${nombreWeb}`, F`Parts and accessories compatible with ${nombre} | ${nombreWeb}`),
+        descripcion: L(`Lista de réplicas, cargadores, piezas internas y accesorios de airsoft compatibles con ${nombre}, con opiniones y reviews de la comunidad.`, F`Airsoft replicas, magazines, internal parts and accessories compatible with ${nombre}, with community ratings and reviews.`),
+        intro: L(`Réplicas y piezas que comparten plataforma «${nombre}». Es una guía orientativa: comprueba siempre medidas y versiones antes de comprar, y si algo no encaja, avísanos desde la ficha.`, F`Replicas and parts that share the "${nombre}" platform. It's a guide only: always check sizes and versions before buying, and if something doesn't fit, tell us from the product page.`) });
     }
 
     // Tiendas de config: solo salen en las fichas que tengan en su lista «productos» (nunca por defecto)
     const globalesDe = (p) => (CFG.tiendasGlobales || []).filter((t) => (t.productos || []).includes(p.id) && !p.tiendas.some((y) => y.nombre === t.nombre));
     // ---------- ficha técnica ----------
-    const fmt = (n, d) => Number(n).toLocaleString(EN ? "en-GB" : "es-ES", { maximumFractionDigits: d || 0 });
+    const fmt = (n, d) => Number(n).toLocaleString(LOC, { maximumFractionDigits: d || 0 });
     const julios = (fps) => 0.5 * 0.0002 * Math.pow(fps * 0.3048, 2); // bola de 0,20 g
-    const txt2 = (v) => Array.isArray(v) ? (EN ? v[1] : v[0]) : v;
+    const txt2 = (v) => Array.isArray(v) ? L(v[0], v[1]) : v;
     function filasFicha(f) {
       if (!f) return [];
       const r = [], rango = (v, u, d) => (Array.isArray(v) ? v.map((x) => fmt(x, d)).join("–") : fmt(v, d)) + u;
@@ -776,7 +786,7 @@
     }
 
     // Resumen de lo que dicen foros y reviews, siempre con sus fuentes. No es una valoración de la web: no suma estrellas.
-    const fechaLarga = (f) => new Date(f + "T12:00:00Z").toLocaleDateString(L("es-ES", "en-GB"), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const fechaLarga = (f) => new Date(f + "T12:00:00Z").toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     const vsDe = (p) => (CFG.votaciones || []).filter((par) => par.includes(p.id) && par.every((id) => D.porId[id]));
     const CANAL = (CFG.canal || {}).nombre || nombreWeb;
     const nombreConf = (c) => c.id ? D.porId[c.id].nombre : c.nombre;
@@ -788,13 +798,13 @@
       const filas = p.conf.map(fila), VER = 8;
       return `${filas.length ? `<h3 class="sub">${L("Confirmado en al menos 2 webs", "Confirmed by at least 2 sites")}</h3>
         <p class="nota">${L("Dos o más webs distintas (fabricante, tiendas o guías) dicen que encajan. No significa que lo hayamos probado nosotros: mira tu versión antes de comprar.", "Two or more different sites (maker, shops or guides) say these fit. It doesn't mean we tested them: check your version before buying.")}</p>
-        <div class="lista refs">${filas.slice(0, VER).join("")}</div>${filas.length > VER ? `<details class="hoja"><summary>${L(`Ver las otras ${filas.length - VER}`, `Show the other ${filas.length - VER}`)}</summary><div class="lista refs">${filas.slice(VER).join("")}</div></details>` : ""}` : ""}
+        <div class="lista refs">${filas.slice(0, VER).join("")}</div>${filas.length > VER ? `<details class="hoja"><summary>${L(`Ver las otras ${filas.length - VER}`, F`Show the other ${filas.length - VER}`)}</summary><div class="lista refs">${filas.slice(VER).join("")}</div></details>` : ""}` : ""}
         ${p.noVale.length ? `<h3 class="sub">${L("Ojo: esto no vale", "Careful: these don't fit")}</h3><ul class="motivos pegas no-vale">${p.noVale.map(([t, f]) => `<li>${esc(L(t[0], t[1]))} <span class="s">${enlacesWeb(f)}</span></li>`).join("")}</ul>` : ""}`;
     }
     function bloqueWeb(p) {
       const w = p.web; if (!w) return "";
       const t = (x) => esc(L(x[0], x[1])), li = (arr, c) => `<ul class="motivos ${c || ""}">${arr.map((x) => `<li>${t(x)}</li>`).join("")}</ul>`;
-      return seccion(`<span id="merece"></span>` + L(`¿Merece la pena ${esc(p.nombre)}?`, `Is the ${esc(p.nombre)} worth it?`), `<div class="op-web">
+      return seccion(`<span id="merece"></span>` + L(`¿Merece la pena ${esc(p.nombre)}?`, F`Is the ${esc(p.nombre)} worth it?`), `<div class="op-web">
         ${w.aa ? `<div class="op-aa"><b>${L("Opinión de", "Opinion from")} ${esc(CANAL)}</b><p>${t(w.aa)}</p></div>` : ""}
         <p class="op-web-v">${t(w.v)}</p>
         <h3>${L("Lo que más gusta", "What people like")}</h3>${li(w.si)}
@@ -805,7 +815,7 @@
           return `<a class="pill grande gris" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${L("Comparar con", "Compare with")} ${esc(o.nombre)}</a>`; }).join("")}</p></div>`);
     }
     // Guías (datos/guias.js, solo en español, y datos/guias-mas.js, en los dos idiomas): responden lo que la gente busca y enlazan al catálogo
-    const GUIAS = !EN ? raiz.GUIAS || {} : Object.fromEntries(Object.entries(raiz.GUIAS || {}).filter(([, g]) => g.en).map(([s, g]) => [s, { nota: "", ...g, ...g.en, nota: g.en.nota || "" }]));
+    const GUIAS = !EN ? raiz.GUIAS || {} : Object.fromEntries(Object.entries(raiz.GUIAS || {}).map(([s, g]) => [s, g, IDI === "en" ? g.en : (TR.guias || {})[s]]).filter((x) => x[2]).map(([s, g, t]) => [s, { ...g, ...t, nota: t.nota || "" }]));
     const filaGuia = (s) => `<a class="fila" href="${href("guias/" + s + "/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${esc(GUIAS[s].h1)}</span><span class="s">${esc(GUIAS[s].corto)}</span></span><span class="chev">›</span></a>`;
     const listaGuias = (ss) => { const v = ss.filter((s) => GUIAS[s]); return v.length ? `<div class="lista guia">${v.map(filaGuia).join("")}</div>` : ""; };
     const G_LEGAL = "airsoft-legal-espana-tarjeta-de-armas", G_FPS = "calculadora-fps-julios-airsoft", G_BOLAS = "que-peso-de-bolas-airsoft-usar", G_BAT = "bateria-airsoft-7-4-o-11-1-mosfet", G_HOP = "como-regular-el-hop-up", G_EMPEZAR = "que-replica-de-airsoft-comprar-para-empezar", G_GAFAS = "gafas-airsoft-antivaho", G_PRECIO = "mejores-replicas-airsoft-calidad-precio", G_SNIPER = "francotirador-airsoft-barato", G_AAP = "mejoras-aap-01";
@@ -841,9 +851,9 @@
     }
     function pagGuia(s) {
       const g = GUIAS[s]; if (!g) return null;
-      const ruta = "guias/" + s + "/", mig = [[L("Guías", "Guides"), "guias/"], [g.h1, null]], org = { "@id": absIdioma("", false) + "#organizacion" };
+      const ruta = "guias/" + s + "/", mig = [[L("Guías", "Guides"), "guias/"], [g.h1, null]], org = { "@id": absIdioma("", "es") + "#organizacion" };
       return { ruta, indexar: true, titulo: g.titulo, descripcion: g.desc,
-        jsonld: [organizacion(), migasLd(mig, ruta), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.desc, inLanguage: L("es-ES", "en"), datePublished: g.fecha, dateModified: g.fecha, image: absIdioma("og.png", false), mainEntityOfPage: absoluta(ruta), author: org, publisher: org, citation: g.f.map((x) => x[1]) },
+        jsonld: [organizacion(), migasLd(mig, ruta), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.desc, inLanguage: LOC, datePublished: g.fecha, dateModified: g.fecha, image: absIdioma("og.png", "es"), mainEntityOfPage: absoluta(ruta), author: org, publisher: org, citation: g.f.map((x) => x[1]) },
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: g.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
         html: `${migas(mig)}<article class="guia-texto"><header class="titular"><h1>${esc(g.h1)}</h1></header><p class="lead">${esc(g.lead)}</p>
           ${g.s.map(([t, h]) => seccion(esc(t), h.replace(/href="@([^"]*)"/g, (_, r) => `href="${href(r)}"`))).join("")}
@@ -853,9 +863,9 @@
           ${seccion(L("Más guías", "More guides"), listaGuias(((ss) => [...ss, G_PRIMERA, G_MEJORAS, G_LIMPIAR, G_HOP].filter((x, i, l) => x !== s && l.indexOf(x) === i))((TEMAS_GUIA.find((t) => t[1].includes(s)) || [0, []])[1])), [L("Ver todas", "See all"), "guias/"])}` };
     }
     // Normas por país (datos/normas.js): una página por país con fuente oficial y un índice que los compara
-    const NORMAS = raiz.NORMAS || {}, NORMAS_FECHA = raiz.NORMAS_FECHA || "";
+    const NORMAS = IDI === "es" || IDI === "en" || TR.normas ? raiz.NORMAS || {} : {}, NORMAS_FECHA = raiz.NORMAS_FECHA || "";
     const paisDe = (s) => Object.keys(NORMAS).find((k) => NORMAS[k].slug === s);
-    const enPais = (n) => (EN ? (n.the ? "the " : "") : "") + L(...n.nombre);
+    const enPais = (n) => (IDI === "en" && n.the ? "the " : "") + L(...n.nombre);
     const TIPOS_NORMA = { limite: L("Límite de energía", "Energy limit"), auto: L("Réplicas automáticas", "Full-auto guns"), edad: L("Edad", "Age"), permiso: L("Permiso o licencia", "Permit or licence"), marca: L("Marca de color", "Colour marking"),
       compra: L("Compra e importación", "Buying and importing"), llevar: L("Transporte", "Transport"), region: L("Normas regionales", "Regional rules"), visita: L("Si vienes de fuera", "If you're visiting"), cambio: L("Cambios en camino", "Changes ahead") };
     const NIVEL_NORMA = ["", L("Leído en el texto de la ley", "Read in the text of the law"), L("Según organismos oficiales y publicaciones de la norma", "Based on official bodies and published rules"), L("Datos incompletos", "Incomplete data")];
@@ -865,16 +875,16 @@
     const tablaNorma = (cab, filas) => `<div class="tabla-guia tabla-normas"><table><thead><tr>${cab.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody></table></div>`;
     const tablaPaises = (ks) => tablaNorma([L("País", "Country"), L("Energía", "Energy"), L("Edad", "Age"), L("Permiso", "Permit"), L("Transporte", "Transport"), L("Color", "Colour")], ks.map((k) => { const n = NORMAS[k];
       return `<tr data-pais="${k}"><th scope="row"><a href="${href("normas/" + n.slug + "/")}">${esc(L(...n.nombre))}</a></th>${["limite", "edad", "permiso", "llevar", "marca"].map((t) => `<td>${datoNorma(n, t)}</td>`).join("")}</tr>`; }));
-    const porNombre = (ks) => ks.sort((a, b) => L(...NORMAS[a].nombre).localeCompare(L(...NORMAS[b].nombre), EN ? "en" : "es"));
+    const porNombre = (ks) => ks.sort((a, b) => L(...NORMAS[a].nombre).localeCompare(L(...NORMAS[b].nombre), LOC));
     const avisoNormas = () => `<p class="s">${L("Esto es un resumen para orientarte, no asesoramiento legal. Las normas cambian: antes de comprar o viajar, abre la fuente y pregunta a la policía del país o al campo.", "This is a summary to point you in the right direction, not legal advice. Rules change: before you buy or travel, open the source and ask the country's police or the field.")}</p>`;
     function pagNormas() {
       const ks = Object.keys(NORMAS); if (!ks.length) return null;
-      const h1 = L("Normas de airsoft por país", "Airsoft laws by country"), org = { "@id": absIdioma("", false) + "#organizacion" };
-      const desc = L(`Límite de julios, edad, permisos, transporte y marca de color del airsoft en ${ks.length} países, con la ley o la fuente oficial de cada uno.`, `Joule limits, age, permits, transport and colour markings for airsoft in ${ks.length} countries, each with its law or official source.`);
-      const sin = [...(raiz.NORMAS_SIN || [])].sort((a, b) => L(...a[1]).localeCompare(L(...b[1]), EN ? "en" : "es")), sinDatos = sin.filter((x) => !x[2]);
+      const h1 = L("Normas de airsoft por país", "Airsoft laws by country"), org = { "@id": absIdioma("", "es") + "#organizacion" };
+      const desc = L(`Límite de julios, edad, permisos, transporte y marca de color del airsoft en ${ks.length} países, con la ley o la fuente oficial de cada uno.`, F`Joule limits, age, permits, transport and colour markings for airsoft in ${ks.length} countries, each with its law or official source.`);
+      const sin = [...(raiz.NORMAS_SIN || [])].sort((a, b) => L(...a[1]).localeCompare(L(...b[1]), LOC)), sinDatos = sin.filter((x) => !x[2]);
       return { ruta: "normas/", indexar: true, titulo: L("Normas de airsoft por país: julios, edad y permisos", "Airsoft laws by country: joules, age and permits"), descripcion: desc,
         jsonld: [organizacion(), migasLd([[h1, null]], "normas/"), { "@context": "https://schema.org", "@type": "ItemList", name: h1, itemListElement: ks.map((k, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("normas/" + NORMAS[k].slug + "/"), name: L(...NORMAS[k].nombre) })) },
-          { "@context": "https://schema.org", "@type": "Article", headline: h1, description: desc, inLanguage: L("es-ES", "en"), datePublished: NORMAS_FECHA, dateModified: NORMAS_FECHA, image: absIdioma("og.png", false), mainEntityOfPage: absoluta("normas/"), author: org, publisher: org }],
+          { "@context": "https://schema.org", "@type": "Article", headline: h1, description: desc, inLanguage: LOC, datePublished: NORMAS_FECHA, dateModified: NORMAS_FECHA, image: absIdioma("og.png", "es"), mainEntityOfPage: absoluta("normas/"), author: org, publisher: org }],
         html: `${migas([[h1, null]])}<article class="guia-texto"><header class="titular"><h1>${h1}</h1></header><p class="lead">${L("Una réplica legal en España puede ser un arma en Italia o en Irlanda. Aquí tienes lo que pide cada país. Pulsa en su nombre para ver el detalle y la fuente.", "A gun that's legal in Spain can count as a weapon in Italy or Ireland. Here's what each country asks for. Tap its name for the details and the source.")}</p>
           <p id="tu-pais" class="tu-pais" hidden>${L("Tu país", "Your country")}: <a></a></p>
           ${[["europa", L("Europa", "Europe")], ["america", L("América", "The Americas")], ["resto", L("África, Asia y Oceanía", "Africa, Asia and Oceania")]].map(([r, t]) => seccion(t, tablaPaises(porNombre(ks.filter((k) => NORMAS[k].region === r))))).join("")}
@@ -884,16 +894,16 @@
     }
     function pagNorma(s) {
       const k = paisDe(s), n = NORMAS[k]; if (!n) return null;
-      const pais = enPais(n), ruta = "normas/" + s + "/", fecha = n.fecha || NORMAS_FECHA, h1 = L(`Normas de airsoft en ${pais}`, `Airsoft laws in ${pais}`), org = { "@id": absIdioma("", false) + "#organizacion" };
+      const pais = enPais(n), ruta = "normas/" + s + "/", fecha = n.fecha || NORMAS_FECHA, h1 = L(`Normas de airsoft en ${pais}`, F`Airsoft laws in ${pais}`), org = { "@id": absIdioma("", "es") + "#organizacion" };
       const mig = [[L("Normas por país", "Laws by country"), "normas/"], [L(...n.nombre), null]], nf = (i) => EN ? new URL(n.f[i][1]).hostname.replace("www.", "") : n.f[i][0];
       const filas = n.r.map(([t, , txt, i]) => `<tr><th scope="row">${TIPOS_NORMA[t]}</th><td>${esc(L(...txt))}${i != null ? ` <a class="fuente" href="${esc(urlSegura(n.f[i][1]))}" target="_blank" rel="noopener" title="${esc(nf(i))}">${L("Fuente", "Source")} ${i + 1}</a>` : ""}</td></tr>`);
       const vec = (VECINOS[k] || "").split(" ").filter((x) => NORMAS[x]);
-      return { ruta, indexar: true, titulo: L(`Airsoft en ${pais}: julios, edad y transporte`, `Airsoft laws in ${pais}: joules, age, transport`), descripcion: L(...n.lead),
-        jsonld: [organizacion(), migasLd(mig, ruta), { "@context": "https://schema.org", "@type": "Article", headline: h1, description: L(...n.lead), inLanguage: L("es-ES", "en"), datePublished: fecha, dateModified: fecha, image: absIdioma("og.png", false), mainEntityOfPage: absoluta(ruta), author: org, publisher: org, about: { "@type": "Country", name: L(...n.nombre) }, citation: n.f.map((x) => x[1]) }],
+      return { ruta, indexar: true, titulo: L(`Airsoft en ${pais}: julios, edad y transporte`, F`Airsoft laws in ${pais}: joules, age, transport`), descripcion: L(...n.lead),
+        jsonld: [organizacion(), migasLd(mig, ruta), { "@context": "https://schema.org", "@type": "Article", headline: h1, description: L(...n.lead), inLanguage: LOC, datePublished: fecha, dateModified: fecha, image: absIdioma("og.png", "es"), mainEntityOfPage: absoluta(ruta), author: org, publisher: org, about: { "@type": "Country", name: L(...n.nombre) }, citation: n.f.map((x) => x[1]) }],
         html: `${migas(mig)}<article class="guia-texto"><header class="titular"><h1>${esc(h1)}</h1></header><p class="lead">${esc(L(...n.lead))}</p>
           ${seccion(L("Qué dice la norma", "What the rules say"), `<div class="tabla-guia ficha-norma"><table><tbody>${filas.join("")}</tbody></table></div><p class="s">${NIVEL_NORMA[n.nivel]}. ${L("Consultado el", "Checked on")} <time datetime="${fecha}">${fechaLarga(fecha)}</time>.</p>`)}
           ${n.no ? seccion(L("Sin confirmar", "Not confirmed"), `<p>${esc(L(...n.no))}</p>`) : ""}
-          ${n.j ? seccion(L("Pasado a FPS", "In FPS"), tablaNorma(["", L("Julios", "Joules"), L("FPS con bola de 0,20 g", "FPS with a 0.20 g BB")], n.j.map(([t, j]) => `<tr><th scope="row">${esc(L(...t))}</th><td>${String(j).replace(".", L(",", "."))} J</td><td>${fpsDe020(j)}</td></tr>`)) + `<p>${L("Es la equivalencia por cálculo, para que te hagas una idea. El límite del campo donde juegues puede ser más bajo.", "That's the calculated equivalent, to give you an idea. The limit at the field where you play may be lower.")}</p>`) : ""}
+          ${n.j ? seccion(L("Pasado a FPS", "In FPS"), tablaNorma(["", L("Julios", "Joules"), L("FPS con bola de 0,20 g", "FPS with a 0.20 g BB")], n.j.map(([t, j]) => `<tr><th scope="row">${esc(L(...t))}</th><td>${String(j).replace(".", IDI === "en" ? "." : ",")} J</td><td>${fpsDe020(j)}</td></tr>`)) + `<p>${L("Es la equivalencia por cálculo, para que te hagas una idea. El límite del campo donde juegues puede ser más bajo.", "That's the calculated equivalent, to give you an idea. The limit at the field where you play may be lower.")}</p>`) : ""}
           ${seccion(L("Fuentes", "Sources"), `<ol>${n.f.map((x, i) => `<li><a href="${esc(urlSegura(x[1]))}" target="_blank" rel="noopener">${esc(nf(i))}</a></li>`).join("")}</ol>`)}
           ${avisoNormas()}
           ${vec.length ? seccion(L("Comparar con otros países", "Compare with other countries"), tablaPaises([k, ...vec]), [L("Ver todos", "See all"), "normas/"]) : ""}</article>
@@ -905,8 +915,8 @@
     function pagMerece() {
       const ps = D.productos.filter((p) => p.web), nombre = L("¿Merece la pena?", "Is it worth it?"), anyo = new Date().getFullYear();
       return { ruta: "merece-la-pena/", indexar: true,
-        titulo: L(`¿Qué réplica de airsoft merece la pena? Opiniones y fallos (${anyo})`, `Which airsoft replicas are worth it? Opinions and problems (${anyo})`),
-        descripcion: L(`Lo que dicen los jugadores de ${ps.length} réplicas de airsoft: qué gusta, qué falla y para quién es cada una. Resumen con fuentes, y puedes votar.`, `What players say about ${ps.length} airsoft replicas: what they like, what fails and who each one is for. Sourced summaries, and you can vote.`),
+        titulo: L(`¿Qué réplica de airsoft merece la pena? Opiniones y fallos (${anyo})`, F`Which airsoft replicas are worth it? Opinions and problems (${anyo})`),
+        descripcion: L(`Lo que dicen los jugadores de ${ps.length} réplicas de airsoft: qué gusta, qué falla y para quién es cada una. Resumen con fuentes, y puedes votar.`, F`What players say about ${ps.length} airsoft replicas: what they like, what fails and who each one is for. Sourced summaries, and you can vote.`),
         jsonld: [migasLd([[nombre, null]], "merece-la-pena/"), { "@context": "https://schema.org", "@type": "ItemList", name: nombre, itemListElement: ps.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) }],
         html: `${migas([[nombre, null]])}<header class="titular"><h1>${L("¿Qué réplica de airsoft merece la pena?", "Which airsoft replicas are worth it?")}</h1></header>
           <p class="lead">${L("Hemos leído foros y reviews y resumimos qué gusta y qué falla de cada réplica, con enlace a las fuentes. ¿No estás de acuerdo? Entra y vota.", "We read forums and reviews and sum up what people like and what fails on each replica, with links to the sources. Disagree? Go in and vote.")}</p>
@@ -929,20 +939,20 @@
       const mig = [[CAT(p.categoria), "c/" + p.catSlug + "/"], ...(p.sistema ? [[V(p.sistema), "c/" + p.catSlug + "/" + slug(p.sistema) + "/"]] : []), [p.nombre, null]];
       const plats = p.plataformas.map(PLATN).join(", ");
       const w = p.web, tw = (x) => L(x[0], x[1]);
-      const confTxt = p.conf.length ? L(`Al menos dos webs distintas confirman que es compatible con: ${p.conf.slice(0, 8).map(nombreConf).join(", ")}.`, `At least two different sites confirm it fits: ${p.conf.slice(0, 8).map(nombreConf).join(", ")}.`)
+      const confTxt = p.conf.length ? L(`Al menos dos webs distintas confirman que es compatible con: ${p.conf.slice(0, 8).map(nombreConf).join(", ")}.`, F`At least two different sites confirm it fits: ${p.conf.slice(0, 8).map(nombreConf).join(", ")}.`)
         + (p.noVale.length ? L(" No vale: ", " Doesn't fit: ") + p.noVale.map((x) => tw(x[0])).join(" ") : "") : "";
       const pregWeb = w ? [
-        [L(`¿Merece la pena ${p.nombre}?`, `Is the ${p.nombre} worth it?`), tw(w.v)],
-        [L(`¿Qué fallos o pegas tiene ${p.nombre}?`, `What problems does the ${p.nombre} have?`), w.no.map(tw).join(" ")],
-        [L(`¿Para quién es ${p.nombre}?`, `Who is the ${p.nombre} for?`), tw(w.para)]
+        [L(`¿Merece la pena ${p.nombre}?`, F`Is the ${p.nombre} worth it?`), tw(w.v)],
+        [L(`¿Qué fallos o pegas tiene ${p.nombre}?`, F`What problems does the ${p.nombre} have?`), w.no.map(tw).join(" ")],
+        [L(`¿Para quién es ${p.nombre}?`, F`Who is the ${p.nombre} for?`), tw(w.para)]
       ] : [];
       const preguntas = EN ? [
-        [`What do players think of the ${p.nombre}?`, n ? `It averages ${p.media.toFixed(1)} out of 5 from ${plural(n, "rating")}.${prosTop.length ? " Most liked: " + prosTop.join("; ") + "." : ""}` : ""],
-        [`What is the ${p.nombre} compatible with?`, confTxt || listaCompat.length ? confTxt || `Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.` : ""],
-        ...(p.piezasTop.length ? [[`What are the best upgrades for the ${p.nombre}?`, `According to ${plural(p.builds.length, "community build")}, the parts that work best are: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + plural(x.n, "build") + ")").join(", ")}.`]] : []),
-        ...(tiendas.length ? [[`Where to buy the ${p.nombre}?`, `You can find it at ${tiendas.map((t) => t.nombre + (t.codigo ? " (code " + t.codigo + ")" : "")).join(", ")}.`]] : []),
-        ...(p.ficha && (p.ficha.fps || p.ficha.julios) ? [[`How powerful is the ${p.nombre}?`, `Reference figure: ${filasFicha(p.ficha)[0][1]}. It can vary by version and country.`]] : []),
-        ...(p.sistema && SIS[p.sistema] ? [[`What system does the ${p.nombre} use?`, `It's ${SIS[p.sistema]}.`]] : [])
+        [L("", F`What do players think of the ${p.nombre}?`), n ? L("", F`It averages ${p.media.toFixed(1)} out of 5 from ${cuantos(n, "", "rating")}.`) + (prosTop.length ? " " + L("", "Most liked") + ": " + prosTop.join("; ") + "." : "") : ""],
+        [L("", F`What is the ${p.nombre} compatible with?`), confTxt || listaCompat.length ? confTxt || L("", F`Based on its platform (${plats}), it works with ${listaCompat.join(", ")}, among others. Always check sizes and versions.`) : ""],
+        ...(p.piezasTop.length ? [[L("", F`What are the best upgrades for the ${p.nombre}?`), L("", F`According to ${cuantos(p.builds.length, "", "community build")}, the parts that work best are: ${p.piezasTop.slice(0, 5).map((x) => D.porId[x.id].nombre + " (" + cuantos(x.n, "build", "build") + ")").join(", ")}.`)]] : []),
+        ...(tiendas.length ? [[L("", F`Where to buy the ${p.nombre}?`), L("", F`You can find it at ${tiendas.map((t) => t.nombre + (t.codigo ? " (" + L("", "Code").toLowerCase() + " " + t.codigo + ")" : "")).join(", ")}.`)]] : []),
+        ...(p.ficha && (p.ficha.fps || p.ficha.julios) ? [[L("", F`How powerful is the ${p.nombre}?`), L("", F`Reference figure: ${filasFicha(p.ficha)[0][1]}. It can vary by version and country.`)]] : []),
+        ...(p.sistema && SIS[p.sistema] ? [[L("", F`What system does the ${p.nombre} use?`), L("", F`It's ${SIS[p.sistema]}.`)]] : [])
       ] : [
         [`¿Qué opinan los jugadores de ${p.nombre}?`, n ? `Tiene una media de ${p.media.toFixed(1)} sobre 5 con ${plural(n, "opinión", "opiniones")}.${prosTop.length ? " Lo más valorado: " + prosTop.join("; ") + "." : ""}` : ""],
         [`¿Con qué es compatible ${p.nombre}?`, confTxt || listaCompat.length ? confTxt || `Según su plataforma (${plats}), es compatible con ${listaCompat.join(", ")}, entre otros. Comprueba siempre medidas y versiones.` : ""],
@@ -953,9 +963,9 @@
         ...(p.sistema && SISTEMAS[p.sistema] ? [[`¿Qué sistema usa ${p.nombre}?`, `Es ${SISTEMAS[p.sistema]}.`]] : [])
       ];
       const desc = (EN
-        ? `${p.nombre}: ${n ? `${p.media.toFixed(1)}★ from ${plural(n, "rating")}, ` : ""}${p.reviews.length ? plural(p.reviews.length, "video review") + ", " : "review, "}ratings, where to buy and compatible parts. ${p.descripcion}`
+        ? `${p.nombre}: ${n ? `${p.media.toFixed(1)}★ (${cuantos(n, "", "rating")}), ` : ""}${p.reviews.length ? cuantos(p.reviews.length, "", "video review") + ", " : "review, "}${L("", "ratings, where to buy and compatible parts")}. ${p.descripcion}`
         : `${p.nombre}: ${n ? `${p.media.toFixed(1)}★ con ${plural(n, "opinión", "opiniones")}, ` : ""}${p.reviews.length ? plural(p.reviews.length, "review") + " en vídeo, " : "review, "}opiniones, dónde comprar y piezas compatibles. ${p.descripcion}`).replace(/\s+/g, " ");
-      const descFin = w ? L(`¿Merece la pena ${p.nombre}? `, `Is the ${p.nombre} worth it? `) + tw(w.v) : desc;
+      const descFin = w ? L(`¿Merece la pena ${p.nombre}? `, F`Is the ${p.nombre} worth it? `) + tw(w.v) : desc;
       const descCorta = descFin.length <= 158 ? descFin : descFin.slice(0, 157).replace(/[\s,.;:·–-]+[^\s]*$/, "") + "…";
 
       const ld = { "@context": "https://schema.org", "@type": "Product", name: p.nombre, brand: { "@type": "Brand", name: p.marca },
@@ -978,8 +988,8 @@
 
       return {
         ruta: "p/" + p.id + "/", indexar: conContenido(p),
-        titulo: w ? L(`${p.nombre}: opiniones, fallos y si merece la pena`, `${p.nombre} review: pros, problems and is it worth it?`)
-          : L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, `${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
+        titulo: w ? L(`${p.nombre}: opiniones, fallos y si merece la pena`, F`${p.nombre} review: pros, problems and is it worth it?`)
+          : L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, F`${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
         descripcion: descCorta, imagen: p.foto && urlSegura(p.foto) ? p.foto : (p.reviews.map((v) => video(v.url).yt).filter(Boolean).map((y) => "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg")[0] || ""),
         jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [...pregWeb, ...preguntas].filter(([, a]) => a).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
         html: `${migas(mig)}
@@ -990,7 +1000,7 @@
               <button class="pill grande gris btn-comparar" type="button" data-comparar="${esc(p.id)}">${L("Comparar", "Compare")}</button>${p.comunidad ? `<span class="s">${L("Añadido por la comunidad", "Added by the community")}</span>` : ""}</div></div></header>
           ${p.id.includes("-vs-") ? "" : bloqueVoto(GUSTA + p.id, [["me-gusta", L("👍 Sí", "👍 Yes")], ["no-me-gusta", L("👎 No", "👎 No")]], L("¿Te gusta?", "Do you like it?"))}
           <div class="tira">
-            <div><span class="k">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Valoraciones", "Ratings")}</span><b>${n ? p.media.toFixed(1) : "–"}</b><span class="estrellas">${estrellas(p.media)}</span></div>
+            <div><span class="k">${n ? cuantos(n, "valoración", "rating", "valoraciones") : L("Valoraciones", "Ratings")}</span><b>${n ? p.media.toFixed(1) : "–"}</b><span class="estrellas">${estrellas(p.media)}</span></div>
             ${p.sistema ? `<a href="${href("c/" + p.catSlug + "/" + slug(p.sistema) + "/")}"><span class="k">${L("Sistema", "System")}</span><b>${esc(V(p.sistema))}</b><span>${L("Ver ranking", "See ranking")}</span></a>` : ""}
             <a href="${href("marca/" + slug(p.marca) + "/")}"><span class="k">${L("Marca", "Brand")}</span><b class="peq">${esc(V(p.marca))}</b><span>${L("Ver más", "See more")}</span></a>
             ${p.ficha && p.ficha.fps ? `<div><span class="k">${L("Potencia", "Power")}</span><b>${esc(Array.isArray(p.ficha.fps) ? p.ficha.fps[1] : p.ficha.fps)}</b><span>FPS</span></div>` : ""}
@@ -1005,11 +1015,11 @@
           ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `${chipsTipo(largos.map((v) => v.tipo || "review"), TIPO_VIDEO_TXT)}<div class="videos filtrable">${largos.slice().sort(ordenVideos).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
             <details class="hoja"><summary>${L("Añadir un vídeo", "Add a video")}</summary>${formReview(p)}</details>`)}
 
-          ${cortos.length ? seccion("<span id=\"cortos\"></span>" + L("Vídeos cortos", "Short videos"), `<p class="nota">${L(`Partidas, sonido, trucos y más con ${esc(p.nombre)} en Shorts, TikTok e Instagram.`, `Gameplay, sound, tips and more with the ${esc(p.nombre)} on Shorts, TikTok and Instagram.`)}</p>
+          ${cortos.length ? seccion("<span id=\"cortos\"></span>" + L("Vídeos cortos", "Short videos"), `<p class="nota">${L(`Partidas, sonido, trucos y más con ${esc(p.nombre)} en Shorts, TikTok e Instagram.`, F`Gameplay, sound, tips and more with the ${esc(p.nombre)} on Shorts, TikTok and Instagram.`)}</p>
             <div class="videos">${cortos.slice().sort(ordenVideos).map((v) => htmlVideo(v, p)).join("")}</div>`) : ""}
 
           ${seccion(L("Valoraciones y reseñas", "Ratings and reviews"), `<div class="valoracion"><div class="gordo"><b>${n ? p.media.toFixed(1) : "–"}</b><span>${L("de 5", "of 5")}</span></div>
-              <div class="barras">${dist.map(([s, c]) => `<div class="barra"><span>${"★".repeat(s)}</span><div><i style="width:${n ? (c / n) * 100 : 0}%"></i></div></div>`).join("")}<span class="s">${n ? (EN ? plural(n, "rating") : plural(n, "valoración", "valoraciones")) : L("Sin valoraciones todavía", "No ratings yet")}</span></div></div>
+              <div class="barras">${dist.map(([s, c]) => `<div class="barra"><span>${"★".repeat(s)}</span><div><i style="width:${n ? (c / n) * 100 : 0}%"></i></div></div>`).join("")}<span class="s">${n ? cuantos(n, "valoración", "rating", "valoraciones") : L("Sin valoraciones todavía", "No ratings yet")}</span></div></div>
             ${n ? `<div class="carrusel resenas">${p.opiniones.slice().reverse().map(htmlOpinion).join("")}</div>` : ""}
             <details class="hoja" id="opinar" ${n ? "" : "open"}><summary>${L("Escribir una reseña", "Write a review")}</summary>${formOpinion(p)}</details>`)}
 
@@ -1021,7 +1031,7 @@
 
           ${esReplica(p) || p.builds.length ? seccion("<span id=\"builds\"></span>" + L("Builds de la comunidad", "Community builds"), `
             ${p.piezasTop.length ? `<h3 class="sub">${L("Piezas que más funcionan", "Parts that work best")}</h3><div class="lista">${p.piezasTop.slice(0, 8).map(({ id, n }) => { const o = D.porId[id];
-              return `<a class="fila" href="${href("p/" + o.id + "/")}">${icono(o.categoria)}<span class="fila-txt"><span class="t">${esc(o.nombre)}</span><span class="s">${esc(CAT(o.categoria))}</span></span><span class="cuenta">${plural(n, "build")}</span></a>`; }).join("")}</div>` : ""}
+              return `<a class="fila" href="${href("p/" + o.id + "/")}">${icono(o.categoria)}<span class="fila-txt"><span class="t">${esc(o.nombre)}</span><span class="s">${esc(CAT(o.categoria))}</span></span><span class="cuenta">${cuantos(n, "build", "build")}</span></a>`; }).join("")}</div>` : ""}
             ${p.builds.length ? `<div class="builds">${p.builds.slice(0, 20).map((b) => htmlBuild(b, p)).join("")}</div>` : `<p class="vacio-peq">${L("Aún no hay builds de esta réplica. ¿Cómo la tienes montada tú?", "No builds for this replica yet. How is yours set up?")}</p>`}
             <details class="hoja"><summary>${L("Compartir mi build", "Share my build")}</summary>${formBuild(p)}</details>`) : ""}
 
@@ -1053,7 +1063,7 @@
 
     function pagAnadir() {
       const sis = sistemasDe(D.productos);
-      return { ruta: "anadir/", indexar: true, titulo: L(`Añadir un producto al catálogo · ${nombreWeb}`, `Add a product to the catalogue · ${nombreWeb}`),
+      return { ruta: "anadir/", indexar: true, titulo: L(`Añadir un producto al catálogo · ${nombreWeb}`, F`Add a product to the catalogue · ${nombreWeb}`),
         descripcion: L("Añade una réplica, pieza, adaptador o equipo de airsoft al catálogo sin registrarte. Fabricantes y vendedores pequeños también pueden subir sus productos.", "Add an airsoft replica, part, adapter or piece of gear to the catalogue without signing up. Makers and small sellers can list their products too."),
         html: `<header class="titular"><p class="sobre">${L("Sin registro", "No sign-up")}</p><h1>${L("Añadir un producto", "Add a product")}</h1></header>
         <p class="lead">${L("Réplicas, piezas, adaptadores, ropa… lo que sea. Si eres fabricante o vendedor pequeño, pon el enlace a tu web y saldrá en «Dónde comprar». No hace falta registrarse.", "Replicas, parts, adapters, clothing… anything. If you're a maker or small seller, add your shop link and it will show under \"Where to find it\". No sign-up needed.")}</p>
@@ -1079,8 +1089,8 @@
       D.productos.forEach((p) => p.tiendas.filter((t) => (t.codigo || t.nota) && !t.az).forEach((t) => filas.push({ t, p }))); // AirsoftZone ya sale arriba (código para toda la tienda)
       const anyo = new Date().getFullYear();
       return { ruta: "ofertas/", indexar: true,
-        titulo: L(`Códigos de descuento y ofertas de airsoft (${anyo}) | ${nombreWeb}`, `Airsoft discount codes and deals (${anyo}) | ${nombreWeb}`),
-        descripcion: L(`Códigos de descuento de tiendas de airsoft, promociones y precios más baratos encontrados por la comunidad. Actualizado ${anyo}.`, `Airsoft shop discount codes, promotions and cheaper prices found by the community. Updated ${anyo}.`),
+        titulo: L(`Códigos de descuento y ofertas de airsoft (${anyo}) | ${nombreWeb}`, F`Airsoft discount codes and deals (${anyo}) | ${nombreWeb}`),
+        descripcion: L(`Códigos de descuento de tiendas de airsoft, promociones y precios más baratos encontrados por la comunidad. Actualizado ${anyo}.`, F`Airsoft shop discount codes, promotions and cheaper prices found by the community. Updated ${anyo}.`),
         html: `<header class="titular"><p class="sobre">${L("Ofertas", "Deals")}</p><h1>${L("Códigos de descuento de airsoft", "Airsoft discount codes")}</h1></header>
           <p class="lead">${L("Códigos y promociones que comparten tiendas y jugadores. Las ofertas caducadas desaparecen solas.", "Codes and promotions shared by shops and players. Expired deals disappear automatically.")}</p>
           <div class="lista">${filas.map(({ t, p }) => `<div class="fila tienda">${p ? icono(p.categoria) : `<span class="ico" style="--c:#FF6B00"><svg viewBox="0 0 24 24"><path d="M3 4h8l10 10-7 7L4 11zm4 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span>`}<span class="fila-txt"><span class="t">${esc(t.nombre)}${t.precio ? ` · ${esc(t.precio)}` : ""}</span>${p ? `<a class="s" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>` : ""}${htmlCodigo(t)}</span>
@@ -1090,7 +1100,7 @@
 
     function pagColabora() {
       const bloque = (t, txt, cta, r) => `<a class="bloque" href="${href(r)}"><b>${t}</b><span>${txt}</span><span class="pill">${cta}</span></a>`;
-      return { ruta: "colabora/", indexar: true, titulo: L(`Sube tu review, tu producto o tu tienda · ${nombreWeb}`, `List your review, product or shop · ${nombreWeb}`),
+      return { ruta: "colabora/", indexar: true, titulo: L(`Sube tu review, tu producto o tu tienda · ${nombreWeb}`, F`List your review, product or shop · ${nombreWeb}`),
         descripcion: L("Creadores, marcas, tiendas y jugadores: sube tus reviews de airsoft, tus productos o los enlaces de tu tienda gratis y sin registrarte para ganar visitas.", "Creators, brands, shops and players: add your airsoft reviews, products or shop links for free, no sign-up, and get more visits."),
         html: `<header class="titular"><p class="sobre">${L("Colabora", "Contribute")}</p><h1>${L("Gana visitas subiendo lo tuyo", "Get more visits by listing yours")}</h1></header>
         <p class="lead">${L("Este catálogo lo consultan jugadores que están a punto de comprar. Todo es gratis y sin registro: rellenas un formulario y, tras una revisión rápida, sale publicado.", "Players about to buy check this catalogue. Everything is free with no sign-up: fill in a form and it goes live after a quick review.")}</p>
@@ -1116,7 +1126,7 @@
       const titulo = o ? `<a class="t" href="${href("p/" + o.id + "/")}">${esc(nombre)}</a>` : `<span class="t">${esc(nombre)}</span>`;
       return `<div class="fila ref">${o ? icono(o.categoria) : icono("Otros accesorios")}<span class="fila-txt">${titulo}
         <span class="s">${r.referencia ? `${L("Ref.", "Ref.")} <span class="codigo">${esc(r.referencia)}</span>` : ""}${r.encaje ? ` · ${esc(ENCAJE_TXT[r.encaje])}` : ""}${r.nota ? ` · ${esc(r.nota)}` : ""}</span></span>
-        ${r.verificado ? `<span class="sello" title="${L("Comprobado por el equipo de " + nombreWeb, "Checked by the " + nombreWeb + " team")}">✓ ${L("Comprobado", "Checked")}</span>` : `<span class="s">${L("Comunidad", "Community")}</span>`}</div>`;
+        ${r.verificado ? `<span class="sello" title="${L("Comprobado por el equipo de " + nombreWeb, F`Checked by the ${nombreWeb} team`)}">✓ ${L("Comprobado", "Checked")}</span>` : `<span class="s">${L("Comunidad", "Community")}</span>`}</div>`;
     }
     const TIPO_VIDEO_TXT = { review: "Review", prueba: L("Prueba de tiro", "Shooting test"), despiece: L("Despiece", "Teardown"), modificacion: L("Modificación", "Mod"), partida: L("Partida", "Gameplay") };
     const TIPO_GUIA_TXT = { fallo: L("Fallo y solución", "Issue and fix"), modificacion: L("Modificación", "Mod"), mantenimiento: L("Mantenimiento", "Maintenance") };
@@ -1145,8 +1155,8 @@
         <label>${L("Otras piezas con su referencia", "Other parts with reference")} <span class="ayuda">${L("Una por línea: marca, pieza y referencia", "One per line: brand, part and part number")}</span><textarea name="piezas_ref" maxlength="1500" placeholder="${L("Ej.: PROMETHEUS cañón EG 6,03 455 mm · ref. PR-EG-455", "E.g. PROMETHEUS EG barrel 6.03 455 mm · ref. PR-EG-455")}"></textarea></label>
         <label>${L("Nombre o alias", "Name or nickname")} <input name="autor" maxlength="40" placeholder="${L("Opcional", "Optional")}"></label>
         ${antiBots()}${pieForm}</form>`;
-    const rolTxt = (r) => EN ? ROLES_EN[r] || r : r;
-    const decimal = (n) => EN ? String(n) : String(n).replace(".", ",");
+    const rolTxt = (r) => L(r, ROLES_EN[r] || r);
+    const decimal = (n) => IDI === "en" ? String(n) : String(n).replace(".", ",");
     function htmlBuild(b, p) {
       const ps = b.piezas.map((id) => D.porId[id]).filter(Boolean);
       const v = b.media ? video(b.media) : null;
@@ -1162,8 +1172,8 @@
     }
 
     // ---------- formularios (sin registro) ----------
-    const antiBots = () => `<input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="suma"></div>`; // la suma anti-bots la pone app.js al abrir la página
+    const antiBots = (sinSuma) => `<input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      ${sinSuma ? "" : `<div class="suma"></div>`}`; // la suma anti-bots la pone app.js al abrir la página (las opiniones van sin ella: se revisan todas a mano)
     const pieForm = `<div class="msg" role="status"></div><div><button class="boton" type="submit">${L("Enviar", "Send")}</button>
       <span class="s">${L("Se publica cuando lo revisemos. Sin registro.", "Goes live once we review it. No sign-up.")}</span></div>`;
     const selEstrellas = (campo) => `<div class="selector-estrellas" data-campo="${campo}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" aria-label="${i} ${L("estrellas", "stars")}">★</button>`).join("")}</div><input type="hidden" name="${campo}">`;
@@ -1173,13 +1183,14 @@
         <label>${L("Autor o canal", "Author or channel")} <input name="autor" maxlength="80"></label></div>${antiBots()}${pieForm}</form>`;
     const formOpinion = (p) => `<form class="formulario" data-tipo="opiniones"><input type="hidden" name="producto" value="${esc(p.id)}">
         <div class="campo">${L("Puntuación", "Rating")} ${selEstrellas("estrellas")}</div>
+        <label>${L("Tu opinión en una frase", "Your review in one sentence")} <textarea name="texto" class="corta" maxlength="1500" placeholder="${L("Ej.: tira recto, pero los cargadores fallan", "E.g. shoots straight, but the mags are weak")}"></textarea></label>
+        <details class="mas-datos"><summary>${L("Añadir más detalles (opcional)", "Add more details (optional)")}</summary><div>
         <label>${L("Puntos fuertes", "Pros")} <input name="pros" maxlength="300" placeholder="${L("Lo mejor que tiene", "What's best about it")}"></label>
         <label>${L("Puntos flojos", "Cons")} <input name="contras" maxlength="300" placeholder="${L("Lo que mejorarías", "What you'd improve")}"></label>
         <div class="campo">${L("Utilidad en partida", "Usefulness in game")} ${selEstrellas("utilidad")}</div>
-        <label>${L("Tu opinión", "Your review")} <textarea name="texto" maxlength="1500"></textarea></label>
         <div class="dos"><label>${L("Nombre o alias", "Name or nickname")} <input name="nombre" maxlength="40" placeholder="${L("Opcional", "Optional")}"></label>
-        <label>${L("Tu nivel", "Your level")} <select name="nivel"><option value="">—</option>${(EN ? ["Beginner", "Regular player", "Veteran", "Tech / shop"] : ["Empezando", "Jugador habitual", "Veterano", "Técnico / tienda"]).map((x) => `<option>${x}</option>`).join("")}</select></label></div>
-        ${antiBots()}${pieForm}</form>`;
+        <label>${L("Tu nivel", "Your level")} <select name="nivel"><option value="">—</option>${[L("Empezando", "Beginner"), L("Jugador habitual", "Regular player"), L("Veterano", "Veteran"), L("Técnico / tienda", "Tech / shop")].map((x) => `<option>${x}</option>`).join("")}</select></label></div></div></details>
+        ${antiBots(true)}${pieForm}</form>`;
     const formTienda = (p) => `<form class="formulario" data-tipo="tiendas"><input type="hidden" name="producto" value="${p ? esc(p.id) : ""}">
         <label>${L("Nombre de la tienda", "Shop name")} <input name="nombre" required maxlength="80"></label>
         <label>${L("Enlace", "Link")}${p ? L(" al producto", " to the product") : ""} <input name="url" type="url" ${p ? "required" : ""} placeholder="https://"></label>
@@ -1227,7 +1238,7 @@
       return `<section class="sec votar" data-comparacion="${esc(k)}"><div class="sec-cab"><h2>${titulo}</h2></div>
         <div class="votos">${opciones.map(([id, nombre]) => { const n = +votos[id] || 0, pc = total ? Math.round(n * 100 / total) : 0;
           return `<button class="voto" type="button" data-votar="${esc(id)}" data-n="${n}"><span class="t">${esc(nombre)}</span><span class="barra-voto"><i style="width:${pc}%"></i></span><span class="s">${total ? pc + " %" : L("Vota", "Vote")}</span></button>`; }).join("")}</div>
-        <p class="s">${total ? (EN ? plural(total, "vote") : plural(total, "voto")) : L("Sé el primero en votar. Sin registro.", "Be the first to vote. No sign-up.")}</p>${extra || ""}</section>`;
+        <p class="s">${total ? (cuantos(total, "voto", "vote")) : L("Sé el primero en votar. Sin registro.", "Be the first to vote. No sign-up.")}</p>${extra || ""}</section>`;
     }
     const mejorPros = (p, campo) => p.opiniones.map((o) => o[campo]).filter(Boolean).slice(-2);
     const utilidadMedia = (p) => { const u = p.opiniones.filter((o) => +o.utilidad); return u.length ? u.reduce((a, o) => a + +o.utilidad, 0) / u.length : 0; };
@@ -1236,7 +1247,7 @@
     function tablaComparar(ps, k) {
       // [etiqueta, valor mostrado, número para decidir quién gana (mayor = mejor) o null]
       const filas = [
-        [L("Valoración", "Rating"), (p) => p.opiniones.length ? `<b>${p.media.toFixed(1)}</b> <span class="estrellas">${estrellas(p.media)}</span><br><span class="s">${EN ? plural(p.opiniones.length, "rating") : plural(p.opiniones.length, "opinión", "opiniones")}</span>` : `<span class="s">${L("Sin valoraciones", "No ratings")}</span>`, (p) => p.opiniones.length ? p.puntuacion : null],
+        [L("Valoración", "Rating"), (p) => p.opiniones.length ? `<b>${p.media.toFixed(1)}</b> <span class="estrellas">${estrellas(p.media)}</span><br><span class="s">${cuantos(p.opiniones.length, "opinión", "rating", "opiniones")}</span>` : `<span class="s">${L("Sin valoraciones", "No ratings")}</span>`, (p) => p.opiniones.length ? p.puntuacion : null],
         [L("Utilidad en partida", "Usefulness in game"), (p) => utilidadMedia(p) ? `${utilidadMedia(p).toFixed(1)} / 5` : "–", (p) => utilidadMedia(p) || null],
         [L("Reviews en vídeo", "Video reviews"), (p) => String(p.reviews.length), (p) => p.reviews.length || null],
         [L("Piezas compatibles", "Compatible parts"), (p) => String(numCompat(p)), (p) => numCompat(p) || null],
@@ -1266,16 +1277,16 @@
     function resumenVs(a, b) {
       const fr = [], nA = a.opiniones.length, nB = b.opiniones.length;
       if (nA && nB) { const [m, o] = a.puntuacion >= b.puntuacion ? [a, b] : [b, a];
-        fr.push(L(`Según la comunidad, ${m.nombre} está mejor valorada (${m.media.toFixed(1)} frente a ${o.media.toFixed(1)}).`, `According to the community, the ${m.nombre} is rated higher (${m.media.toFixed(1)} vs ${o.media.toFixed(1)}).`)); }
-      else if (nA || nB) { const c = nA ? a : b; fr.push(L(`Solo ${c.nombre} tiene valoraciones por ahora (${c.media.toFixed(1)} de 5).`, `Only the ${c.nombre} has ratings so far (${c.media.toFixed(1)} of 5).`)); }
+        fr.push(L(`Según la comunidad, ${m.nombre} está mejor valorada (${m.media.toFixed(1)} frente a ${o.media.toFixed(1)}).`, F`According to the community, the ${m.nombre} is rated higher (${m.media.toFixed(1)} vs ${o.media.toFixed(1)}).`)); }
+      else if (nA || nB) { const c = nA ? a : b; fr.push(L(`Solo ${c.nombre} tiene valoraciones por ahora (${c.media.toFixed(1)} de 5).`, F`Only the ${c.nombre} has ratings so far (${c.media.toFixed(1)} of 5).`)); }
       else fr.push(L("Todavía no hay valoraciones de ninguna de las dos en la web: sé el primero en votar.", "Neither has ratings on this site yet: be the first to vote."));
       const cA = numCompat(a), cB = numCompat(b);
-      if (cA !== cB) { const [m, o] = cA > cB ? [a, b] : [b, a]; fr.push(L(`Si te importan las piezas y accesorios, ${m.nombre} tiene más compatibles en el catálogo (${Math.max(cA, cB)} frente a ${Math.min(cA, cB)}).`, `If parts and accessories matter, the ${m.nombre} has more compatible items in the catalogue (${Math.max(cA, cB)} vs ${Math.min(cA, cB)}).`)); }
-      if (a.sistema && a.sistema === b.sistema && SIS[a.sistema]) fr.push(L(`Las dos son de sistema ${SIS[a.sistema]}.`, `Both are ${SIS[a.sistema]}.`));
-      else if (a.sistema && b.sistema && a.sistema !== b.sistema) fr.push(L(`${a.nombre} es ${V(a.sistema)} y ${b.nombre} es ${V(b.sistema)}: elige según cómo juegas.`, `The ${a.nombre} is ${V(a.sistema)} and the ${b.nombre} is ${V(b.sistema)}: pick based on how you play.`));
+      if (cA !== cB) { const [m, o] = cA > cB ? [a, b] : [b, a]; fr.push(L(`Si te importan las piezas y accesorios, ${m.nombre} tiene más compatibles en el catálogo (${Math.max(cA, cB)} frente a ${Math.min(cA, cB)}).`, F`If parts and accessories matter, the ${m.nombre} has more compatible items in the catalogue (${Math.max(cA, cB)} vs ${Math.min(cA, cB)}).`)); }
+      if (a.sistema && a.sistema === b.sistema && SIS[a.sistema]) fr.push(L(`Las dos son de sistema ${SIS[a.sistema]}.`, F`Both are ${SIS[a.sistema]}.`));
+      else if (a.sistema && b.sistema && a.sistema !== b.sistema) fr.push(L(`${a.nombre} es ${V(a.sistema)} y ${b.nombre} es ${V(b.sistema)}: elige según cómo juegas.`, F`The ${a.nombre} is ${V(a.sistema)} and the ${b.nombre} is ${V(b.sistema)}: pick based on how you play.`));
       [a, b].filter((p) => p.web).forEach((p) => fr.push(`${p.nombre}: ${L(...p.web.v)}`));
       const rv = [a, b].filter((p) => p.reviews.length);
-      if (rv.length) fr.push(L(`Tienes review en vídeo de ${rv.map((p) => p.nombre).join(" y ")} más abajo.`, `There's a video review of the ${rv.map((p) => p.nombre).join(" and ")} below.`));
+      if (rv.length) fr.push(L(`Tienes review en vídeo de ${rv.map((p) => p.nombre).join(" y ")} más abajo.`, F`There's a video review of the ${rv.map((p) => p.nombre).join(" & ")} below.`));
       return fr.join(" ");
     }
 
@@ -1285,10 +1296,10 @@
       const resumen = resumenVs(a, b), anyo = new Date().getFullYear();
       const mig = [[L("Comparar", "Compare"), "comparar/"], [`${a.nombre} vs ${b.nombre}`, null]];
       return { ruta: "vs/" + k + "/", indexar: true,
-        titulo: L(`${a.nombre} vs ${b.nombre} (${anyo}): ¿cuál es mejor? | ${nombreWeb}`, `${a.nombre} vs ${b.nombre} (${anyo}): which is better? | ${nombreWeb}`),
-        descripcion: a.web && b.web ? L(`¿${a.nombre} o ${b.nombre}? Qué gusta y qué falla de cada una según foros y reviews, diferencias y votación.`, `${a.nombre} or ${b.nombre}? What players like and what fails on each one, the differences and a vote.`).slice(0, 158) : (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, `${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
+        titulo: L(`${a.nombre} vs ${b.nombre} (${anyo}): ¿cuál es mejor? | ${nombreWeb}`, F`${a.nombre} vs ${b.nombre} (${anyo}): which is better? | ${nombreWeb}`),
+        descripcion: a.web && b.web ? L(`¿${a.nombre} o ${b.nombre}? Qué gusta y qué falla de cada una según foros y reviews, diferencias y votación.`, F`${a.nombre} or ${b.nombre}? What players like and what fails on each one, the differences and a vote.`).slice(0, 158) : (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, F`${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
         jsonld: [migasLd(mig, "vs/" + k + "/"), { "@context": "https://schema.org", "@type": "ItemList", name: `${a.nombre} vs ${b.nombre}`, itemListElement: [a, b].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
-          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: L(`¿Qué es mejor, ${a.nombre} o ${b.nombre}?`, `Which is better, the ${a.nombre} or the ${b.nombre}?`), acceptedAnswer: { "@type": "Answer", text: resumen } }] }],
+          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: L(`¿Qué es mejor, ${a.nombre} o ${b.nombre}?`, F`Which is better, the ${a.nombre} or the ${b.nombre}?`), acceptedAnswer: { "@type": "Answer", text: resumen } }] }],
         html: `${migas(mig)}<header class="titular"><p class="sobre">${L("Comparativa", "Comparison")}</p><h1>${esc(a.nombre)} <span class="vs">vs</span> ${esc(b.nombre)}</h1></header>
           <p class="lead">${esc(resumen)}</p>${tablaComparar([a, b], k)}
           ${seccion(L("Otras comparativas", "Other comparisons"), `<div class="lista">${[a, b].flatMap((p) => parecidos(p).filter((o) => o.id !== a.id && o.id !== b.id).slice(0, 3).map((o) => [p, o]))
@@ -1300,7 +1311,7 @@
       const k = ps.length === 2 ? claveVs(ps[0].id, ps[1].id) : ps.map((p) => p.id).sort().join("-vs-");
       const fijo = ps.length === 2 && paresVs().has(k);
       return { ruta: "comparar/", indexar: !ps.length,
-        titulo: ps.length ? ps.map((p) => p.nombre).join(" vs ") + " · " + nombreWeb : L(`Comparador de réplicas y equipo de airsoft · ${nombreWeb}`, `Airsoft replica and gear comparison tool · ${nombreWeb}`),
+        titulo: ps.length ? ps.map((p) => p.nombre).join(" vs ") + " · " + nombreWeb : L(`Comparador de réplicas y equipo de airsoft · ${nombreWeb}`, F`Airsoft replica and gear comparison tool · ${nombreWeb}`),
         descripcion: L("Compara 2 o 3 réplicas, accesorios o equipo de airsoft: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo.", "Compare 2 or 3 airsoft replicas, accessories or gear: community rating, system, material, compatible parts and video reviews."),
         html: `<header class="titular"><p class="sobre">${L("Comparador", "Compare")}</p><h1>${ps.length > 1 ? ps.map((p) => esc(p.nombre)).join(` <span class="vs">vs</span> `) : L("Compara productos", "Compare products")}</h1></header>
           ${ps.length > 1 ? (fijo ? `<p class="lead">${esc(resumenVs(ps[0], ps[1]))} <a href="${href("vs/" + k + "/")}">${L("Página de la comparativa", "Comparison page")}</a></p>` : "") + tablaComparar(ps, k)
@@ -1311,7 +1322,7 @@
     // ---------- configurador 3D (lo pinta configurador.js en el navegador) ----------
     function pagConfigurador() {
       return { ruta: "configurador/", indexar: true,
-        titulo: L(`Configurador 3D de M4 de airsoft: monta tu réplica | ${nombreWeb}`, `Airsoft M4 3D configurator: build your replica | ${nombreWeb}`),
+        titulo: L(`Configurador 3D de M4 de airsoft: monta tu réplica | ${nombreWeb}`, F`Airsoft M4 3D configurator: build your replica | ${nombreWeb}`),
         descripcion: L("Monta una M4 de airsoft en 3D: cambia la mira, la culata, la bocacha y la linterna, y mira qué piezas comprar y en qué réplicas encajan.", "Build an airsoft M4 in 3D: swap the optic, stock, muzzle and light, and see which parts to buy and which replicas they fit."),
         html: `${migas([[L("Configurador 3D", "3D configurator"), null]])}<header class="titular"><p class="sobre">${L("Configurador 3D", "3D configurator")}</p><h1>M4</h1></header>
           <p class="lead">${L("Gírala, cambia las piezas y al final te decimos qué comprar.", "Spin it, swap parts and we'll tell you what to buy.")}</p>
@@ -1361,7 +1372,7 @@
           ${seccion(L("Cómo descargarlo e instalarlo, paso a paso", "How to download and set it up, step by step"), lista(pasos, true))}
           <p class="nota">${L("Requisitos: Windows 10 u 11 de 64 bits, internet solo la primera vez y unos 300 MB libres (más un 3–5 % del tamaño de tus vídeos). ¿Un fallo o una idea? Cuéntalo con el botón «💬 Opinión» del editor o en", "Requirements: 64-bit Windows 10 or 11, internet only the first time and about 300 MB free (plus 3–5% of your footage size). Found a bug or have an idea? Use the “💬 Feedback” button in the editor or")} <a href="${EDITOR_REPO}/issues/new/choose" target="_blank" rel="noopener">GitHub</a>.</p>`,
         jsonld: [migasLd([[L("Editar vídeos", "Edit videos"), null]], "editar-videos/"),
-          { "@context": "https://schema.org", "@type": "SoftwareApplication", name: L("Editor de Gameplays de Airsoft", "Airsoft Gameplay Editor"), operatingSystem: "Windows 10, Windows 11", applicationCategory: "MultimediaApplication", downloadUrl: EDITOR_ZIP, url: EDITOR_REPO, isAccessibleForFree: true, license: EDITOR_REPO + "/blob/main/LICENSE", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@id": absIdioma("", false) + "#organizacion" } },
+          { "@context": "https://schema.org", "@type": "SoftwareApplication", name: L("Editor de Gameplays de Airsoft", "Airsoft Gameplay Editor"), operatingSystem: "Windows 10, Windows 11", applicationCategory: "MultimediaApplication", downloadUrl: EDITOR_ZIP, url: EDITOR_REPO, isAccessibleForFree: true, license: EDITOR_REPO + "/blob/main/LICENSE", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@id": absIdioma("", "es") + "#organizacion" } },
           { "@context": "https://schema.org", "@type": "HowTo", name: L("Cómo descargar e instalar el Editor de Gameplays de Airsoft", "How to download and set up the Airsoft Gameplay Editor"), step: pasos.map(([t, s], i) => ({ "@type": "HowToStep", position: i + 1, name: t, text: s })) }] };
     }
 
@@ -1384,7 +1395,7 @@
       ];
       const lista = (arr) => `<div class="lista guia">${arr.map(([t, s]) => `<div class="fila"><span class="fila-txt"><span class="t">${esc(t)}</span><span class="s">${esc(s)}</span></span></div>`).join("")}</div>`;
       return { ruta: "tiro-en-seco/", indexar: true, sinCatalogo: true,
-        titulo: L(`Entrenador de tiro en seco para airsoft | ${nombreWeb}`, `Airsoft dry-fire trainer for your TV | ${nombreWeb}`),
+        titulo: L(`Entrenador de tiro en seco para airsoft | ${nombreWeb}`, F`Airsoft dry-fire trainer for your TV | ${nombreWeb}`),
         descripcion: L("Practica airsoft en casa con la tele o el proyector: desenfunde, transiciones, reflejos, recargas y casa táctica en 3D con pitidos. Gratis y sin registro.", "Practise airsoft at home on your TV or projector: draw, transitions, reflexes, reloads and a 3D shoot house with beeps. Free, no sign-up."),
         html: `${migas([[L("Tiro en seco", "Dry fire"), null]])}<header class="titular"><p class="sobre">${L("Entrena en casa", "Train at home")}</p><h1>${L("Tiro en seco", "Dry fire")}</h1></header>
           <p class="lead">${L("Ponlo en la tele o en el proyector, coge tu réplica sin bolas y sigue los pitidos.", "Put it on your TV or projector, grab your replica with no BBs and follow the beeps.")}</p>
@@ -1393,7 +1404,7 @@
           ${seccion(L("Cómo verlo en la tele o el proyector", "How to get it on your TV or projector"), lista(conectar))}
           ${seccion(L("Preguntas", "Questions"), lista(faq))}`,
         jsonld: [migasLd([[L("Tiro en seco", "Dry fire"), null]], "tiro-en-seco/"),
-          { "@context": "https://schema.org", "@type": "WebApplication", name: L("Entrenador de tiro en seco para airsoft", "Airsoft dry-fire trainer"), url: absoluta("tiro-en-seco/"), applicationCategory: "SportsApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@id": absIdioma("", false) + "#organizacion" } },
+          { "@context": "https://schema.org", "@type": "WebApplication", name: L("Entrenador de tiro en seco para airsoft", "Airsoft dry-fire trainer"), url: absoluta("tiro-en-seco/"), applicationCategory: "SportsApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@id": absIdioma("", "es") + "#organizacion" } },
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] };
     }
 
@@ -1440,7 +1451,7 @@
     }
     const pie = () => `<div class="pie-cats">${D.categorias.map((c) => `<a href="${href("c/" + slug(c) + "/")}">${esc(CAT(c))}</a>`).join("")}</div>`;
     const tabbar = (actual) => [["", L("Explorar", "Explore"), "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"], ["?buscar", L("Buscar", "Search"), "M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"],
-["guias/", L("Guías", "Guides"), "M5 4h6a2 2 0 0 1 1 .3A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v13h-7a2 2 0 0 0-2 1.5A2 2 0 0 0 10 19H3V6a2 2 0 0 1 2-2zm0 2v11h5.500V6zm8.500 0v11H19V6z"],
+...(Object.keys(GUIAS).length ? [["guias/", L("Guías", "Guides"), "M5 4h6a2 2 0 0 1 1 .3A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v13h-7a2 2 0 0 0-2 1.5A2 2 0 0 0 10 19H3V6a2 2 0 0 1 2-2zm0 2v11h5.500V6zm8.500 0v11H19V6z"]] : []),
 ["anadir/", L("Añadir", "Add"), "M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"], ["colabora/", L("Colabora", "Contribute"), "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 16c0-3.9 3.1-6 7-6s7 2.1 7 6z"]]
       .map(([r, t, d]) => `<a href="${r === "?buscar" ? href("") + "?buscar=1" : href(r)}" class="${actual === r ? "activo" : ""}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span></a>`).join("");
 
@@ -1476,10 +1487,12 @@
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 
-    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefOtro, absOtro, absIdioma, recurso, L, EN, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
+    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
   }
 
-  const api = { crear, esc, slug, norm, marcaNorm, texto, enlace, clave, sistemaNorm };
+  // Lo aprobado en la Hoja, sin contar votos ni «me sirvió»: sirve para saber si una página ya generada está al día
+  const huellaHoja = (d) => huella(JSON.stringify({ ...d, votos: 0, utiles: 0 }));
+  const api = { crear, huellaHoja, esc, slug, norm, marcaNorm, texto, enlace, clave, sistemaNorm };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   raiz.CatalogoNucleo = api;
 })(typeof window !== "undefined" ? window : globalThis);
