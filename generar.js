@@ -48,7 +48,7 @@ function documento(N, pag, opciones) {
   const idi = (f) => (IDIOMAS.includes(f) ? [f] : []); // solo los textos del idioma de la página
   const ARCH = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", ...(o.enLinea ? ["datos/airsoftzone.js"] : []), "nucleo.js", "app.js", "idiomas.js"]; // airsoftzone.js (1,6 MB) lo pide app.js solo si hace falta
   if (/^(guias|normas|donde-jugar)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/guias.js", "datos/guias-mas.js", ...idi(`datos/idiomas/guias-${N.IDI}.js`)); // solo donde hace falta: en el resto los enlaces ya van en el HTML
-  if (/^(normas|donde-jugar)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/normas.js", ...(N.hayCampos ? ["datos/campos.js"] : []), ...idi(`datos/idiomas/normas-${N.IDI}.js`));
+  if (/^(normas|donde-jugar)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/normas.js", ...(N.hayCampos ? ["datos/campos.js"] : []), ...idi(`datos/idiomas/normas-${N.IDI}.js`), ...idi(`datos/idiomas/campos-${N.IDI}.js`));
   const LIGERO = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "idiomas.js"];
   const etiquetas = (fs) => fs.map((f) => `<script src="${N.recurso(f)}?v=${version(f)}" defer></script>`).join("\n");
   const scripts = pag.sinCatalogo && !o.enLinea ? etiquetas(LIGERO) : o.enLinea // el entrenador de tiro va sin el catálogo (2 MB) para que cargue en la tele

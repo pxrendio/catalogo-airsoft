@@ -8,7 +8,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const DIR = path.join(__dirname, ".."), leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 const ctx = { window: {}, console, URLSearchParams, URL }; ctx.globalThis = ctx.window; vm.createContext(ctx);
 const idiomas = fs.readdirSync(path.join(DIR, "datos/idiomas")).filter((f) => f.endsWith(".js")).sort((a, b) => (b === "lista.js") - (a === "lista.js") || a.includes("-") - b.includes("-")).map((f) => "datos/idiomas/" + f);
-for (const f of ["config.js", ...idiomas, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", ...idiomas, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 const W = ctx.window, uno = process.argv[2];
 
 // Frases sueltas de los archivos que no se ejecutan aquí: L("…", "…") y pares ["español", "inglés"] del configurador y el tiro
@@ -21,7 +21,7 @@ function sueltas(f) {
   return r;
 }
 function faltan(idi) {
-  W.FALTAN = new Set(); const T = W.IDIOMAS[idi] = W.IDIOMAS[idi] || {}; T.normas = true; // para que salgan también las frases de las normas
+  W.FALTAN = new Set(); const T = W.IDIOMAS[idi] = W.IDIOMAS[idi] || {}; T.normas = true; T.campos = T.campos || {}; // para que salgan también las frases de las normas y de los campos
   const N = W.CatalogoNucleo.crear({ ...W.CONFIG, idioma: idi }, W.CATALOGO_BASE); N.construir(null);
   N.todasLasRutas().filter((r) => !r.startsWith("p/") || N.conContenido(N.datos.porId[r.split("/")[1]])).forEach((r) => N.pagina(r)); N.pagina("?q=m4"); N.pagina("?buscar=1");
   for (const f of ["nucleo.js", "app.js", "configurador.js", "tiro.js", "idiomas.js", "generar.js"]) sueltas(f).forEach((k) => { if (k && (T.t || {})[k] == null) W.FALTAN.add(k); });
