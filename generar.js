@@ -88,7 +88,7 @@ ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.strin
 <header class="cabecera">
   <a href="${h("")}" class="logo"><span class="logo-punto"></span><span>${esc(CFG.nombreWeb)}</span></a>
   <form class="busca" action="${h("")}" method="get" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input name="q" type="search" placeholder="${L("Buscar", "Search")}" aria-label="${L("Buscar", "Search")}"></form>
-  <nav><button type="button" class="tema" aria-label="${L("Cambiar modo claro / noche", "Toggle light / dark mode")}" title="${L("Modo claro / noche", "Light / dark mode")}"><svg class="luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sol" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-1-5h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg></button><a href="${otroHref}" class="idioma" hreflang="${N.EN ? "es" : "en"}" lang="${N.EN ? "es" : "en"}" title="${N.EN ? "Ver en español" : "View in English"}">${N.EN ? "ES" : "EN"}</a><a href="${h("colabora/")}">${L("Colabora", "Contribute")}</a><a href="${h("anadir/")}" class="pill grande">${L("Añadir", "Add")}</a></nav>
+  <nav><button type="button" class="tema" aria-label="${L("Cambiar modo claro / noche", "Toggle light / dark mode")}" title="${L("Modo claro / noche", "Light / dark mode")}"><svg class="luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sol" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-1-5h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg></button><a href="${otroHref}" class="idioma" hreflang="${N.EN ? "es" : "en"}" lang="${N.EN ? "es" : "en"}" title="${N.EN ? "Ver en español" : "View in English"}">${N.EN ? "ES" : "EN"}</a><a href="${h("guias/")}">${L("Guías", "Guides")}</a><a href="${h("colabora/")}">${L("Colabora", "Contribute")}</a><a href="${h("anadir/")}" class="pill grande">${L("Añadir", "Add")}</a></nav>
 </header>
 <main id="app">${pag.html}</main>
 <footer class="pie">
@@ -104,7 +104,7 @@ ${pag.ruta === "tiro-en-seco/" && !o.enLinea ? `<script type="module" src="${N.r
 </html>`;
 }
 
-const pestana = (r) => ["ofertas/", "anadir/", "colabora/"].includes(r) ? r : "";
+const pestana = (r) => r.startsWith("guias/") ? "guias/" : ["ofertas/", "anadir/", "colabora/"].includes(r) ? r : "";
 
 function escribir(rel, contenido) {
   const f = path.join(SALIDA, rel);
