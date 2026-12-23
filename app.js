@@ -2,12 +2,12 @@
 (function () {
   "use strict";
   const CFG = window.CONFIG || {};
-  // Idioma: lo marca la página (<html lang>); en la 404 sale de la URL (/en/…)
+  // Idioma: lo marca la página (<html lang>); en la 404 sale de la URL (/en/…, /fr/…)
   const base = CFG.rutaBase || "/";
-  const enRuta = location.pathname.startsWith(base + "en/") || location.pathname === base + "en";
-  CFG.idioma = document.documentElement.lang === "en" || (document.body.dataset.ruta === "auto" && enRuta) ? "en" : "es";
+  const enUrl = (window.IDIOMAS_LISTA || []).find((x) => x[0] !== "es" && (location.pathname + "/").startsWith(base + x[0] + "/"));
+  CFG.idioma = document.body.dataset.ruta === "auto" ? (enUrl ? enUrl[0] : "es") : document.documentElement.lang || "es";
   const N = window.CatalogoNucleo.crear(CFG, window.CATALOGO_BASE);
-  const L = N.L;
+  const { L, F } = N;
   const { esc, norm } = window.CatalogoNucleo;
   const main = document.getElementById("app");
   let orden = "relevancia";
@@ -17,7 +17,7 @@
     if (CFG.modoHash) return location.hash.replace(/^#\/?/, "");
     const b = document.body.dataset.ruta;
     if (b != null && b !== "auto") return b + location.search;
-    return decodeURIComponent(location.pathname.slice(base.length + (N.EN ? 3 : 0))) + location.search;
+    return decodeURIComponent(location.pathname.slice(base.length + N.PRE.length)) + location.search;
   }
 
   function pintar(forzar) {
@@ -254,7 +254,7 @@
           b.dataset.n = +b.dataset.n + 1; // el resultado se ve al momento, sin esperar a la Hoja
           const bs = [...s.querySelectorAll("[data-votar]")], total = bs.reduce((a, x) => a + +x.dataset.n, 0);
           bs.forEach((x) => { const pc = Math.round(x.dataset.n * 100 / total) + "%"; x.querySelector("i").style.width = pc; x.querySelector(".s").textContent = pc.replace("%", " %"); });
-          s.querySelector("p.s").textContent = L(`¡Gracias por votar! ${total} ${total === 1 ? "voto" : "votos"}.`, `Thanks for voting! ${total} ${total === 1 ? "vote" : "votes"}.`);
+          s.querySelector("p.s").textContent = L(`¡Gracias por votar! ${total} ${total === 1 ? "voto" : "votos"}.`, F`Thanks for voting! Votes: ${total}.`);
           if (CFG.urlHoja) try { await fetch(CFG.urlHoja, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ tipo: "votos", datos: { comparacion: k, eleccion: b.dataset.votar }, _t: 9999 }) }); } catch (e) {}
         }; });
@@ -322,7 +322,7 @@
         body: JSON.stringify({ tipo: f.dataset.tipo, datos, _t: Date.now() - +f.dataset.t }) });
       sessionStorage.setItem("ultimo-envio", huella);
       f.reset(); f.querySelectorAll(".selector-estrellas button").forEach((x) => x.classList.remove("on"));
-      aviso(yaExiste ? L(`¡Recibido! «${yaExiste.nombre}» ya estaba en el catálogo: lo que has puesto se añadirá a su ficha cuando lo revisemos.`, `Got it! "${yaExiste.nombre}" was already in the catalogue: your info will be added to its page once reviewed.`)
+      aviso(yaExiste ? L(`¡Recibido! «${yaExiste.nombre}» ya estaba en el catálogo: lo que has puesto se añadirá a su ficha cuando lo revisemos.`, F`Got it! "${yaExiste.nombre}" was already in the catalogue: your info will be added to its page once reviewed.`)
         : L("¡Recibido! Lo revisamos y saldrá publicado en breve.", "Got it! We'll review it and it will go live shortly."));
     } catch (err) { aviso(L("No se ha podido enviar. Prueba otra vez en un rato.", "Couldn't send it. Please try again in a while."), true); }
     boton.disabled = false;

@@ -9,7 +9,7 @@ import { aplicarAcabado, prepararEscena } from "./configurador-aspecto.js";
 const CFG = window.CONFIG || {};
 const N = window.CatalogoNucleo.crear(CFG, window.CATALOGO_BASE);
 N.construir(null);
-const L = N.L, esc = window.CatalogoNucleo.esc;
+const L = N.L, F = N.F, esc = window.CatalogoNucleo.esc;
 const raiz = document.getElementById("conf");
 
 // ---------- créditos ----------
@@ -97,9 +97,9 @@ for (const h of HUECOS) for (const p of EZ) {
 }
 // choques medidos con la geometría (herramientas/medir-choques.mjs): [[hueco, id], [hueco, id]] en los dos sentidos
 const nombreEn = (h, id) => { const x = HUECOS.find((y) => y.id === h), o = x?.ops.find((y) => y.id === id);
-  return o && (o.serie || id === "exps3" ? L(x.t[0].toLowerCase() + " de serie", "stock " + x.t[1].toLowerCase()) : L(...o.t)); };
+  return o && (o.serie || id === "exps3" ? L(x.t[0].toLowerCase() + " de serie", F`stock ${L(...x.t).toLowerCase()}`) : L(...o.t)); };
 for (const [[ha, a], [hb, b]] of ENCAJE.choques) { const na = nombreEn(ha, a), nb = nombreEn(hb, b);
-  if (na && nb) CHOQUES.push([[ha, a], [hb, b], ["choca con " + nb, "clashes with " + nb]], [[hb, b], [ha, a], ["choca con " + na, "clashes with " + na]]); }
+  if (na && nb) CHOQUES.push([[ha, a], [hb, b], ["choca con " + nb, F`clashes with ${nb}`]], [[hb, b], [ha, a], ["choca con " + na, F`clashes with ${na}`]]); }
 const op = (h, id = sel[h.id]) => h.ops.find((o) => o.id === id);
 const sel = {};
 HUECOS.forEach((h) => (sel[h.id] = h.ops[0].id));

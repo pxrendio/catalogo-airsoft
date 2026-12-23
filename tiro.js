@@ -4,7 +4,7 @@
 import * as T from "./vendor/three.js";
 import { EJERCICIOS, NIVELES, DURACIONES, MINUTOS, OJOS, SALA, crearPlan, camaraEn, distanciaIdeal, campoVisual } from "./tiro-plan.js";
 
-const EN = document.documentElement.lang === "en", L = (es, en) => (EN ? en : es);
+const IDI = document.documentElement.lang || "es", { L, F } = window.Traductor(IDI, (window.IDIOMAS || {})[IDI]); // sin el catálogo: solo datos/idiomas/
 const raiz = document.getElementById("tiro");
 
 // ---------- textos ----------
@@ -36,7 +36,7 @@ try {
 } catch (e) {}
 const guarda = () => { try { localStorage.setItem("tiro", JSON.stringify(A)); } catch (e) {} };
 const metros = () => A.metros || distanciaIdeal(A.pulgadas);
-const num = (x, d = 1) => x.toFixed(d).replace(".", EN ? "." : ",");
+const num = (x, d = 1) => x.toFixed(d).replace(".", IDI === "en" ? "." : ",");
 const minutos = (s) => (s < 60 ? Math.round(s) + " s" : Math.floor(s / 60) + " min" + (Math.round(s % 60) ? " " + Math.round(s % 60) + " s" : ""));
 
 // ---------- página ----------
@@ -68,7 +68,7 @@ function pintaAjustes() {
   raiz.querySelectorAll("[data-pon]").forEach((b) => { const on = b.dataset.pon === "voz" ? A.voz : A[b.dataset.pon] === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   $('[data-val="pulgadas"]').textContent = A.pulgadas + "″"; $('[data-val="metros"]').textContent = num(metros()) + " m";
   $('[data-nota="pulgadas"]').textContent = L("Diagonal de la tele o de la proyección", "TV or projection diagonal");
-  $('[data-nota="metros"]').textContent = L(`Ideal para ${A.pulgadas}″: ${num(distanciaIdeal(A.pulgadas))} m`, `Best for ${A.pulgadas}″: ${num(distanciaIdeal(A.pulgadas))} m`);
+  $('[data-nota="metros"]').textContent = L(`Ideal para ${A.pulgadas}″: ${num(distanciaIdeal(A.pulgadas))} m`, F`Best for ${A.pulgadas}″: ${num(distanciaIdeal(A.pulgadas))} m`);
 }
 
 // ---------- texturas dibujadas ----------
@@ -241,7 +241,7 @@ function monta() {
   if (!plan.salas) blancos.forEach((o, i) => (o.g.visible = i < 5)); // en reflejos hay varios blancos por hueco: solo se ve el que toca
   mundo.userData.focos.forEach((p, i) => colocaFoco(focos[i], p));
   escena.add(mundo); luces(); idx = 0; reloj = 0; hud.rep.textContent = ""; centro(); aviso(); ajusta();
-  $(".tiro-resumen").textContent = L(`${plan.salas ? plan.reps + " salas" : plan.resumen.tiros + " blancos"} en ${minutos(plan.dur)} · te pones a ${num(metros())} m de la pantalla`, `${plan.salas ? plan.reps + " rooms" : plan.resumen.tiros + " targets"} in ${minutos(plan.dur)} · stand ${num(metros())} m from the screen`) + (A.veces ? L(` · llevas ${A.veces} ${A.veces === 1 ? "entrenamiento" : "entrenamientos"} y ${A.tiros} blancos`, ` · ${A.veces} ${A.veces === 1 ? "session" : "sessions"} and ${A.tiros} targets so far`) : "");
+  $(".tiro-resumen").textContent = L(`${plan.salas ? plan.reps + " salas" : plan.resumen.tiros + " blancos"} en ${minutos(plan.dur)} · te pones a ${num(metros())} m de la pantalla`, F`${plan.salas ? L("", "Rooms") + ": " + plan.reps : L("", "Targets") + ": " + plan.resumen.tiros} · ${minutos(plan.dur)} · stand ${num(metros())} m from the screen`) + (A.veces ? L(` · llevas ${A.veces} ${A.veces === 1 ? "entrenamiento" : "entrenamientos"} y ${A.tiros} blancos`, F` · so far: sessions ${A.veces}, targets ${A.tiros}`) : "");
 }
 function ajusta() {
   const w = pantalla.clientWidth || 1, h = pantalla.clientHeight || 1; pantalla.style.fontSize = Math.min(w, h * 1.78) / 100 + "px";
@@ -309,7 +309,7 @@ function golpe(hz, dura, vol, tras = 0) {
 }
 function habla(txt) {
   if (estado === "demo" || !A.voz || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(txt); u.lang = EN ? "en-GB" : "es-ES"; u.rate = 1.15; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(txt); u.lang = ((window.IDIOMAS_LISTA || []).find((x) => x[0] === IDI) || [0, 0, "es-ES"])[2]; u.rate = 1.15; speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 
 // ---------- sesión ----------
@@ -324,8 +324,8 @@ function empezar() {
 function cuentaAtras(dt) {
   const a = Math.ceil(falta); falta -= dt; const b = Math.ceil(falta);
   if (b < a && b < 4 && b > 0) pitido(700, 0.06);
-  hud.centro.textContent = L(`COLÓCATE A ${num(metros())} m`, `STAND AT ${num(metros())} m`);
-  hud.sub.textContent = L(`Sin bolas y sin cargador · nunca dispares a la pantalla · ${Math.max(1, b)}`, `No BBs, no magazine · never fire at the screen · ${Math.max(1, b)}`);
+  hud.centro.textContent = L(`COLÓCATE A ${num(metros())} m`, F`STAND AT ${num(metros())} m`);
+  hud.sub.textContent = L(`Sin bolas y sin cargador · nunca dispares a la pantalla · ${Math.max(1, b)}`, F`No BBs, no magazine · never fire at the screen · ${Math.max(1, b)}`);
   if (falta <= 0) { centro(); estado = "juega"; }
 }
 const botonPausa = () => ($('[data-hace="pausa"]').textContent = estado === "pausa" ? L("Seguir", "Resume") : L("Pausa", "Pause"));
