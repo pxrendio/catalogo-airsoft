@@ -1350,7 +1350,9 @@
     function paresVs() { return enCache("paresVs", paresVsCalc); }
     function paresVsCalc() {
       const pares = new Map();
-      D.productos.filter((p) => p.reviews.length || p.opiniones.length).forEach((p) =>
+      // Las fichas que solo tienen vídeos de creadores no abren comparativas: con cientos de vídeos saldrían miles de páginas casi
+      // vacías (6 por ficha × 7 idiomas) y no caben en los 20.000 archivos de Cloudflare. El comparador (/comparar/) sirve para todas.
+      D.productos.filter((p) => p.opiniones.length || p.web || p.reviews.some((r) => !canalDe(r.autor))).forEach((p) =>
         parecidos(p).forEach((o) => { const k = claveVs(p.id, o.id); if (!pares.has(k)) pares.set(k, [p.id, o.id].sort()); }));
       (CFG.votaciones || []).filter((par) => par.every((id) => D.porId[id])).forEach((par) => pares.set(claveVs(...par), par.slice().sort()));
       return pares;
