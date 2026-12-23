@@ -16,7 +16,7 @@ const leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
-for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 // Compatibilidades de internet: cada una con 2 webs distintas como mínimo, o no se publica
 for (const [id, c] of Object.entries(ctx.window.COMPATIBLES_WEB)) for (const [pieza, urls] of c.si)
   if (new Set(urls.map((u) => new URL(u).hostname)).size < 2) throw new Error(`compatibles-web.js: ${id} / ${pieza} necesita 2 webs distintas`);
@@ -40,7 +40,7 @@ function documento(N, pag, opciones) {
   const o = opciones || {};
   const canon = N.absoluta(pag.ruta);
   const ARCH = ["config.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js", "app.js"];
-  if (pag.ruta.startsWith("guias/")) ARCH.unshift("datos/guias.js"); // solo donde hace falta: en el resto los enlaces ya van en el HTML
+  if (pag.ruta.startsWith("guias/")) ARCH.unshift("datos/guias.js", "datos/guias-mas.js"); // solo donde hace falta: en el resto los enlaces ya van en el HTML
   const scripts = pag.sinCatalogo && !o.enLinea ? "" : o.enLinea // el entrenador de tiro va sin el catálogo (2 MB) para que cargue en la tele
     ? ARCH.map((f) => `<script>${(f === "config.js" ? leer(f) + "\nwindow.CONFIG.modoHash=true;" : leer(f)).replace(/<\/script/gi, "<\\/script")}</script>`).join("\n")
     : ARCH.map((f) => `<script src="${N.recurso(f)}?v=${VERSION}" defer></script>`).join("\n");
@@ -93,7 +93,7 @@ ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.strin
 <main id="app">${pag.html}</main>
 <footer class="pie">
   ${N.pie()}
-  <p><a href="${h("sobre/")}">${L("Sobre la web", "About")}</a> · <a href="${h("ofertas/")}">${L("Códigos de descuento", "Discount codes")}</a> · ${N.EN ? "" : `<a href="${h("guias/")}">Guías de airsoft</a> · `}<a href="${h("tiro-en-seco/")}">${L("Tiro en seco", "Dry fire")}</a> · <a href="${h("editar-videos/")}">${L("Editar tus vídeos", "Edit your videos")}</a> · <a href="${N.recurso("llms.txt")}">${L("Para asistentes de IA", "For AI assistants")}</a> · <a href="${N.recurso("api/catalogo.json")}">${L("Datos abiertos", "Open data")}</a> · <a href="${otroHref}" hreflang="${N.EN ? "es" : "en"}">${N.EN ? "Español" : "English"}</a></p>
+  <p><a href="${h("sobre/")}">${L("Sobre la web", "About")}</a> · <a href="${h("ofertas/")}">${L("Códigos de descuento", "Discount codes")}</a> · <a href="${h("guias/")}">${L("Guías de airsoft", "Airsoft guides")}</a> · <a href="${h("tiro-en-seco/")}">${L("Tiro en seco", "Dry fire")}</a> · <a href="${h("editar-videos/")}">${L("Editar tus vídeos", "Edit your videos")}</a> · <a href="${N.recurso("llms.txt")}">${L("Para asistentes de IA", "For AI assistants")}</a> · <a href="${N.recurso("api/catalogo.json")}">${L("Datos abiertos", "Open data")}</a> · <a href="${otroHref}" hreflang="${N.EN ? "es" : "en"}">${N.EN ? "Español" : "English"}</a></p>
   <p>${L("Catálogo hecho por la comunidad y cuidado por", "Community-made catalogue curated by")} <a href="${esc(CFG.canal.youtube)}" target="_blank" rel="noopener">${esc(CFG.canal.nombre)}</a>. ${L("Todo lo que se envía se revisa antes de publicarse. Algunos enlaces de tiendas pueden ser de afiliado.", "Everything submitted is reviewed before going live. Some shop links may be affiliate links.")}</p>
 </footer>
 <nav class="tabbar" aria-label="Secciones">${N.tabbar(pestana(pag.ruta))}</nav>
@@ -141,7 +141,7 @@ function escribir(rel, contenido) {
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   escribir("404.html", documento(N, { ruta: "", titulo: "Página no encontrada · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto" }));
-  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js", "tiro.js", "tiro-plan.js"]) escribir(f, leer(f));
+  for (const f of ["estilos.css", "tema.js", "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js", "tiro.js", "tiro-plan.js"]) escribir(f, leer(f));
   fs.cpSync(path.join(DIR, "vendor"), path.join(SALIDA, "vendor"), { recursive: true }); fs.cpSync(path.join(DIR, "modelos"), path.join(SALIDA, "modelos"), { recursive: true }); // three.js para el configurador 3D
   fs.cpSync(path.join(DIR, "estatico"), SALIDA, { recursive: true }); // favicon, icono y og.png (imagen al compartir)
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
