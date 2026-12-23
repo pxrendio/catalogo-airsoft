@@ -647,6 +647,26 @@
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] };
     }
 
+    // Privacidad: qué se guarda. Los plazos los cumple apps-script/Codigo.gs (DIAS_TRAS_AVISAR y DIAS_SIN_PUBLICAR)
+    function pagPrivacidad() {
+      const ig = ((CFG.canal || {}).redes || []).find((u) => /instagram/.test(u)), canal = (CFG.canal || {}).nombre || nombreWeb;
+      const filas = [
+        [L("Quién se encarga de tus datos", "Who looks after your data"), L(`${canal}, el canal que cuida ${nombreWeb}.`, F`${canal}, the channel behind ${nombreWeb}.`)],
+        [L("Tu correo", "Your email"), L("Es opcional. Si lo dejas al enviar una review o una opinión, lo usamos para avisarte una vez, cuando se publique. No sale en la web, no se lo damos a otras empresas para publicidad y no te apuntamos a ninguna lista.", "It's optional. If you leave it when sending a review or rating, we use it to email you once, when it goes live. It isn't shown on the site, we don't give it to other companies for advertising and we don't add you to any list.")],
+        [L("Cuánto tiempo lo guardamos", "How long we keep it"), L("Se borra solo a los 30 días de mandarte el aviso. Si tu review no se publica, a los 180 días como mucho.", "It's deleted automatically 30 days after we email you. If your review isn't published, after 180 days at most.")],
+        [L("Por qué podemos usarlo", "Why we can use it"), L("Porque tú nos lo das para recibir el aviso. Puedes cambiar de idea cuando quieras.", "Because you give it to us to get that email. You can change your mind at any time.")],
+        [L("Lo que publicas", "What you publish"), L("El texto, las estrellas, el enlace y el nombre o alias que escribas salen en la web cuando los revisamos. Puedes dejar el nombre vacío.", "The text, stars, link and name or nickname you enter appear on the site once we've reviewed them. You can leave the name blank.")],
+        [L("Dónde se guarda", "Where it's stored"), L("Los envíos y los correos se guardan en una hoja privada de Google, y el aviso sale desde Gmail. La web está alojada en Cloudflare.", "Submissions and emails are kept in a private Google Sheet, and the message is sent from Gmail. The site is hosted on Cloudflare.")],
+        [L("En tu navegador", "In your browser"), L("Se guardan tus ajustes (idioma, país, modo claro o noche), el comparador y lo que has votado. Los vídeos de YouTube, TikTok o Instagram y las fotos de tiendas se cargan desde sus webs, que tienen sus propias normas.", "It stores your settings (language, country, light or dark mode), your comparison list and what you've voted on. YouTube, TikTok and Instagram videos and shop photos load from their own sites, which have their own policies.")],
+        [L("Ver, corregir o borrar tus datos", "See, correct or delete your data"), L("Responde al correo del aviso o escríbenos por Instagram y lo hacemos. Si crees que no lo hemos hecho bien, puedes reclamar ante la autoridad de protección de datos de tu país (en España, la AEPD).", "Reply to the email we sent you or message us on Instagram and we'll sort it out. If you think we got it wrong, you can complain to your country's data protection authority (in Spain, the AEPD).")]
+      ];
+      return { ruta: "privacidad/", indexar: false, titulo: L(`Privacidad | ${nombreWeb}`, F`Privacy | ${nombreWeb}`),
+        descripcion: L("Qué datos guarda la web, para qué se usa tu correo y cómo borrarlo.", "What data the site keeps, what your email is used for and how to delete it."),
+        html: `${migas([[L("Privacidad", "Privacy"), null]])}<header class="titular"><h1>${L("Privacidad", "Privacy")}</h1></header>
+          <div class="lista">${filas.map(([q, a]) => `<div class="fila"><span class="fila-txt"><span class="t">${esc(q)}</span><span class="s">${esc(a)}</span></span></div>`).join("")}</div>
+          ${ig ? `<p class="mas-enlaces"><a href="${esc(ig)}" target="_blank" rel="noopener">${L("Escríbenos por Instagram", "Message us on Instagram")}</a></p>` : ""}` };
+    }
+
     function pagMarcas() {
       return { ruta: "marcas/", indexar: true, titulo: L(`Marcas de airsoft | ${nombreWeb}`, F`Airsoft brands | ${nombreWeb}`),
         descripcion: L("Todas las marcas de airsoft del catálogo, con sus réplicas, accesorios y opiniones.", "Every airsoft brand in the catalogue, with their replicas, accessories and ratings."),
@@ -1196,11 +1216,13 @@
       ${sinSuma ? "" : `<div class="suma"></div>`}`; // la suma anti-bots la pone app.js al abrir la página (las opiniones van sin ella: se revisan todas a mano)
     const pieForm = `<div class="msg" role="status"></div><div><button class="boton" type="submit">${L("Enviar", "Send")}</button>
       <span class="s">${L("Se publica cuando lo revisemos. Sin registro.", "Goes live once we review it. No sign-up.")}</span></div>`;
+    // Aviso por correo: app.js lo enseña solo si la Hoja ya sabe mandarlo. El nombre va sin traducir: el script comprueba que es el de la ficha
+    const campoAviso = (p) => `<label class="aviso-correo" data-producto="${esc(p.marca + " " + (p.modeloOrig || p.modelo))}" hidden>${L("Avísame cuando se publique (opcional)", "Let me know when it's live (optional)")} <input name="correo" type="email" maxlength="254" autocomplete="email" placeholder="${L("Tu correo", "Your email")}"><span class="ayuda">${L("Solo lo usamos para ese aviso y no sale en la web.", "We only use it for that one email, and it's never shown on the site.")} <a href="${href("privacidad/")}">${L("Privacidad", "Privacy")}</a></span></label>`;
     const selEstrellas = (campo) => `<div class="selector-estrellas" data-campo="${campo}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" aria-label="${i} ${L("estrellas", "stars")}">★</button>`).join("")}</div><input type="hidden" name="${campo}">`;
     const formReview = (p) => `<form class="formulario" data-tipo="reviews"><input type="hidden" name="producto" value="${esc(p.id)}">
         <label>${L("Enlace al vídeo", "Video link")} <span class="ayuda">${L("Horizontal (YouTube): sale como review completa. Vertical (Shorts, TikTok, Instagram): sale en «Vídeos cortos», vale cualquier contenido con el producto.", "Horizontal (YouTube): shown as a full review. Vertical (Shorts, TikTok, Instagram): shown under \"Short videos\", any content with the product.")}</span><input name="url" type="url" required placeholder="https://"></label>
         <div class="dos"><label>${L("Tipo de vídeo", "Video type")} <select name="tipo">${Object.entries(TIPO_VIDEO_TXT).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
-        <label>${L("Autor o canal", "Author or channel")} <input name="autor" maxlength="80"></label></div>${antiBots()}${pieForm}</form>`;
+        <label>${L("Autor o canal", "Author or channel")} <input name="autor" maxlength="80"></label></div>${campoAviso(p)}${antiBots()}${pieForm}</form>`;
     const formOpinion = (p) => `<form class="formulario" data-tipo="opiniones"><input type="hidden" name="producto" value="${esc(p.id)}">
         <div class="campo">${L("Puntuación", "Rating")} ${selEstrellas("estrellas")}</div>
         <label>${L("Tu opinión en una frase", "Your review in one sentence")} <textarea name="texto" class="corta" maxlength="1500" placeholder="${L("Ej.: tira recto, pero los cargadores fallan", "E.g. shoots straight, but the mags are weak")}"></textarea></label>
@@ -1210,7 +1232,7 @@
         <div class="campo">${L("Utilidad en partida", "Usefulness in game")} ${selEstrellas("utilidad")}</div>
         <div class="dos"><label>${L("Nombre o alias", "Name or nickname")} <input name="nombre" maxlength="40" placeholder="${L("Opcional", "Optional")}"></label>
         <label>${L("Tu nivel", "Your level")} <select name="nivel"><option value="">—</option>${[L("Empezando", "Beginner"), L("Jugador habitual", "Regular player"), L("Veterano", "Veteran"), L("Técnico / tienda", "Tech / shop")].map((x) => `<option>${x}</option>`).join("")}</select></label></div></div></details>
-        ${antiBots(true)}${pieForm}</form>`;
+        ${campoAviso(p)}${antiBots(true)}${pieForm}</form>`;
     const formTienda = (p) => `<form class="formulario" data-tipo="tiendas"><input type="hidden" name="producto" value="${p ? esc(p.id) : ""}">
         <label>${L("Nombre de la tienda", "Shop name")} <input name="nombre" required maxlength="80"></label>
         <label>${L("Enlace", "Link")}${p ? L(" al producto", " to the product") : ""} <input name="url" type="url" ${p ? "required" : ""} placeholder="https://"></label>
@@ -1451,6 +1473,7 @@
       if (t[0] === "guias") return t[1] ? pagGuia(t[1]) : pagGuias();
       if (t[0] === "normas") return t[1] ? pagNorma(t[1]) : pagNormas();
       if (t[0] === "sobre") return pagSobre();
+      if (t[0] === "privacidad") return pagPrivacidad();
       if (t[0] === "configurador") return pagConfigurador();
       if (t[0] === "editar-videos") return pagEditar();
       if (t[0] === "tiro-en-seco") return pagTiro();
@@ -1462,7 +1485,7 @@
       D.categorias.forEach((c) => { const s = slug(c); r.push("c/" + s + "/"); sistemasDe(porCategoria(s)).forEach((x) => r.push("c/" + s + "/" + slug(x) + "/")); });
       Object.keys(D.marcas).forEach((m) => r.push("marca/" + m + "/"));
       Object.keys(PLAT).forEach((k) => { if (D.productos.some((p) => p.plataformas.includes(k))) r.push("compatibles/" + k + "/"); });
-      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "merece-la-pena/", "sobre/", "configurador/", "editar-videos/", "tiro-en-seco/");
+      r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "merece-la-pena/", "sobre/", "privacidad/", "configurador/", "editar-videos/", "tiro-en-seco/");
       GRUPOS.forEach((g) => r.push("g/" + g[0] + "/"));
       if (Object.keys(GUIAS).length) r.push("guias/", ...Object.keys(GUIAS).map((s) => "guias/" + s + "/"));
       if (Object.keys(NORMAS).length) r.push("normas/", ...Object.values(NORMAS).map((n) => "normas/" + n.slug + "/"));
@@ -1511,7 +1534,7 @@
   }
 
   // Lo aprobado en la Hoja, sin contar votos ni «me sirvió»: sirve para saber si una página ya generada está al día
-  const huellaHoja = (d) => huella(JSON.stringify({ ...d, votos: 0, utiles: 0 }));
+  const huellaHoja = (d) => huella(JSON.stringify({ ...d, votos: 0, utiles: 0, avisos: 0 }));
   const api = { crear, huellaHoja, esc, slug, norm, marcaNorm, texto, enlace, clave, sistemaNorm };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   raiz.CatalogoNucleo = api;

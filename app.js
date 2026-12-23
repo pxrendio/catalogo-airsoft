@@ -84,6 +84,7 @@
       if (s) s.innerHTML = `<label>${L("¿Cuánto es", "What is")} ${a} + ${b}? <span class="ayuda">${L("(para frenar a los bots)", "(to stop bots)")}</span><input name="_r" inputmode="numeric" required></label>`;
       f.onsubmit = (e) => { e.preventDefault(); enviar(f); };
     });
+    ponerAviso();
     activarCalc();
     activarComparador();
     activarBuilds();
@@ -311,6 +312,9 @@
     pintarBarraComp();
   }
 
+  // El campo «avísame cuando se publique» solo sale si la Hoja puede mandar el correo
+  const ponerAviso = () => main.querySelectorAll(".aviso-correo").forEach((l) => { l.hidden = !(remoto && remoto.avisos === true); });
+
   async function enviar(f) {
     const msg = f.querySelector(".msg");
     const aviso = (t, error) => { msg.innerHTML = `<div class="aviso ${error ? "error" : ""}">${esc(t)}</div>`; };
@@ -358,7 +362,9 @@
         datos[k] = String(x);
       }
     }
-    ["web", "_r", "buscar_b", "buscar_pieza"].forEach((k) => delete datos[k]);
+    const cajaAviso = f.querySelector(".aviso-correo"); // el correo va aparte de los datos que se publican
+    const avisar = cajaAviso && !cajaAviso.hidden && datos.correo ? { correo: datos.correo, idioma: document.documentElement.lang, nombre: cajaAviso.dataset.producto } : undefined;
+    ["web", "_r", "buscar_b", "buscar_pieza", "correo"].forEach((k) => delete datos[k]);
     // El mismo envío dos veces (doble clic, recargar) no se manda otra vez
     const huella = f.dataset.tipo + JSON.stringify(datos);
     if (sessionStorage.getItem("ultimo-envio") === huella) return aviso(L("Esto ya lo has enviado. ¡Gracias!", "You've already sent this. Thanks!"));
@@ -369,10 +375,11 @@
     const boton = f.querySelector("button[type=submit]"); boton.disabled = true;
     try {
       await fetch(CFG.urlHoja, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ tipo: f.dataset.tipo, datos, _t: Date.now() - +f.dataset.t }) });
+        body: JSON.stringify({ tipo: f.dataset.tipo, datos, aviso: avisar, _t: Date.now() - +f.dataset.t }) });
       sessionStorage.setItem("ultimo-envio", huella);
       f.reset(); f.querySelectorAll(".selector-estrellas button").forEach((x) => x.classList.remove("on"));
       aviso(yaExiste ? L(`¡Recibido! «${yaExiste.nombre}» ya estaba en el catálogo: lo que has puesto se añadirá a su ficha cuando lo revisemos.`, F`Got it! "${yaExiste.nombre}" was already in the catalogue: your info will be added to its page once reviewed.`)
+        : avisar ? L("¡Recibido! Lo revisamos y te avisamos por correo cuando se publique.", "Got it! We'll review it and email you when it's live.")
         : L("¡Recibido! Lo revisamos y saldrá publicado en breve.", "Got it! We'll review it and it will go live shortly."));
     } catch (err) { aviso(L("No se ha podido enviar. Prueba otra vez en un rato.", "Couldn't send it. Please try again in a while."), true); }
     boton.disabled = false;
@@ -415,9 +422,9 @@
       try { localStorage.setItem("catalogo-remoto", nuevo); } catch (e) {}
       if (necesita || CFG.modoHash) { if (!igual) return conCatalogo().then(() => { N.construir(d); if (!tocado) pintar(true); }); return; }
       if (completo) N.construir(d);
-      ponerVotos(d);
+      ponerVotos(d); ponerAviso();
       // ¿Se ha aprobado algo después de generar esta página? Solo entonces se repinta (nunca si estás escribiendo o viendo un vídeo)
-      if (window.CatalogoNucleo.huellaHoja(d) === document.body.dataset.hoja || /^(guias|normas|sobre|colabora|anadir|editar-videos|configurador|tiro-en-seco)\//.test(document.body.dataset.ruta)) return;
+      if (window.CatalogoNucleo.huellaHoja(d) === document.body.dataset.hoja || /^(guias|normas|sobre|privacidad|colabora|anadir|editar-videos|configurador|tiro-en-seco)\//.test(document.body.dataset.ruta)) return;
       return conCatalogo().then(() => { if (!tocado) pintar(true); });
     }).catch((e) => console.warn("No se pudo leer la hoja", e));
   }

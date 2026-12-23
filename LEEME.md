@@ -47,7 +47,8 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 
 ## Día a día
 - **Aprobar:** abre la Hoja, marca la casilla `aprobado`. Te llega un correo cuando hay envíos nuevos (máx. 1 cada 30 min).
-- **Spam:** borra la fila.
+- **Spam:** borra la fila (si dejó su correo, también se borra).
+- **Aviso por correo:** si alguien deja su correo al enviar una review u opinión, recibe un aviso unos 10 minutos después de que marques `aprobado`. Los correos están en la pestaña **avisos**, que no sale en la web, y se borran solos (30 días tras avisar, 180 si no se publica). El campo aparece en la web cuando el script nuevo está pegado, `configurar` ejecutado y la nueva versión implementada. No compartas la Hoja con enlace público.
 - **Tus reviews:** pega el enlace en la ficha del producto como cualquiera (y apruébalo), o añádelo en `datos/catalogo.js` → `reviews`.
 - **Tienda patrocinada en todas las fichas:** `config.js` → `tiendasGlobales`.
 - **Ver la web en tu PC sin publicar:** `node generar.js --vista` y abre `vista-previa.html`.
