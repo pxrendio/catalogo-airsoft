@@ -2,7 +2,7 @@
  * Va suelto, sin el catálogo ni app.js, para que cargue rápido en el navegador de una tele. Todo (blancos, naves, texturas y
  * pitidos) se genera aquí: no hay modelos ni audios que descargar. La idea es la de los ejercicios de ezdryfire.com, con código propio. */
 import * as T from "./vendor/three.js";
-import { EJERCICIOS, NIVELES, DURACIONES, OJOS, SALA, crearPlan, camaraEn, distanciaIdeal, campoVisual } from "./tiro-plan.js";
+import { EJERCICIOS, NIVELES, DURACIONES, MINUTOS, OJOS, SALA, crearPlan, camaraEn, distanciaIdeal, campoVisual } from "./tiro-plan.js";
 
 const EN = document.documentElement.lang === "en", L = (es, en) => (EN ? en : es);
 const raiz = document.getElementById("tiro");
@@ -17,7 +17,7 @@ const FICHA = {
   casa: [L("Casa táctica", "Shoot house"), L("Asalto sala por sala: puerta, esquinas, rehenes y algún cambio a pistola.", "Clear it room by room: doors, corners, hostages and the odd switch to pistol.")]
 };
 const N_NIVEL = { facil: L("Fácil", "Easy"), medio: L("Medio", "Medium"), dificil: L("Difícil", "Hard") };
-const N_DURA = { corta: L("Corta", "Short"), media: L("Media", "Medium"), larga: L("Larga", "Long") };
+const N_DURA = Object.fromEntries(DURACIONES.map((d) => [d, MINUTOS[d] + " min"]));
 const CENTRO = {
   funda: [L("ARMA EN LA FUNDA", "HOLSTER"), L("Manos relajadas a los lados", "Hands relaxed at your sides")],
   guardia: [L("GUARDIA BAJA", "LOW READY"), L("Arma en las manos, apuntando al suelo", "Gun in your hands, pointing at the floor")],
@@ -218,7 +218,7 @@ function arranca() {
   R = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" });
   R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   escena = new T.Scene(); escena.background = new T.Color("#08090a"); escena.fog = new T.Fog("#08090a", 9, 26);
-  cam = new T.PerspectiveCamera(40, 16 / 9, 0.05, 60); cam.rotation.order = "YXZ"; escena.add(cam);
+  cam = new T.PerspectiveCamera(40, 16 / 9, 0.05, 28); cam.rotation.order = "YXZ"; escena.add(cam);
   hemi = new T.HemisphereLight("#fff4e2", "#5b5348", 1); frontal = new T.PointLight("#ffe9cc", 1, 14, 1.4); cam.add(frontal); escena.add(hemi);
   focos = [0, 1].map(() => { const f = new T.SpotLight("#ffe7c2", 1, 16, 1.15, 0.7, 1.4); f.castShadow = true; f.shadow.mapSize.set(1024, 1024); f.shadow.bias = -0.0006; f.shadow.normalBias = 0.03; f.shadow.camera.near = 0.5; escena.add(f, f.target); return f; });
   linterna = new T.SpotLight("#eef4ff", 1, 26, 0.36, 0.55, 1.1); linterna.position.set(0.16, -0.2, 0.1); linterna.target.position.set(0, -0.05, -6); linterna.castShadow = true; linterna.shadow.mapSize.set(1024, 1024); linterna.shadow.bias = -0.0008; linterna.shadow.normalBias = 0.03; cam.add(linterna, linterna.target);
@@ -230,7 +230,7 @@ function luces() {
   const noche = A.luz === "noche";
   hemi.intensity = noche ? 0.07 : 2; frontal.intensity = noche ? 0 : 6; linterna.visible = noche; linterna.intensity = 48;
   focos.forEach((f) => { f.visible = !noche; f.intensity = 46; }); MAT.foco.color.set(noche ? "#1b1b1b" : "#fff3dc");
-  R.toneMappingExposure = noche ? 1.15 : 1;
+  R.toneMappingExposure = noche ? 1.15 : plan.salas ? 1.3 : 1;
 }
 function libera(g) { g.traverse((m) => { if (!m.isMesh) return; if (!Object.values(GEO).includes(m.geometry)) m.geometry.dispose(); [].concat(m.material).forEach((x) => { if (!Object.values(MAT).includes(x)) { if (x.map) x.map.dispose(); x.dispose(); } }); }); escena.remove(g); }
 function monta() {
@@ -241,7 +241,7 @@ function monta() {
   if (!plan.salas) blancos.forEach((o, i) => (o.g.visible = i < 5)); // en reflejos hay varios blancos por hueco: solo se ve el que toca
   mundo.userData.focos.forEach((p, i) => colocaFoco(focos[i], p));
   escena.add(mundo); luces(); idx = 0; reloj = 0; hud.rep.textContent = ""; centro(); aviso(); ajusta();
-  $(".tiro-resumen").textContent = L(`Unos ${minutos(plan.dur)} · te pones a ${num(metros())} m de la pantalla`, `About ${minutos(plan.dur)} · stand ${num(metros())} m from the screen`) + (A.veces ? L(` · llevas ${A.veces} ${A.veces === 1 ? "entrenamiento" : "entrenamientos"} y ${A.tiros} blancos`, ` · ${A.veces} ${A.veces === 1 ? "session" : "sessions"} and ${A.tiros} targets so far`) : "");
+  $(".tiro-resumen").textContent = L(`${plan.salas ? plan.reps + " salas" : plan.resumen.tiros + " blancos"} en ${minutos(plan.dur)} · te pones a ${num(metros())} m de la pantalla`, `${plan.salas ? plan.reps + " rooms" : plan.resumen.tiros + " targets"} in ${minutos(plan.dur)} · stand ${num(metros())} m from the screen`) + (A.veces ? L(` · llevas ${A.veces} ${A.veces === 1 ? "entrenamiento" : "entrenamientos"} y ${A.tiros} blancos`, ` · ${A.veces} ${A.veces === 1 ? "session" : "sessions"} and ${A.tiros} targets so far`) : "");
 }
 function ajusta() {
   const w = pantalla.clientWidth || 1, h = pantalla.clientHeight || 1; pantalla.style.fontSize = Math.min(w, h * 1.78) / 100 + "px";

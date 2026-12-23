@@ -5,6 +5,7 @@
 
 export const NIVELES = ["facil", "medio", "dificil"];
 export const DURACIONES = ["corta", "media", "larga"];
+export const MINUTOS = { corta: 1, media: 3, larga: 6 }; // lo que dura la sesión, igual en todos los ejercicios y niveles
 export const OJOS = 1.6;
 export const SALA = { ancho: 7, largo: 7, puerta: 1.1 };
 
@@ -17,20 +18,25 @@ const T = {
   cadencia: [1.5, 1.05, 0.75],
   exposicion: [2.6, 1.7, 1.1]
 };
-const REPES = { desenfunde: [5, 10, 20], transiciones: [4, 8, 14], reflejos: [15, 30, 60], pistola: [5, 10, 20], recarga: [5, 10, 20], casa: [4, 7, 11] };
+const REPES = { desenfunde: 8, transiciones: 5, reflejos: 15, pistola: 5, recarga: 5, casa: 4 }; // punto de partida: crearPlan las ajusta a los minutos pedidos
 export const EJERCICIOS = Object.keys(REPES);
 
 export function crearPlan(id, { nivel = "medio", duracion = "corta", campo = 0.7 } = {}, azar = Math.random) {
-  const n = Math.max(0, NIVELES.indexOf(nivel)), reps = REPES[id][Math.max(0, DURACIONES.indexOf(duracion))];
-  const P = { id, blancos: [], ev: [], cam: [{ t: 0, x: 0, z: 0, a: 0 }], salas: null, reps, dur: 0 };
-  const ctx = {
-    P, n, reps, medio: campo / 2,
-    entre: (a, b) => a + (b - a) * azar(),
-    suerte: (p) => azar() < p,
-    uno: (arr) => arr[Math.floor(azar() * arr.length)],
-    pon: (t, k, d) => P.ev.push({ t, k, ...d })
+  const n = Math.max(0, NIVELES.indexOf(nivel)), meta = 60 * (MINUTOS[duracion] || 1);
+  const intento = (reps) => {
+    const P = { id, blancos: [], ev: [], cam: [{ t: 0, x: 0, z: 0, a: 0 }], salas: null, reps, dur: 0 };
+    P.dur = GUIONES[id]({
+      P, n, reps, medio: campo / 2,
+      entre: (a, b) => a + (b - a) * azar(),
+      suerte: (p) => azar() < p,
+      uno: (arr) => arr[Math.floor(azar() * arr.length)],
+      pon: (t, k, d) => P.ev.push({ t, k, ...d })
+    });
+    return P;
   };
-  P.dur = GUIONES[id](ctx);
+  // Cada guion dice cuánto tarda una repetición, y el siguiente lleva las que caben en los minutos pedidos
+  let P = intento(REPES[id]);
+  for (let k = 0; k < 6 && Math.abs(P.dur / meta - 1) > 0.07; k++) P = intento(Math.max(3, Math.round((P.reps * meta) / P.dur)));
   P.ev.forEach((e, i) => (e.orden = i));
   P.ev.sort((a, b) => a.t - b.t || a.orden - b.orden);
   const subidas = P.ev.filter((e) => e.k === "sube").map((e) => P.blancos[e.i].tipo);
