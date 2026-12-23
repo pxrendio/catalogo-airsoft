@@ -46,16 +46,39 @@ svg { fill: currentColor; }
 .cabecera nav { margin-left: auto; display: flex; align-items: center; gap: 1.3rem; font-size: 15px; }
 .cabecera nav a { color: var(--texto); }
 .cabecera nav a.pill { color: #fff; }
-.cabecera nav a.idioma { font-size: 13px; font-weight: 600; letter-spacing: .02em; padding: 3px 8px; border-radius: 8px; background: var(--relleno, rgba(120,120,128,.16)); color: var(--texto); }
+/* selector 🌐 de idioma y país */
+.idiomas { position: relative; flex: none; }
+.idiomas > summary { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px 0 7px; border-radius: 16px; background: var(--relleno); font-size: 13px; font-weight: 600; letter-spacing: .02em; cursor: pointer; list-style: none; }
+.idiomas > summary::-webkit-details-marker { display: none; }
+.idiomas > summary svg { width: 18px; height: 18px; }
+.idiomas-panel { position: absolute; right: 0; top: calc(100% + 10px); width: 320px; max-height: min(560px, calc(100vh - 80px)); overflow-y: auto; overscroll-behavior: contain; padding: 14px;
+  background: var(--celda); border: .5px solid var(--sep); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.idiomas-panel h3 { font-size: 13px; font-weight: 600; color: var(--s1); margin: 0 0 8px; letter-spacing: 0; }
+.idiomas-lenguas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+.cabecera nav .idiomas-lenguas a { display: block; padding: 9px 12px; border-radius: 10px; background: var(--relleno); font-size: 15px; }
+.cabecera nav .idiomas-lenguas a[aria-current] { background: var(--naranja); color: #fff; font-weight: 600; }
+.idiomas-paises input { width: 100%; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--relleno); color: var(--texto); font: inherit; font-size: 16px; }
+.idiomas-lista { margin-top: 6px; }
+.idiomas-lista button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 8px 4px; border: 0; border-bottom: .5px solid var(--sep); background: none; color: var(--texto); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.idiomas-lista button[hidden] { display: none; }
+.idiomas-lista button .s { color: var(--s1); font-size: 13px; flex: none; }
+.idiomas-lista button[aria-pressed] { color: var(--naranja); font-weight: 600; }
+.aviso-idioma { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 12px; background: var(--celda); border-bottom: .5px solid var(--sep); font-size: 15px; }
+.aviso-idioma a { padding: 6px; font-weight: 600; }
+.aviso-idioma button { border: 0; background: none; color: var(--s1); font-size: 15px; width: 36px; height: 36px; cursor: pointer; }
+.pie-idiomas a { white-space: nowrap; }
 .cabecera .busca { margin: 0; flex: 0 1 300px; }
 
 /* ---- barra de pestañas (móvil) ---- */
 .tabbar { display: none; }
 @media (max-width: 720px) {
   .cabecera nav, .cabecera .busca { display: none; }
-  .cabecera { justify-content: center; height: 46px; position: relative; }
-  .cabecera nav { display: flex; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
-  .cabecera nav a:not(.idioma) { display: none; }
+  .cabecera { height: 46px; position: relative; }
+  .cabecera nav { display: flex; }
+  .cabecera nav > a { display: none; }
+  .cabecera nav { gap: 8px; }
+  .cabecera .logo { margin-right: auto; }
+  .idiomas-panel { position: fixed; left: 12px; right: 12px; top: 52px; width: auto; max-height: calc(100dvh - 140px); }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     background: var(--vidrio); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid var(--sep); }
@@ -261,6 +284,9 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .formulario input, .formulario select, .formulario textarea { font: inherit; font-size: 17px; color: var(--texto); padding: 10px 12px; border: 0; border-radius: 10px; background: var(--relleno); width: 100%; }
 .formulario input:focus, .formulario textarea:focus, .formulario select:focus { outline: 2px solid var(--azul); outline-offset: 0; }
 .formulario textarea { min-height: 90px; resize: vertical; }
+.formulario textarea.corta { min-height: 64px; }
+.mas-datos > summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--azul); padding: 6px 0; }
+.mas-datos > div { display: grid; gap: 14px; padding-top: 8px; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 560px) { .dos { grid-template-columns: 1fr; } }
 .selector-estrellas { display: flex; gap: 4px; }
@@ -501,6 +527,8 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .conf { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 20px; align-items: start; margin-bottom: 30px; }
 .conf-vista { position: sticky; top: 64px; height: min(70vh, 620px); border-radius: 18px; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 30%, #3a3a3c, #121214); }
+/* mientras carga el visor se reserva su sitio: el pie no salta */
+.conf:empty, .conf:has(> noscript) { min-height: 100vh; }
 html.claro .conf-vista { background: radial-gradient(120% 90% at 50% 30%, #fafafa, #d9d9d6); }
 .conf-vista canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .conf-centrar { position: absolute; top: 12px; right: 12px; border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600;
@@ -526,6 +554,7 @@ html.claro .conf-vista { background: radial-gradient(120% 90% at 50% 30%, #fafaf
 @media (max-width: 860px) {
   .conf { grid-template-columns: 1fr; }
   .conf-vista { position: relative; top: 0; height: 52vh; }
+  .conf:empty, .conf:has(> noscript) { min-height: 160vh; }
 }
 .conf-carga { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 14px; color: var(--s1); pointer-events: none; }
 /* con ratón no se puede arrastrar la fila de huecos: en ordenador van en varias líneas */

@@ -2,28 +2,44 @@
 (function () {
   "use strict";
   const CFG = window.CONFIG || {};
-  // Idioma: lo marca la página (<html lang>); en la 404 sale de la URL (/en/…)
+  // Idioma: lo marca la página (<html lang>); en la 404 sale de la URL (/en/…, /fr/…)
   const base = CFG.rutaBase || "/";
-  const enRuta = location.pathname.startsWith(base + "en/") || location.pathname === base + "en";
-  CFG.idioma = document.documentElement.lang === "en" || (document.body.dataset.ruta === "auto" && enRuta) ? "en" : "es";
+  const enUrl = (window.IDIOMAS_LISTA || []).find((x) => x[0] !== "es" && (location.pathname + "/").startsWith(base + x[0] + "/"));
+  CFG.idioma = document.body.dataset.ruta === "auto" ? (enUrl ? enUrl[0] : "es") : document.documentElement.lang || "es";
   const N = window.CatalogoNucleo.crear(CFG, window.CATALOGO_BASE);
-  const L = N.L;
+  const { L, F } = N;
   const { esc, norm } = window.CatalogoNucleo;
   const main = document.getElementById("app");
   let orden = "relevancia";
+
+  // El catálogo de AirsoftZone pesa 1,6 MB: solo se descarga al buscar, comparar, filtrar o rellenar un formulario que lo use.
+  // Las páginas ya vienen pintadas de fábrica, así que leer una ficha o una guía no lo necesita.
+  let remoto = null, completo = !!window.AIRSOFTZONE, cargando = null, tocado = false;
+  function conCatalogo() {
+    const url = document.body.dataset.catalogo;
+    if (completo || !url) return Promise.resolve();
+    return cargando || (cargando = new Promise((ok, mal) => {
+      const s = document.createElement("script"); s.src = url;
+      s.onload = () => { completo = true; N.construir(remoto); ok(); };
+      s.onerror = () => { cargando = null; s.remove(); mal(new Error("No se pudo cargar el catálogo")); };
+      document.head.appendChild(s);
+    }));
+  }
+  // Parámetros que cambian la página (?q=, ?ids=, filtros…). Los que añaden Instagram, Google y compañía no cuentan.
+  const hayParams = [...new URLSearchParams(location.search).keys()].some((k) => !/^(utm_\w+|fbclid|gclid|ttclid|igsh|igshid|si)$/i.test(k));
 
   // Ruta actual: la pone el generador en <body data-ruta>, o sale de la URL (#/... en vista previa, o 404 → ruta real)
   function rutaActual() {
     if (CFG.modoHash) return location.hash.replace(/^#\/?/, "");
     const b = document.body.dataset.ruta;
     if (b != null && b !== "auto") return b + location.search;
-    return decodeURIComponent(location.pathname.slice(base.length + (N.EN ? 3 : 0))) + location.search;
+    return decodeURIComponent(location.pathname.slice(base.length + N.PRE.length)) + location.search;
   }
 
   function pintar(forzar) {
     const pag = N.pagina(rutaActual(), orden);
     if (!pag) { main.innerHTML = `<div class="vacio"><h1>${L("No encontrado", "Not found")}</h1>${L("Esta página no existe (todavía).", "This page doesn't exist (yet).")}<br><br><a class="boton" href="${N.href("anadir/")}">${L("Añadir producto", "Add a product")}</a></div>`; return; }
-    if (forzar || !document.body.dataset.prerender || location.search) { main.innerHTML = pag.html; document.title = pag.titulo; }
+    if (forzar || !document.body.dataset.prerender || hayParams) { main.innerHTML = pag.html; document.title = pag.titulo; }
     document.body.dataset.prerender = "";
     activar();
   }
@@ -48,7 +64,7 @@
       p.plataformas.forEach((k) => { const c = fp.querySelector(`input[value="${k}"]`); if (c) c.checked = true; }); fp.material.focus(); }
     marcarPais();
     const sel = document.getElementById("orden");
-    if (sel) sel.onchange = (e) => { orden = e.target.value; pintar(true); };
+    if (sel) sel.onchange = (e) => { orden = e.target.value; conCatalogo().then(() => pintar(true)).catch(() => {}); };
     // Vídeos de YouTube: se cargan al pulsar (la página va mucho más rápida)
     main.querySelectorAll("button.yt").forEach((b) => b.onclick = () => {
       b.parentElement.classList.add("cargado"); if (b.classList.contains("emb")) b.parentElement.parentElement.classList.add("ancho");
@@ -75,11 +91,13 @@
     activarTest();
     activarCarruseles();
     document.querySelectorAll('.busca input[name="q"]').forEach(activarBusqueda);
-    if (main.querySelector('input[list="lista-productos"]') && !document.getElementById("lista-productos")) {
+    // Lista de productos de los formularios: son miles de opciones, se crea al entrar en el campo
+    main.querySelectorAll('input[list="lista-productos"]').forEach((i) => i.addEventListener("focus", () => conCatalogo().then(() => {
+      if (document.getElementById("lista-productos")) return;
       const dl = document.createElement("datalist"); dl.id = "lista-productos";
       dl.innerHTML = N.datos.productos.map((o) => `<option value="${esc(o.nombre)}">`).join("");
       document.body.appendChild(dl);
-    }
+    }).catch(() => {})));
   }
 
   // ---------- calculadora de FPS a julios (guía) ----------
@@ -99,7 +117,8 @@
         ul.innerHTML = ids.map((id) => `<li>${esc(N.datos.porId[id].nombre)} <button type="button" data-id="${esc(id)}" aria-label="${L("Quitar", "Remove")}">✕</button></li>`).join("");
         ul.querySelectorAll("button").forEach((b) => b.onclick = () => { ids.splice(ids.indexOf(b.dataset.id), 1); pintarChips(); });
       };
-      const anadir = (avisar) => {
+      const anadir = async (avisar) => {
+        await conCatalogo().catch(() => {});
         const o = N.datos.productos.find((x) => norm(x.nombre) === norm(inp.value));
         if (!o) { if (avisar && inp.value.trim()) msg.innerHTML = `<div class="aviso error">${esc(L("Elige la pieza de la lista. Si no está, añádela antes en «Añadir producto».", "Pick the part from the list. If it's missing, add it first under \"Add a product\"."))}</div>`; return; }
         msg.innerHTML = "";
@@ -219,17 +238,19 @@
     const caja = input.closest(".busca"); let panel = null, t = 0, sel = -1;
     const cerrar = () => { if (panel) panel.remove(); panel = null; sel = -1; };
     const pintarSug = () => {
-      const q = input.value.trim(), res = N.sugerir(q, 8);
+      const q = input.value.trim();
       if (!q) return cerrar();
+      if (!completo) conCatalogo().then(() => { if (document.activeElement === input) pintarSug(); }).catch(cerrar);
+      const res = completo ? N.sugerir(q, 8) : [];
       if (!panel) { panel = document.createElement("div"); panel.className = "sugerencias"; panel.setAttribute("role", "listbox"); caja.appendChild(panel); }
       const todos = N.href("") + "?q=" + encodeURIComponent(q);
       panel.innerHTML = (res.length ? res.map((p) => `<a role="option" href="${N.href("p/" + p.id + "/")}">${N.icono(p.categoria, "s")}<span><b>${esc(p.modelo)}</b><span class="s">${esc(N.V(p.marca))} · ${esc(N.CAT(p.categoria))}</span></span></a>`).join("")
-        : `<p class="s">${L("Nada parecido todavía.", "Nothing similar yet.")} <a href="${N.href("anadir/")}">${L("Añádelo", "Add it")}</a></p>`) +
+        : !completo ? `<p class="s">${L("Cargando…", "Loading…")}</p>` : `<p class="s">${L("Nada parecido todavía.", "Nothing similar yet.")} <a href="${N.href("anadir/")}">${L("Añádelo", "Add it")}</a></p>`) +
         `<a class="todos" href="${todos}">${L("Ver todos los resultados de", "See all results for")} «${esc(q)}»</a>`;
       sel = -1;
     };
     input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(pintarSug, 80); });
-    input.addEventListener("focus", () => { if (input.value.trim()) pintarSug(); });
+    input.addEventListener("focus", () => { conCatalogo().catch(() => {}); if (input.value.trim()) pintarSug(); });
     input.addEventListener("keydown", (e) => {
       if (!panel) return; const ops = [...panel.querySelectorAll("a")];
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + ops.length) % ops.length; ops.forEach((a, i) => a.classList.toggle("on", i === sel)); }
@@ -240,19 +261,20 @@
   }
 
   // ---------- comparador: hasta 3 productos guardados en este navegador ----------
-  const leerComp = () => { try { return (JSON.parse(localStorage.getItem("comparar") || "[]") || []).filter((id) => N.datos.porId[id]).slice(0, 3); } catch (e) { return []; } };
+  const leerComp = () => { try { return (JSON.parse(localStorage.getItem("comparar") || "[]") || []).filter((id) => !completo || N.datos.porId[id]).slice(0, 3); } catch (e) { return []; } };
   const guardarComp = (l) => { localStorage.setItem("comparar", JSON.stringify(l.slice(0, 3))); pintarBarraComp(); };
   const urlComp = (l) => N.href("comparar/") + "?ids=" + l.map(encodeURIComponent).join(",");
   function pintarBarraComp() {
     let b = document.getElementById("barra-comparar"); const l = leerComp();
     const enComparar = /comparar\/?$/.test(location.pathname) || /^#\/comparar/.test(location.hash);
     if (!l.length || enComparar) { if (b) b.remove(); return; }
+    document.querySelectorAll(".btn-comparar").forEach((x) => x.classList.toggle("on", l.includes(x.dataset.comparar)));
+    if (!l.every((id) => N.datos.porId[id])) { conCatalogo().then(pintarBarraComp).catch(() => {}); return; } // faltan los nombres
     if (!b) { b = document.createElement("div"); b.id = "barra-comparar"; b.className = "barra-comparar"; document.body.appendChild(b); }
     b.innerHTML = `<span class="s">${l.map((id) => esc(N.datos.porId[id].modelo)).join(" · ")}</span>` +
       (l.length > 1 ? `<a class="pill" href="${urlComp(l)}">${L("Comparar", "Compare")} (${l.length})</a>` : `<span class="s">${L("Elige otro para comparar", "Pick another to compare")}</span>`) +
       `<button type="button" class="cerrar" aria-label="${L("Vaciar", "Clear")}">✕</button>`;
     b.querySelector(".cerrar").onclick = () => guardarComp([]);
-    document.querySelectorAll(".btn-comparar").forEach((x) => x.classList.toggle("on", l.includes(x.dataset.comparar)));
   }
   function activarComparador() {
     main.querySelectorAll(".btn-comparar").forEach((x) => x.onclick = () => {
@@ -265,7 +287,7 @@
       const l = String(enPagina() || "").split(",").filter((y) => y && y !== x.dataset.quitar); guardarComp(l); location.href = urlComp(l);
     });
     const fa = main.querySelector("form.anadir-comp");
-    if (fa) fa.onsubmit = (e) => { e.preventDefault();
+    if (fa) fa.onsubmit = async (e) => { e.preventDefault(); await conCatalogo().catch(() => {});
       const o = N.datos.productos.find((p) => norm(p.nombre) === norm(fa.anadir_comp.value)); if (!o) return;
       const l = [...String(enPagina() || leerComp().join(",")).split(",").filter(Boolean), o.id].filter((v, i, a) => a.indexOf(v) === i).slice(-3);
       guardarComp(l); location.href = urlComp(l); };
@@ -281,7 +303,7 @@
           b.dataset.n = +b.dataset.n + 1; // el resultado se ve al momento, sin esperar a la Hoja
           const bs = [...s.querySelectorAll("[data-votar]")], total = bs.reduce((a, x) => a + +x.dataset.n, 0);
           bs.forEach((x) => { const pc = Math.round(x.dataset.n * 100 / total) + "%"; x.querySelector("i").style.width = pc; x.querySelector(".s").textContent = pc.replace("%", " %"); });
-          s.querySelector("p.s").textContent = L(`¡Gracias por votar! ${total} ${total === 1 ? "voto" : "votos"}.`, `Thanks for voting! ${total} ${total === 1 ? "vote" : "votes"}.`);
+          s.querySelector("p.s").textContent = L(`¡Gracias por votar! ${total} ${total === 1 ? "voto" : "votos"}.`, F`Thanks for voting! Votes: ${total}.`);
           if (CFG.urlHoja) try { await fetch(CFG.urlHoja, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ tipo: "votos", datos: { comparacion: k, eleccion: b.dataset.votar }, _t: 9999 }) }); } catch (e) {}
         }; });
@@ -313,9 +335,10 @@
     const enlacesEnTexto = ((datos.texto || "") + " " + (datos.descripcion || "") + " " + (datos.pros || "") + " " + (datos.contras || "") + " " + (datos.nota || "") + " " + (datos.problema || "") + " " + (datos.solucion || "") + " " + (datos.piezas_ref || "")).match(/https?:\/\/|www\./gi);
     if (enlacesEnTexto && enlacesEnTexto.length > 1) return aviso(L("Quita los enlaces del texto (para evitar spam). Usa los campos de enlace.", "Please remove links from the text (to avoid spam). Use the link fields."), true);
     if (f.dataset.tipo === "productos" && (!datos.marca || !datos.modelo)) return aviso(L("Falta la marca o el modelo.", "Brand or model is missing."), true);
-    if (+datos._r !== +f.dataset.suma) return aviso(L("La suma no es correcta.", "That sum isn't right."), true);
+    if (f.querySelector(".suma") && +datos._r !== +f.dataset.suma) return aviso(L("La suma no es correcta.", "That sum isn't right."), true);
     if (Date.now() - +f.dataset.t < 3000) return aviso(L("Demasiado rápido, inténtalo de nuevo.", "Too fast, please try again."), true);
     if (f.dataset.tipo === "opiniones" && !datos.estrellas) return aviso(L("Elige una puntuación de 1 a 5 estrellas.", "Pick a rating from 1 to 5 stars."), true);
+    if (["productos", "compatibilidades"].includes(f.dataset.tipo)) await conCatalogo().catch(() => {}); // para saber si ya existe
     if (f.dataset.tipo === "compatibilidades") {
       const o = N.datos.productos.find((x) => norm(x.nombre) === norm(datos.buscar_b));
       if (o) { datos.producto_b = o.id; delete datos.pieza_marca; }
@@ -349,25 +372,53 @@
         body: JSON.stringify({ tipo: f.dataset.tipo, datos, _t: Date.now() - +f.dataset.t }) });
       sessionStorage.setItem("ultimo-envio", huella);
       f.reset(); f.querySelectorAll(".selector-estrellas button").forEach((x) => x.classList.remove("on"));
-      aviso(yaExiste ? L(`¡Recibido! «${yaExiste.nombre}» ya estaba en el catálogo: lo que has puesto se añadirá a su ficha cuando lo revisemos.`, `Got it! "${yaExiste.nombre}" was already in the catalogue: your info will be added to its page once reviewed.`)
+      aviso(yaExiste ? L(`¡Recibido! «${yaExiste.nombre}» ya estaba en el catálogo: lo que has puesto se añadirá a su ficha cuando lo revisemos.`, F`Got it! "${yaExiste.nombre}" was already in the catalogue: your info will be added to its page once reviewed.`)
         : L("¡Recibido! Lo revisamos y saldrá publicado en breve.", "Got it! We'll review it and it will go live shortly."));
     } catch (err) { aviso(L("No se ha podido enviar. Prueba otra vez en un rato.", "Couldn't send it. Please try again in a while."), true); }
     boton.disabled = false;
   }
 
-  // Arranque: catálogo base (y lo último guardado), luego lo aprobado más reciente de la Hoja
+  // Votos y «me sirvió» recientes: se actualizan en la página sin repintarla
+  function ponerVotos(d) {
+    main.querySelectorAll(".votar").forEach((s) => {
+      const v = (d.votos || {})[s.dataset.comparacion]; if (!v) return;
+      const bs = [...s.querySelectorAll("[data-votar]")], total = bs.reduce((a, b) => a + Math.max(+v[b.dataset.votar] || 0, +b.dataset.n), 0);
+      if (!total) return;
+      bs.forEach((b) => { b.dataset.n = Math.max(+v[b.dataset.votar] || 0, +b.dataset.n);
+        const pc = Math.round(b.dataset.n * 100 / total); b.querySelector("i").style.width = pc + "%"; b.querySelector(".s").textContent = pc + " %"; });
+      s.querySelector("p.s").textContent = N.cuantos(total, "voto", "vote");
+    });
+    main.querySelectorAll("[data-util]").forEach((b) => { const n = +(d.utiles || {})[b.dataset.util] || 0, t = b.querySelector(".n"); if (n > +t.textContent) t.textContent = n; });
+  }
+
+  // Arranque. Página normal: ya viene pintada, solo se activa. Búsquedas, filtros, comparador y fichas nuevas (404): hace falta el catálogo entero.
   let guardado = null;
   try { guardado = JSON.parse(localStorage.getItem("catalogo-remoto") || "null"); } catch (e) {}
+  remoto = guardado;
   N.construir(guardado);
-  pintar(!!guardado);
-  if (/[?&]buscar=1/.test(location.search)) { const b = main.querySelector(".busca input"); if (b) { b.focus(); b.scrollIntoView({ block: "center" }); } }
+  const auto = document.body.dataset.ruta === "auto", necesita = !CFG.modoHash && (auto || hayParams);
+  const arrancar = (forzar) => {
+    pintar(forzar);
+    if (/[?&]buscar=1/.test(location.search)) { const b = main.querySelector(".busca input"); if (b) { b.focus(); b.scrollIntoView({ block: "center" }); } }
+  };
+  if (necesita) {
+    if (auto || !document.body.dataset.ruta) main.innerHTML = `<div class="vacio">${L("Cargando…", "Loading…")}</div>`;
+    conCatalogo().then(() => arrancar(true)).catch(() => { main.innerHTML = `<div class="vacio">${L("No se ha podido cargar. Prueba otra vez en un rato.", "Couldn't load. Please try again in a while.")}</div>`; });
+  } else arrancar(false);
+  main.addEventListener("input", (e) => { if (e.target.closest("form.formulario")) tocado = true; });
+  main.addEventListener("click", (e) => { if (e.target.closest("form.formulario, button.yt")) tocado = true; });
   if (CFG.modoHash) window.addEventListener("hashchange", () => { pintar(true); scrollTo(0, 0); });
   if (CFG.urlHoja) {
     fetch(CFG.urlHoja + "?accion=datos").then((r) => r.json()).then((d) => {
-      const nuevo = JSON.stringify(d);
-      if (nuevo === JSON.stringify(guardado)) return;
-      localStorage.setItem("catalogo-remoto", nuevo);
-      N.construir(d); pintar(true);
+      const nuevo = JSON.stringify(d), igual = nuevo === JSON.stringify(guardado);
+      remoto = d;
+      try { localStorage.setItem("catalogo-remoto", nuevo); } catch (e) {}
+      if (necesita || CFG.modoHash) { if (!igual) return conCatalogo().then(() => { N.construir(d); if (!tocado) pintar(true); }); return; }
+      if (completo) N.construir(d);
+      ponerVotos(d);
+      // ¿Se ha aprobado algo después de generar esta página? Solo entonces se repinta (nunca si estás escribiendo o viendo un vídeo)
+      if (window.CatalogoNucleo.huellaHoja(d) === document.body.dataset.hoja || /^(guias|normas|sobre|colabora|anadir|editar-videos|configurador|tiro-en-seco)\//.test(document.body.dataset.ruta)) return;
+      return conCatalogo().then(() => { if (!tocado) pintar(true); });
     }).catch((e) => console.warn("No se pudo leer la hoja", e));
   }
 })();

@@ -9,7 +9,7 @@ import { aplicarAcabado, prepararEscena } from "./configurador-aspecto.js";
 const CFG = window.CONFIG || {};
 const N = window.CatalogoNucleo.crear(CFG, window.CATALOGO_BASE);
 N.construir(null);
-const L = N.L, esc = window.CatalogoNucleo.esc;
+const L = N.L, F = N.F, esc = window.CatalogoNucleo.esc;
 const raiz = document.getElementById("conf");
 
 // ---------- créditos ----------
@@ -51,7 +51,7 @@ const HUECOS = [
     { id: "ar-562", t: ["Apagallamas Daniel Defense", "Daniel Defense flash hider"], glb: "ar-562-muzzle" },
     { id: "none", t: ["Sin bocacha", "No muzzle device"] }] },
   { id: "culata", t: ["Culata", "Stock"], foco: [-70, 30], grupos: { c: /^(Stock|Buttpad|Bolt\.?00[12]_low)/, tubo: /^(Buffer_tube|Castle_nut|Bolt_low)/ } /* las culatas de EZ traen su tubo: el de serie se oculta (si no, se funden) */, ops: [
-    { id: "base", t: ["De serie", "Stock"], serie: 1 },
+    { id: "base", t: ["De serie", "Factory part"], serie: 1 },
     { id: "ar-196", t: ["Magpul CTR", "Magpul CTR"], glb: "ar-196-stock", cat: "magpul-culata-ctr-moe" },
     { id: "ar-197", t: ["Magpul MOE", "Magpul MOE"], glb: "ar-197-stock", cat: "magpul-culata-ctr-moe" },
     { id: "fg-025", t: ["Daniel Defense esqueleto", "Daniel Defense skeleton"], glb: "fg-025-stock" },
@@ -70,12 +70,12 @@ const HUECOS = [
   { id: "alzas", t: ["Alzas", "Iron sights"], foco: [20, 42], ops: [{ id: "none", t: ["Sin alzas", "No iron sights"] }] },
   { id: "tope", t: ["Tope de mano", "Hand stop"], foco: [70, 18], ops: [{ id: "none", t: ["Sin tope", "No hand stop"] }] },
   { id: "bipode", t: ["Bípode", "Bipod"], foco: [80, 18], ops: [{ id: "none", t: ["Sin bípode", "No bipod"] }] },
-  { id: "canon", t: ["Cañón", "Barrel"], foco: [80, 31], grupos: { b: /^(barrel_low|Gas_block|Gas_tube)/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
-  { id: "cargador", t: ["Cargador", "Magazine"], foco: [5, 10], grupos: { m: /^Mag_low/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
-  { id: "pistolete", t: ["Pistolete", "Pistol grip"], foco: [-15, 15], grupos: { p: /^Grip_low/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
-  { id: "gatillo", t: ["Gatillo", "Trigger"], foco: [-5, 20], grupos: { t: /^Trigger_low/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
-  { id: "superior", t: ["Cajón superior", "Upper receiver"], foco: [0, 33], grupos: { u: /^(Upper_low|Charging|Shutter_low)/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] },
-  { id: "inferior", t: ["Cajón inferior", "Lower receiver"], foco: [-5, 22], grupos: { l: /^(Frame_low|Switch_low|Pin_|Mag_Button|Mag_Ejection|boltrelease)/ }, ops: [{ id: "base", t: ["De serie", "Stock"], serie: 1 }] }
+  { id: "canon", t: ["Cañón", "Barrel"], foco: [80, 31], grupos: { b: /^(barrel_low|Gas_block|Gas_tube)/ }, ops: [{ id: "base", t: ["De serie", "Factory part"], serie: 1 }] },
+  { id: "cargador", t: ["Cargador", "Magazine"], foco: [5, 10], grupos: { m: /^Mag_low/ }, ops: [{ id: "base", t: ["De serie", "Factory part"], serie: 1 }] },
+  { id: "pistolete", t: ["Pistolete", "Pistol grip"], foco: [-15, 15], grupos: { p: /^Grip_low/ }, ops: [{ id: "base", t: ["De serie", "Factory part"], serie: 1 }] },
+  { id: "gatillo", t: ["Gatillo", "Trigger"], foco: [-5, 20], grupos: { t: /^Trigger_low/ }, ops: [{ id: "base", t: ["De serie", "Factory part"], serie: 1 }] },
+  { id: "superior", t: ["Cajón superior", "Upper receiver"], foco: [0, 33], grupos: { u: /^(Upper_low|Charging|Shutter_low)/ }, ops: [{ id: "base", t: ["De serie", "Factory part"], serie: 1 }] },
+  { id: "inferior", t: ["Cajón inferior", "Lower receiver"], foco: [-5, 22], grupos: { l: /^(Frame_low|Switch_low|Pin_|Mag_Button|Mag_Ejection|boltrelease)/ }, ops: [{ id: "base", t: ["De serie", "Factory part"], serie: 1 }] }
 ];
 // El resto de piezas de EZ Dryfire (modelos/ez/catalogo.json) entra sola en su hueco, detrás de las elegidas a mano.
 // Raíl del guardamanos y montaje de cada accesorio: se deducen del nombre (M-LOK / KeyMod / raíles Picatinny).
@@ -97,9 +97,9 @@ for (const h of HUECOS) for (const p of EZ) {
 }
 // choques medidos con la geometría (herramientas/medir-choques.mjs): [[hueco, id], [hueco, id]] en los dos sentidos
 const nombreEn = (h, id) => { const x = HUECOS.find((y) => y.id === h), o = x?.ops.find((y) => y.id === id);
-  return o && (o.serie || id === "exps3" ? L(x.t[0].toLowerCase() + " de serie", "stock " + x.t[1].toLowerCase()) : L(...o.t)); };
+  return o && (o.serie || id === "exps3" ? L(x.t[0].toLowerCase() + " de serie", F`stock ${L(...x.t).toLowerCase()}`) : L(...o.t)); };
 for (const [[ha, a], [hb, b]] of ENCAJE.choques) { const na = nombreEn(ha, a), nb = nombreEn(hb, b);
-  if (na && nb) CHOQUES.push([[ha, a], [hb, b], ["choca con " + nb, "clashes with " + nb]], [[hb, b], [ha, a], ["choca con " + na, "clashes with " + na]]); }
+  if (na && nb) CHOQUES.push([[ha, a], [hb, b], ["choca con " + nb, F`clashes with ${nb}`]], [[hb, b], [ha, a], ["choca con " + na, F`clashes with ${na}`]]); }
 const op = (h, id = sel[h.id]) => h.ops.find((o) => o.id === id);
 const sel = {};
 HUECOS.forEach((h) => (sel[h.id] = h.ops[0].id));
