@@ -8,7 +8,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const DIR = path.join(__dirname, ".."), leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 const ctx = { window: {}, console, URLSearchParams, URL }; ctx.globalThis = ctx.window; vm.createContext(ctx);
 const idiomas = fs.readdirSync(path.join(DIR, "datos/idiomas")).filter((f) => f.endsWith(".js")).sort((a, b) => (b === "lista.js") - (a === "lista.js") || a.includes("-") - b.includes("-")).map((f) => "datos/idiomas/" + f);
-for (const f of ["config.js", ...idiomas, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", ...idiomas, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/traducciones.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 const W = ctx.window, uno = process.argv[2];
 
 // Frases sueltas de los archivos que no se ejecutan aquí: L("…", "…") y pares ["español", "inglés"] del configurador y el tiro
