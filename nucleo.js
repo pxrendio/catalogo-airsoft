@@ -1437,6 +1437,7 @@
     }
     const pie = () => `<div class="pie-cats">${D.categorias.map((c) => `<a href="${href("c/" + slug(c) + "/")}">${esc(CAT(c))}</a>`).join("")}</div>`;
     const tabbar = (actual) => [["", L("Explorar", "Explore"), "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"], ["?buscar", L("Buscar", "Search"), "M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"],
+["guias/", L("Guías", "Guides"), "M5 4h6a2 2 0 0 1 1 .3A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v13h-7a2 2 0 0 0-2 1.5A2 2 0 0 0 10 19H3V6a2 2 0 0 1 2-2zm0 2v11h5.500V6zm8.500 0v11H19V6z"],
 ["anadir/", L("Añadir", "Add"), "M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"], ["colabora/", L("Colabora", "Contribute"), "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 16c0-3.9 3.1-6 7-6s7 2.1 7 6z"]]
       .map(([r, t, d]) => `<a href="${r === "?buscar" ? href("") + "?buscar=1" : href(r)}" class="${actual === r ? "activo" : ""}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span></a>`).join("");
 
