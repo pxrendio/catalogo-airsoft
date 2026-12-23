@@ -431,6 +431,25 @@
     }
     const rejilla = (arr, max) => arr.length ? `<div class="lista" id="rejilla">${arr.slice(0, max || 1e9).map(fila).join("")}</div>`
       : `<div class="vacio">${L("Aquí no hay nada todavía.", "Nothing here yet.")}<br><br><a class="boton" href="${href("anadir/")}">${L("Añádelo tú", "Add it yourself")}</a></div>`;
+    // Rankings de categoría: una sección por marca. Las marcas con un solo producto van juntas al final en «Otras marcas».
+    const marcaGrupo = (m) => (valores(m)[0] || "").replace(/\s*\([^)]*\)/g, ""); // «BEGADI / CYMA» → BEGADI, «JING GONG (JG)» → JING GONG
+    const MAX_MARCA = 6, MAX_OTRAS = 60;
+    function gruposMarca(res, orden) { // res ya viene ordenado: dentro de cada marca se respeta
+      const m = new Map(), suma = (g) => g.ps.reduce((n, p) => n + p.reviews.length, 0);
+      res.forEach((p) => { const nombre = marcaGrupo(p.marca), s = slug(nombre); if (!m.has(s)) m.set(s, { s, nombre: V(nombre), ps: [] }); m.get(s).ps.push(p); });
+      const todas = [...m.values()].sort((a, b) => (orden === "az" ? 0 : orden === "reviews" ? suma(b) - suma(a) : b.ps.length - a.ps.length) || a.nombre.localeCompare(b.nombre));
+      const sueltas = todas.filter((g) => g.ps.length === 1);
+      if (sueltas.length < 3 || sueltas.length === todas.length) return todas;
+      const suyas = new Set(sueltas.map((g) => g.ps[0]));
+      return [...todas.filter((g) => g.ps.length > 1), { s: "", nombre: L("Otras marcas", "Other brands"), ps: res.filter((p) => suyas.has(p)) }];
+    }
+    const visibles = (g) => g.ps.slice(0, g.s ? MAX_MARCA : MAX_OTRAS);
+    function porMarcas(grupos, filtro) {
+      const ancla = (g) => "marca-" + (g.s || "otras");
+      return `${CFG.modoHash ? "" : `<nav class="chips-tipo" aria-label="${L("Marcas", "Brands")}">${grupos.map((g) => `<a href="#${ancla(g)}">${esc(g.nombre)} <span>${g.ps.length}</span></a>`).join("")}</nav>`}
+        <div id="rejilla">${grupos.map((g) => `<section class="marca-g" id="${ancla(g)}"><h2>${esc(g.nombre)} <span>${g.ps.length}</span></h2><div class="lista">${visibles(g).map(fila).join("")}${g.ps.length > visibles(g).length
+          ? `<a class="fila ver-mas" href="${href("")}?${filtro}${g.s ? "&marca=" + g.s : ""}"><span class="fila-txt">${L("Ver todos", "See all")}${g.s ? " · " + esc(g.nombre) : ""}</span><span class="cuenta">${g.s ? g.ps.length : ""}</span><span class="chev">›</span></a>` : ""}</div></section>`).join("")}</div>`;
+    }
     const carrusel = (arr) => `<div class="carrusel">${arr.map(ficha).join("")}</div>`;
     const migas = (items) => `<nav class="migas" aria-label="${L("Migas", "Breadcrumbs")}"><a href="${href("")}">${L("Explorar", "Explore")}</a>${items.map(([t, r]) => ` <span>›</span> ${r != null ? `<a href="${href(r)}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}`).join("")}</nav>`;
     const ordenSelect = (orden, conRelevancia) => `<label class="orden">${L("Ordenar", "Sort")} <select id="orden">
@@ -454,7 +473,7 @@
     const valores = (txt) => String(txt || "").split(/\s*[\/,]\s*/).map((x) => x.trim()).filter(Boolean);
     function filtrar(f) {
       let r = f.q ? buscar(f.q) : D.productos;
-      FACETAS.forEach(([k, , get]) => { if (f[k]) r = r.filter((p) => valores(get(p)).some((v) => slug(v) === f[k])); });
+      FACETAS.forEach(([k, , get]) => { if (f[k]) r = r.filter((p) => valores(get(p)).some((v) => slug(v) === f[k] || (k === "marca" && slug(marcaGrupo(v)) === f[k]))); });
       return r;
     }
     function pagBuscar(f, orden) {
@@ -475,8 +494,8 @@
             <noscript><button class="pill">${L("Aplicar", "Apply")}</button></noscript>
           </form>
           ${activos.length || f.q ? `<a class="limpiar" href="${href("")}?buscar=1">${L("Quitar todos los filtros", "Clear all filters")}</a>` : ""}
-          <div class="barra-filtros"><span>${cuantos(res.length, "resultado", "result")}</span>${ordenSelect(f.q ? orden : orden === "relevancia" ? "valorados" : orden, !!f.q)}</div>${rejilla(res, 150)}
-          ${res.length > 150 ? `<p class="nota">${L("Mostrando 150. Afina con los filtros.", "Showing 150. Narrow it down with the filters.")}</p>` : ""}` };
+          <div class="barra-filtros"><span>${cuantos(res.length, "resultado", "result")}</span>${ordenSelect(f.q ? orden : orden === "relevancia" ? "valorados" : orden, !!f.q)}</div>${rejilla(res, 300)}
+          ${res.length > 300 ? `<p class="nota">${L("Mostrando 300. Afina con los filtros.", "Showing 300. Narrow it down with the filters.")}</p>` : ""}` };
     }
 
     // ---------- menú del soldado (solo en la portada): cada pieza del equipo abre sus categorías en abanico ----------
@@ -746,13 +765,15 @@
       };
     }
 
-    function pagLista({ ruta, h1, titulo, descripcion, intro, arr, orden, filtrosHtml, mig, extra, arriba, cat, filtro }) {
-      const res = ordenar(arr, orden);
+    function pagLista({ ruta, h1, titulo, descripcion, intro, arr, orden, filtrosHtml, mig, extra, marcas, cat, filtro }) {
+      let res = ordenar(arr, orden);
+      const grupos = marcas ? gruposMarca(res, orden) : [], agrupa = grupos.length > 1, total = res.length;
+      if (agrupa) res = grupos.flatMap(visibles); // los datos para Google, en el mismo orden que se ve
       return { ruta, titulo, descripcion, indexar: arr.length > 0,
         html: `${migas(mig)}<header class="titular con-ico">${cat ? icono(cat, "l") : ""}<h1>${esc(h1)}</h1></header><p class="lead">${esc(intro)}</p>
-          ${filtrosHtml || ""}<div class="barra-filtros"><span>${cuantos(res.length, "producto", "product")}</span><span>${filtro ? `<a href="${href("")}?${filtro}">${L("Filtrar por marca, material, color…", "Filter by brand, material, colour…")}</a> · ` : ""}${ordenSelect(orden)}</span></div>
-          ${arriba || ""}${rejilla(res, 300)}${res.length > 300 ? `<p class="nota">${L(`Se ven los 300 primeros de ${res.length}.`, F`Showing the first 300 of ${res.length}.`)}${filtro ? ` <a href="${href("")}?${filtro}">${L("Filtra por marca, sistema o color", "Filter by brand, system or colour")}</a> ${L("o usa el buscador para ver el resto.", "or use search to see the rest.")}` : ""}</p>` : ""}${extra || ""}`,
-        jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: res.length,
+          ${filtrosHtml || ""}<div class="barra-filtros"><span>${cuantos(total, "producto", "product")}</span><span>${filtro ? `<a href="${href("")}?${filtro}">${L("Filtrar por marca, material, color…", "Filter by brand, material, colour…")}</a> · ` : ""}${ordenSelect(orden)}</span></div>
+          ${agrupa ? porMarcas(grupos, filtro) : rejilla(res, 300)}${!agrupa && res.length > 300 ? `<p class="nota">${L(`Se ven los 300 primeros de ${res.length}.`, F`Showing the first 300 of ${res.length}.`)}${filtro ? ` <a href="${href("")}?${filtro}">${L("Filtra por marca, sistema o color", "Filter by brand, system or colour")}</a> ${L("o usa el buscador para ver el resto.", "or use search to see the rest.")}` : ""}</p>` : ""}${extra || ""}`,
+        jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: total,
           itemListElement: res.slice(0, 50).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
           migasLd(mig, ruta)] };
     }
@@ -782,10 +803,10 @@
         titulo: L(`${h1} (${anyo}): opiniones | ${nombreWeb}`, F`${h1} (${anyo}): reviews | ${nombreWeb}`),
         descripcion: L(`Ranking de ${arr.length} ${catMin}${sis ? " " + sis : ""} de airsoft según las opiniones de los jugadores. Reviews en vídeo, puntos fuertes y flojos, dónde comprar y compatibilidades. ${destacan(arr)}`,
           F`Ranking of ${arr.length} airsoft ${sis ? sisV + " " : ""}${catMin} based on player ratings. Video reviews, pros and cons, where to find them and compatible parts. ${destacan(arr)}`),
-        intro: !arr.length ? L(`Todavía no hay ${catMin} en el catálogo. Si tienes o fabricas uno, añádelo y saldrá aquí.`, F`No ${catMin} in the catalogue yet. If you own or make one, add it and it will show up here.`) : L(`Lista de ${arr.length} ${catMin}${sis ? " " + sis : ""} ordenada por la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
-          F`${arr.length} ${sis ? sisV + " " : ""}${catMin} sorted by community rating, with video reviews, pros and cons and compatible parts. ${destacan(arr)}${sis && SIS[sis] ? " " + L("Sistema", "System") + ": " + SIS[sis] + "." : ""}`),
-        arriba: mereceEn(arr) + ((g) => g ? seccion(L("Antes de comprar", "Before you buy"), g) : "")(listaGuias(guiasDe(cat, sis))),
-        extra: cat === "Accesorios impresos en 3D" ? `<a class="promo" href="${href("anadir/")}"><span class="promo-t">${L("¿Diseñas o imprimes piezas en 3D?", "Do you design or print 3D parts?")}</span><span>${L("Sube tu adaptador, montura, pistolera o mejora impresa: elige la categoría «Accesorios impresos en 3D», pon dónde se compra o se descarga el archivo y para qué réplica es. Gratis y sin registro.", "List your printed adapter, mount, holster or upgrade: pick «3D printed accessories», add where to buy it or download the file and which replica it fits. Free, no sign-up.")}</span><span class="pill blanco">${L("Añadir", "Add")}</span></a>` : "",
+        intro: !arr.length ? L(`Todavía no hay ${catMin} en el catálogo. Si tienes o fabricas uno, añádelo y saldrá aquí.`, F`No ${catMin} in the catalogue yet. If you own or make one, add it and it will show up here.`) : L(`Lista de ${arr.length} ${catMin}${sis ? " " + sis : ""} separados por marcas y ordenados por la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
+          F`${arr.length} ${sis ? sisV + " " : ""}${catMin} grouped by brand and sorted by community rating, with video reviews, pros and cons and compatible parts. ${destacan(arr)}${sis && SIS[sis] ? " " + L("Sistema", "System") + ": " + SIS[sis] + "." : ""}`),
+        marcas: true, // primero los productos, por marcas; lo que dicen los jugadores y las guías, debajo
+        extra: mereceEn(arr) + ((g) => g ? seccion(L("Antes de comprar", "Before you buy"), g) : "")(listaGuias(guiasDe(cat, sis))) + (cat === "Accesorios impresos en 3D" ? `<a class="promo" href="${href("anadir/")}"><span class="promo-t">${L("¿Diseñas o imprimes piezas en 3D?", "Do you design or print 3D parts?")}</span><span>${L("Sube tu adaptador, montura, pistolera o mejora impresa: elige la categoría «Accesorios impresos en 3D», pon dónde se compra o se descarga el archivo y para qué réplica es. Gratis y sin registro.", "List your printed adapter, mount, holster or upgrade: pick «3D printed accessories», add where to buy it or download the file and which replica it fits. Free, no sign-up.")}</span><span class="pill blanco">${L("Añadir", "Add")}</span></a>` : ""),
         mig: [...(grupoDe(cat) ? [[L(...grupoDe(cat)[1]), "g/" + grupoDe(cat)[0] + "/"]] : []), ...(sis ? [[CAT(cat), "c/" + catSlug + "/"], [sisV, null]] : [[CAT(cat), null]])],
         filtrosHtml: sisLinks.length > 1 ? `<div class="segmento"><a class="${sis ? "" : "activo"}" href="${href("c/" + catSlug + "/")}">${L("Todos", "All")}</a>${sisLinks.map((s) => `<a class="${s === sis ? "activo" : ""}" href="${href("c/" + catSlug + "/" + slug(s) + "/")}">${esc(V(s))}</a>`).join("")}</div>` : ""
       });
