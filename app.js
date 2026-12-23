@@ -28,6 +28,15 @@
     activar();
   }
 
+  // Normas por país: resalta el país elegido en el selector (localStorage «pais», código ISO en minúsculas)
+  function marcarPais() {
+    let k = ""; try { k = (localStorage.getItem("pais") || "").toLowerCase(); } catch (e) { /* sin permiso para guardar */ }
+    main.querySelectorAll("[data-pais]").forEach((f) => f.classList.toggle("mio", f.dataset.pais === k));
+    const caja = document.getElementById("tu-pais"), enlace = main.querySelector("tr.mio a");
+    if (caja) { caja.hidden = !enlace; if (enlace) { const a = caja.querySelector("a"); a.href = enlace.href; a.textContent = enlace.textContent; } }
+  }
+  document.addEventListener("pais", marcarPais);
+
   function activar() {
     // Filtros: se aplican al cambiar cualquier desplegable
     main.querySelectorAll(".filtros-form select").forEach((s) => s.onchange = () => s.form.submit());
@@ -37,6 +46,7 @@
     if (completar && fp && N.datos.porId[completar]) { const p = N.datos.porId[completar];
       fp.marca.value = p.marca; fp.modelo.value = p.modeloOrig || p.modelo; fp.categoria.value = p.categoria; fp.sistema.value = p.sistema;
       p.plataformas.forEach((k) => { const c = fp.querySelector(`input[value="${k}"]`); if (c) c.checked = true; }); fp.material.focus(); }
+    marcarPais();
     const sel = document.getElementById("orden");
     if (sel) sel.onchange = (e) => { orden = e.target.value; pintar(true); };
     // Vídeos de YouTube: se cargan al pulsar (la página va mucho más rápida)

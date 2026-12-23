@@ -46,7 +46,27 @@ svg { fill: currentColor; }
 .cabecera nav { margin-left: auto; display: flex; align-items: center; gap: 1.3rem; font-size: 15px; }
 .cabecera nav a { color: var(--texto); }
 .cabecera nav a.pill { color: #fff; }
-.cabecera nav a.idioma { font-size: 13px; font-weight: 600; letter-spacing: .02em; padding: 3px 8px; border-radius: 8px; background: var(--relleno, rgba(120,120,128,.16)); color: var(--texto); }
+/* selector 🌐 de idioma y país */
+.idiomas { position: relative; flex: none; }
+.idiomas > summary { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px 0 7px; border-radius: 16px; background: var(--relleno); font-size: 13px; font-weight: 600; letter-spacing: .02em; cursor: pointer; list-style: none; }
+.idiomas > summary::-webkit-details-marker { display: none; }
+.idiomas > summary svg { width: 18px; height: 18px; }
+.idiomas-panel { position: absolute; right: 0; top: calc(100% + 10px); width: 320px; max-height: min(560px, calc(100vh - 80px)); overflow-y: auto; overscroll-behavior: contain; padding: 14px;
+  background: var(--celda); border: .5px solid var(--sep); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.idiomas-panel h3 { font-size: 13px; font-weight: 600; color: var(--s1); margin: 0 0 8px; letter-spacing: 0; }
+.idiomas-lenguas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+.cabecera nav .idiomas-lenguas a { display: block; padding: 9px 12px; border-radius: 10px; background: var(--relleno); font-size: 15px; }
+.cabecera nav .idiomas-lenguas a[aria-current] { background: var(--naranja); color: #fff; font-weight: 600; }
+.idiomas-paises input { width: 100%; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--relleno); color: var(--texto); font: inherit; font-size: 16px; }
+.idiomas-lista { margin-top: 6px; }
+.idiomas-lista button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 8px 4px; border: 0; border-bottom: .5px solid var(--sep); background: none; color: var(--texto); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.idiomas-lista button[hidden] { display: none; }
+.idiomas-lista button .s { color: var(--s1); font-size: 13px; flex: none; }
+.idiomas-lista button[aria-pressed] { color: var(--naranja); font-weight: 600; }
+.aviso-idioma { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 12px; background: var(--celda); border-bottom: .5px solid var(--sep); font-size: 15px; }
+.aviso-idioma a { padding: 6px; font-weight: 600; }
+.aviso-idioma button { border: 0; background: none; color: var(--s1); font-size: 15px; width: 36px; height: 36px; cursor: pointer; }
+.pie-idiomas a { white-space: nowrap; }
 .cabecera .busca { margin: 0; flex: 0 1 300px; }
 
 /* ---- barra de pestañas (móvil) ---- */
@@ -55,7 +75,10 @@ svg { fill: currentColor; }
   .cabecera nav, .cabecera .busca { display: none; }
   .cabecera { justify-content: center; height: 46px; position: relative; }
   .cabecera nav { display: flex; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
-  .cabecera nav a:not(.idioma) { display: none; }
+  .cabecera nav > a { display: none; }
+  .cabecera nav { gap: 8px; }
+  .cabecera .logo { margin-right: auto; }
+  .idiomas-panel { position: fixed; left: 12px; right: 12px; top: 54px; width: auto; max-height: calc(100dvh - 140px); }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     background: var(--vidrio); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid var(--sep); }
@@ -563,6 +586,13 @@ html.claro .conf-marca { color: #000; opacity: .35; }
 .tabla-guia table { border-collapse: collapse; width: 100%; font-size: 15px; }
 .tabla-guia th, .tabla-guia td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(128,128,128,.25); min-width: 72px; }
 .tabla-guia tr:last-child > * { border-bottom: 0; }
+/* normas por país */
+.tabla-normas th:first-child { position: sticky; left: 0; background: var(--celda); z-index: 1; min-width: 108px; }
+.tabla-normas td { min-width: 104px; } .tabla-normas thead th { font-size: 13px; color: var(--s1); font-weight: 600; }
+.ficha-norma th { width: 30%; font-weight: 600; } .ficha-norma td { line-height: 1.5; } .ficha-norma .fuente { font-size: 13px; white-space: nowrap; }
+.tabla-guia tr.mio > * { background: color-mix(in srgb, var(--naranja) 16%, var(--celda)); }
+.tu-pais { font-size: 17px; margin: 0 0 6px; } .tu-pais a { color: var(--azul); font-weight: 600; }
+@media (max-width: 720px) { .ficha-norma tr, .ficha-norma th, .ficha-norma td { display: block; width: auto; } .ficha-norma tr { border-bottom: 1px solid rgba(128,128,128,.25); padding: 10px 0; } .ficha-norma tr:last-child { border-bottom: 0; } .ficha-norma th, .ficha-norma td { border: 0; padding: 2px 14px; } }
 .calc-fps { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; background: var(--celda); border-radius: var(--r); padding: 16px; }
 .calc-fps label { display: grid; gap: 6px; font-size: 15px; } .calc-fps input, .calc-fps select { font-size: 17px; padding: 10px; min-height: 44px; }
 .calc-fps output { font-size: 17px; flex-basis: 100%; } .calc-fps output b { font-size: 30px; }
