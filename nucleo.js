@@ -354,9 +354,12 @@
     const pesoVideo = (v) => { const i = video(v.url); return i.enlace ? 4 : !i.vertical ? 0 : i.yt ? 1 : 2; };
     // Las reviews largas primero; entre iguales, la última que se ha subido
     const ordenVideos = (a, b) => pesoVideo(a) - pesoVideo(b) || b._t - a._t;
+    // Los creadores que nos dejan enseñar sus vídeos (CREADORES en datos/catalogo.js) llevan enlace a su canal
+    const CANALES = BASE.canales || {}, canalDe = (a) => (Object.prototype.hasOwnProperty.call(CANALES, a) ? CANALES[a] : "");
+    const autorVideo = (a) => canalDe(a) ? `<a href="${esc(canalDe(a))}" target="_blank" rel="noopener">${esc(a)}</a>` : esc(a);
     function htmlVideo(v, p) {
       const i = video(v.url);
-      const pie = `<p class="video-pie">${v.tipo && TIPO_VIDEO_TXT[v.tipo] ? `<b>${esc(TIPO_VIDEO_TXT[v.tipo])}</b> · ` : ""}${esc(i.red)}${v.autor ? " · " + esc(v.autor) : ""}</p>`;
+      const pie = `<p class="video-pie">${v.tipo && TIPO_VIDEO_TXT[v.tipo] ? `<b>${esc(TIPO_VIDEO_TXT[v.tipo])}</b> · ` : ""}${esc(i.red)}${v.autor ? " · " + autorVideo(v.autor) : ""}</p>`;
       const alt = L("Review de ", "Review of ") + p.nombre + (v.autor ? L(" por ", " by ") + v.autor : "");
       if (i.enlace) return `<div><a class="enlace-video" href="${esc(v.url)}" target="_blank" rel="noopener nofollow">▶ ${esc(alt)}</a></div>`;
       const red = slug(i.red);
@@ -697,7 +700,14 @@
         const v = p.reviews.filter((x) => x._t > 1e11).sort((a, b) => b._t - a._t)[0]; if (v) xs.push({ p, v, t: v._t });
         p.opiniones.forEach((o) => { const t = Date.parse(o.fecha || ""); if (!isNaN(t)) xs.push({ p, o, t }); });
       });
-      return xs.sort((a, b) => b.t - a.t).slice(0, max);
+      xs.sort((a, b) => b.t - a.t);
+      // Que un solo creador no llene la portada: 4 vídeos por autor como mucho (si faltan, se completa) y, si se puede, sin dos suyos seguidos.
+      // La primera es siempre la última publicada.
+      const quien = (x) => x.v && x.v.autor || "", cuenta = {}, si = [], resto = [];
+      xs.forEach((x) => { const a = quien(x); cuenta[a] = (cuenta[a] || 0) + 1; (a && cuenta[a] > 4 ? resto : si).push(x); });
+      const cola = [...si, ...resto].slice(0, max), sale = [];
+      while (cola.length) { const a = sale.length ? quien(sale[sale.length - 1]) : "", i = a ? cola.findIndex((x) => quien(x) !== a) : 0; sale.push(cola.splice(Math.max(i, 0), 1)[0]); }
+      return sale;
     }
     function htmlNovedad({ p, v, o, t }, i) {
       const d = new Date(t), dia = d.toLocaleDateString(CFG.idioma || "es", { day: "numeric", month: "short", timeZone: "Europe/Madrid", ...(Date.now() - t > 3e10 ? { year: "numeric" } : {}) });
@@ -1088,7 +1098,8 @@
       if (precios.length) ld.offers = precios.map((t) => ({ "@type": "Offer", url: t.url, priceCurrency: "EUR", price: String(t.precio).replace(/[^\d.,]/g, "").replace(",", "."), seller: { "@type": "Organization", name: t.nombre } }));
       const videosLd = p.reviews.map((v) => ({ v, i: video(v.url) })).filter((x) => x.i.yt && fechaIso(x.v.fecha)).map(({ v, i }) => ({ "@context": "https://schema.org", "@type": "VideoObject",
         name: "Review " + p.nombre + (v.autor ? " · " + v.autor : ""), description: L("Review en vídeo de ", "Video review of ") + p.nombre, thumbnailUrl: "https://i.ytimg.com/vi/" + i.yt + "/hqdefault.jpg",
-        uploadDate: fechaIso(v.fecha), embedUrl: "https://www.youtube.com/embed/" + i.yt, contentUrl: "https://www.youtube.com/watch?v=" + i.yt }));
+        uploadDate: fechaIso(v.fecha), embedUrl: "https://www.youtube.com/embed/" + i.yt, contentUrl: "https://www.youtube.com/watch?v=" + i.yt,
+        ...(canalDe(v.autor) ? { author: { "@type": "Person", name: v.autor, url: canalDe(v.autor) } } : {}) }));
 
       return {
         ruta: "p/" + p.id + "/", indexar: conContenido(p),

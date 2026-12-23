@@ -140,6 +140,8 @@ function escribir(rel, contenido) {
   const enGuias = new Set(JSON.stringify(ctx.window.GUIAS).match(/(?<=@p\/)[a-z0-9-]+/g));
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remotos[idioma]);
     return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" || !r.startsWith("p/") || enGuias.has(r.split("/")[1]) || M.conContenido(M.datos.porId[r.split("/")[1]])) }; });
+  const huerfanos = ctx.window.CATALOGO_BASE.reviews.filter((v) => !webs[0].N.datos.porId[v.producto]);
+  if (huerfanos.length) throw new Error("catalogo.js: reviews de fichas que no existen: " + huerfanos.map((v) => v.producto + " (" + v.url + ")").join(", "));
   const N = webs[0].N, rutas = webs[0].rutas, tiene = webs.map((w) => [w.idioma, new Set(w.rutas)]), hayEn = (r) => tiene.filter((x) => x[1].has(r)).map((x) => x[0]);
   const indices = { "guias/": hayEn("guias/"), "normas/": hayEn("normas/"), "donde-jugar/": hayEn("donde-jugar/") }, enSitemap = [];
   for (const w of webs) for (const r of w.rutas) {
