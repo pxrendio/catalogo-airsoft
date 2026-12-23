@@ -10,8 +10,12 @@ const vm = require("vm");
 
 const DIR = __dirname;
 const SALIDA = path.join(DIR, "sitio");
-const VERSION = Date.now().toString(36); // cambia en cada publicación: el navegador nunca usa archivos viejos
 const leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
+// Versión de cada archivo según su contenido: el navegador solo vuelve a descargar lo que ha cambiado de verdad.
+// Los módulos (configurador, tiro) cuentan también los archivos que importan.
+const MODULOS = { "configurador.js": ["configurador-aspecto.js"], "tiro.js": ["tiro-plan.js"] }, versiones = {};
+const version = (f) => versiones[f] || (versiones[f] = require("crypto").createHash("sha1").update([f, ...(MODULOS[f] || [])].map(leer).join("")).digest("hex").slice(0, 10));
+let huellaHoja = ""; // lo aprobado en la Hoja al generar: si no ha cambiado, el navegador no repinta
 
 const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
@@ -42,15 +46,15 @@ function documento(N, pag, opciones) {
   const o = opciones || {};
   const canon = N.absoluta(pag.ruta);
   const idi = (f) => (IDIOMAS.includes(f) ? [f] : []); // solo los textos del idioma de la página
-  const ARCH = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js", "app.js", "idiomas.js"];
+  const ARCH = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", ...(o.enLinea ? ["datos/airsoftzone.js"] : []), "nucleo.js", "app.js", "idiomas.js"]; // airsoftzone.js (1,6 MB) lo pide app.js solo si hace falta
   if (/^(guias|normas)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/guias.js", "datos/guias-mas.js", ...idi(`datos/idiomas/guias-${N.IDI}.js`)); // solo donde hace falta: en el resto los enlaces ya van en el HTML
   if (pag.ruta.startsWith("normas/")) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/normas.js", ...idi(`datos/idiomas/normas-${N.IDI}.js`));
   const LIGERO = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "idiomas.js"];
-  const etiquetas = (fs) => fs.map((f) => `<script src="${N.recurso(f)}?v=${VERSION}" defer></script>`).join("\n");
+  const etiquetas = (fs) => fs.map((f) => `<script src="${N.recurso(f)}?v=${version(f)}" defer></script>`).join("\n");
   const scripts = pag.sinCatalogo && !o.enLinea ? etiquetas(LIGERO) : o.enLinea // el entrenador de tiro va sin el catálogo (2 MB) para que cargue en la tele
     ? ARCH.map((f) => `<script>${(f === "config.js" ? leer(f) + "\nwindow.CONFIG.modoHash=true;" : leer(f)).replace(/<\/script/gi, "<\\/script")}</script>`).join("\n")
     : etiquetas(ARCH);
-  const css = o.enLinea ? `<style>${leer("estilos.css")}</style>` : `<link rel="stylesheet" href="${N.recurso("estilos.css")}?v=${VERSION}">`;
+  const css = o.enLinea ? `<style>${leer("estilos.css")}</style>` : `<link rel="stylesheet" href="${N.recurso("estilos.css")}?v=${version("estilos.css")}">`;
   const h = N.href, L = N.L;
   // Google corta el título a unos 60 caracteres (y ya pone el nombre de la web aparte) y la descripción a unos 158
   const titulo = pag.titulo.length > 60 ? pag.titulo.replace(` | ${CFG.nombreWeb}`, "").replace(` · ${CFG.nombreWeb}`, "") : pag.titulo;
@@ -82,7 +86,7 @@ ${desc ? `<meta property="og:description" content="${esc(desc)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${esc(pag.imagen || N.absIdioma("og.png", "es"))}">
 <meta name="theme-color" content="#000000">
-${o.enLinea ? `<script>${leer("tema.js")}</script>` : `<script src="${N.recurso("tema.js")}?v=${VERSION}"></script>`}
+${o.enLinea ? `<script>${leer("tema.js")}</script>` : `<script src="${N.recurso("tema.js")}?v=${version("tema.js")}"></script>`}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="${N.recurso("favicon.ico")}" sizes="48x48">
 <link rel="icon" href="${N.recurso("favicon.svg")}" type="image/svg+xml">
@@ -91,7 +95,7 @@ ${o.enLinea ? `<script>${leer("tema.js")}</script>` : `<script src="${N.recurso(
 ${css}
 ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
-<body data-ruta="${esc(o.ruta != null ? o.ruta : pag.ruta)}" data-prerender="1">
+<body data-ruta="${esc(o.ruta != null ? o.ruta : pag.ruta)}" data-prerender="1"${pag.sinCatalogo || o.enLinea ? "" : ` data-hoja="${huellaHoja}" data-catalogo="${N.recurso("datos/airsoftzone.js")}?v=${version("datos/airsoftzone.js")}"`}>
 <header class="cabecera">
   <a href="${h("")}" class="logo"><span class="logo-punto"></span><span>${esc(CFG.nombreWeb)}</span></a>
   <form class="busca" action="${h("")}" method="get" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input name="q" type="search" placeholder="${L("Buscar", "Search")}" aria-label="${L("Buscar", "Search")}"></form>
@@ -106,8 +110,8 @@ ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.strin
 </footer>
 <nav class="tabbar" aria-label="${L("Secciones", "Sections")}">${N.tabbar(pestana(pag.ruta))}</nav>
 ${scripts}
-${pag.ruta === "configurador/" && !o.enLinea ? `<script type="module" src="${N.recurso("configurador.js")}?v=${VERSION}"></script>` : ""}
-${pag.ruta === "tiro-en-seco/" && !o.enLinea ? `<script type="module" src="${N.recurso("tiro.js")}?v=${VERSION}"></script>` : ""}
+${pag.ruta === "configurador/" && !o.enLinea ? `<script type="module" src="${N.recurso("configurador.js")}?v=${version("configurador.js")}"></script>` : ""}
+${pag.ruta === "tiro-en-seco/" && !o.enLinea ? `<script type="module" src="${N.recurso("tiro.js")}?v=${version("tiro.js")}"></script>` : ""}
 </body>
 </html>`;
 }
@@ -122,6 +126,7 @@ function escribir(rel, contenido) {
 
 (async function () {
   const remoto = await datosRemotos();
+  huellaHoja = remoto ? ctx.window.CatalogoNucleo.huellaHoja(remoto) : "";
   fs.rmSync(SALIDA, { recursive: true, force: true });
   const hoy = new Date().toISOString().slice(0, 10);
 

@@ -1169,8 +1169,8 @@
     }
 
     // ---------- formularios (sin registro) ----------
-    const antiBots = () => `<input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="suma"></div>`; // la suma anti-bots la pone app.js al abrir la página
+    const antiBots = (sinSuma) => `<input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      ${sinSuma ? "" : `<div class="suma"></div>`}`; // la suma anti-bots la pone app.js al abrir la página (las opiniones van sin ella: se revisan todas a mano)
     const pieForm = `<div class="msg" role="status"></div><div><button class="boton" type="submit">${L("Enviar", "Send")}</button>
       <span class="s">${L("Se publica cuando lo revisemos. Sin registro.", "Goes live once we review it. No sign-up.")}</span></div>`;
     const selEstrellas = (campo) => `<div class="selector-estrellas" data-campo="${campo}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" aria-label="${i} ${L("estrellas", "stars")}">★</button>`).join("")}</div><input type="hidden" name="${campo}">`;
@@ -1180,13 +1180,14 @@
         <label>${L("Autor o canal", "Author or channel")} <input name="autor" maxlength="80"></label></div>${antiBots()}${pieForm}</form>`;
     const formOpinion = (p) => `<form class="formulario" data-tipo="opiniones"><input type="hidden" name="producto" value="${esc(p.id)}">
         <div class="campo">${L("Puntuación", "Rating")} ${selEstrellas("estrellas")}</div>
+        <label>${L("Tu opinión en una frase", "Your review in one sentence")} <textarea name="texto" class="corta" maxlength="1500" placeholder="${L("Ej.: tira recto, pero los cargadores fallan", "E.g. shoots straight, but the mags are weak")}"></textarea></label>
+        <details class="mas-datos"><summary>${L("Añadir más detalles (opcional)", "Add more details (optional)")}</summary><div>
         <label>${L("Puntos fuertes", "Pros")} <input name="pros" maxlength="300" placeholder="${L("Lo mejor que tiene", "What's best about it")}"></label>
         <label>${L("Puntos flojos", "Cons")} <input name="contras" maxlength="300" placeholder="${L("Lo que mejorarías", "What you'd improve")}"></label>
         <div class="campo">${L("Utilidad en partida", "Usefulness in game")} ${selEstrellas("utilidad")}</div>
-        <label>${L("Tu opinión", "Your review")} <textarea name="texto" maxlength="1500"></textarea></label>
         <div class="dos"><label>${L("Nombre o alias", "Name or nickname")} <input name="nombre" maxlength="40" placeholder="${L("Opcional", "Optional")}"></label>
-        <label>${L("Tu nivel", "Your level")} <select name="nivel"><option value="">—</option>${[L("Empezando", "Beginner"), L("Jugador habitual", "Regular player"), L("Veterano", "Veteran"), L("Técnico / tienda", "Tech / shop")].map((x) => `<option>${x}</option>`).join("")}</select></label></div>
-        ${antiBots()}${pieForm}</form>`;
+        <label>${L("Tu nivel", "Your level")} <select name="nivel"><option value="">—</option>${[L("Empezando", "Beginner"), L("Jugador habitual", "Regular player"), L("Veterano", "Veteran"), L("Técnico / tienda", "Tech / shop")].map((x) => `<option>${x}</option>`).join("")}</select></label></div></div></details>
+        ${antiBots(true)}${pieForm}</form>`;
     const formTienda = (p) => `<form class="formulario" data-tipo="tiendas"><input type="hidden" name="producto" value="${p ? esc(p.id) : ""}">
         <label>${L("Nombre de la tienda", "Shop name")} <input name="nombre" required maxlength="80"></label>
         <label>${L("Enlace", "Link")}${p ? L(" al producto", " to the product") : ""} <input name="url" type="url" ${p ? "required" : ""} placeholder="https://"></label>
@@ -1486,7 +1487,9 @@
     return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
   }
 
-  const api = { crear, esc, slug, norm, marcaNorm, texto, enlace, clave, sistemaNorm };
+  // Lo aprobado en la Hoja, sin contar votos ni «me sirvió»: sirve para saber si una página ya generada está al día
+  const huellaHoja = (d) => huella(JSON.stringify({ ...d, votos: 0, utiles: 0 }));
+  const api = { crear, huellaHoja, esc, slug, norm, marcaNorm, texto, enlace, clave, sistemaNorm };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   raiz.CatalogoNucleo = api;
 })(typeof window !== "undefined" ? window : globalThis);

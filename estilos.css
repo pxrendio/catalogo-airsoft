@@ -278,6 +278,9 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .formulario input, .formulario select, .formulario textarea { font: inherit; font-size: 17px; color: var(--texto); padding: 10px 12px; border: 0; border-radius: 10px; background: var(--relleno); width: 100%; }
 .formulario input:focus, .formulario textarea:focus, .formulario select:focus { outline: 2px solid var(--azul); outline-offset: 0; }
 .formulario textarea { min-height: 90px; resize: vertical; }
+.formulario textarea.corta { min-height: 64px; }
+.mas-datos > summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--azul); padding: 6px 0; }
+.mas-datos > div { display: grid; gap: 14px; padding-top: 8px; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 560px) { .dos { grid-template-columns: 1fr; } }
 .selector-estrellas { display: flex; gap: 4px; }
@@ -518,6 +521,8 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .conf { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 20px; align-items: start; margin-bottom: 30px; }
 .conf-vista { position: sticky; top: 64px; height: min(70vh, 620px); border-radius: 18px; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 30%, #3a3a3c, #121214); }
+/* mientras carga el visor se reserva su sitio: el pie no salta */
+.conf:empty, .conf:has(> noscript) { min-height: 100vh; }
 html.claro .conf-vista { background: radial-gradient(120% 90% at 50% 30%, #fafafa, #d9d9d6); }
 .conf-vista canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .conf-centrar { position: absolute; top: 12px; right: 12px; border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600;
@@ -543,6 +548,7 @@ html.claro .conf-vista { background: radial-gradient(120% 90% at 50% 30%, #fafaf
 @media (max-width: 860px) {
   .conf { grid-template-columns: 1fr; }
   .conf-vista { position: relative; top: 0; height: 52vh; }
+  .conf:empty, .conf:has(> noscript) { min-height: 160vh; }
 }
 .conf-carga { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 14px; color: var(--s1); pointer-events: none; }
 /* con ratón no se puede arrastrar la fila de huecos: en ordenador van en varias líneas */
