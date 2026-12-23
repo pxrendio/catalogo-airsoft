@@ -116,8 +116,10 @@
       });
       const r = remoto || {};
       // Textos traducidos por la Hoja («tr»): se enseña la traducción y el original se guarda en «orig» para el botón «Ver original»
+      // Si la Hoja aún no la trae, vale la de datos/traducciones.js
+      const TRAD = raiz.TRADUCCIONES || {};
       const traduce = (x, o, largos) => { const t = o.tr && typeof o.tr === "object" ? o.tr : {}, orig = {};
-        Object.keys(largos).forEach((c) => { const v = x[c] && typeof t[c] === "string" ? texto(t[c], largos[c] * 2) : ""; if (v && clave(v) !== clave(x[c])) { orig[c] = x[c]; x[c] = v; } });
+        Object.keys(largos).forEach((c) => { const s = typeof t[c] === "string" && t[c] ? t[c] : (TRAD[x[c]] || {})[IDI], v = x[c] && typeof s === "string" ? texto(s, largos[c] * 2) : ""; if (v && clave(v) !== clave(x[c])) { orig[c] = x[c]; x[c] = v; } });
         if (Object.keys(orig).length) x.orig = orig; return x; };
       const filas = (k) => Array.isArray(r[k]) ? r[k].filter((x) => x && typeof x === "object") : [];
       // Un producto citado por id: vale el id exacto o uno escrito con otros guiones/mayúsculas
