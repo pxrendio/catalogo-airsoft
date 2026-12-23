@@ -951,7 +951,11 @@ window.IDIOMAS.it = {
     "Loading…": "Caricamento…",
     "Couldn't load. Please try again in a while.": "Caricamento non riuscito. Riprova tra un po'.",
     "Factory part": "Di serie",
-    "Duration": "Durata"
+    "Duration": "Durata",
+    "Latest": "Novità",
+    "Player rating": "Voto di un giocatore",
+    "Short video": "Video breve",
+    "Review": "Recensione"
   },
   n: {"build":["build","build"],"community build":["build della community","build della community"],"rating":["voto","voti"],"vote":["voto","voti"],"result":["risultato","risultati"],"product":["prodotto","prodotti"],"video review":["recensione video","recensioni video"]},
   CAT: {
@@ -1086,5 +1090,1274 @@ window.IDIOMAS.it = {
     "VARIOS": "VARI",
     "EJERCITO DE TIERRA": "ESERCITO SPAGNOLO"
   },
-  P: {}
+  P: {
+    "g-g-sr25-s-e2-apc-m-lok": [
+    null,
+    "Replica elettrica della famiglia SR25 con paramano M-LOK ed elettronica E2. Recensione completa di Aprende Airsoft."
+    ],
+    "ares-amoeba-am-013-ar-soc": [
+    null,
+    "M4 di ARES con gearbox di progetto proprio e paramano M-LOK."
+    ],
+    "poseidon-avenger-qrf": [
+    null,
+    "M4 elettrica di Poseidon."
+    ],
+    "saigo-defense-bushido-linea-m4": [
+    "Bushido (linea M4)",
+    "Linea M4 di Saigo Defense."
+    ],
+    "akriva-t56": [
+    null,
+    "Type 56 a gas blowback (GBB), l'AK cinese, in acciaio e legno. Arriva con ricambi. Recensita da Aprende Airsoft."
+    ],
+    "we-msk": [
+    null,
+    "Replica a gas open bolt della Magpul Masada (2007)."
+    ],
+    "specna-arms-sa-e05-edge": [
+    null,
+    "M4 economica molto popolare per iniziare."
+    ],
+    "specna-arms-sa-c02-core": [
+    null,
+    "M4 base della linea CORE."
+    ],
+    "specna-arms-sa-e20-edge-2-0": [
+    null,
+    "M4 con paramano M-LOK e gearbox rinforzato."
+    ],
+    "g-g-cm16-raider-2-0": [
+    null,
+    "M4 della serie Combat Machine, un classico per iniziare."
+    ],
+    "g-g-cm16-predator": [
+    null,
+    "M4 della serie Combat Machine con paramano a slitte."
+    ],
+    "g-g-arp-9": [
+    null,
+    "M4 compatta che usa caricatori in stile pistola."
+    ],
+    "g-g-tr16-mbr-308wh": [
+    null,
+    "Replica in stile .308 della serie Top Tech."
+    ],
+    "tokyo-marui-m4a1-next-gen-ngrs": [
+    null,
+    "Recoil Shock: gearbox con rinculo e caricatori propri."
+    ],
+    "tokyo-marui-hk416d-next-gen": [
+    null,
+    "Recoil Shock con caricatori propri."
+    ],
+    "tokyo-marui-ak47-next-gen": [
+    null,
+    "AK Recoil Shock."
+    ],
+    "krytac-trident-mk2-crb": [
+    null,
+    "M4 di fascia alta che accetta molti pezzi standard."
+    ],
+    "vfc-avalon-calibur": [
+    null,
+    "M4 della linea Avalon con gearbox a cambio rapido della molla."
+    ],
+    "vfc-hk416a5": [
+    null,
+    "HK416 su licenza."
+    ],
+    "e-l-akm-essential": [
+    null,
+    "AK in acciaio, una delle più fedeli all'originale."
+    ],
+    "e-l-ak-74mn": [
+    null,
+    "AK-74 moderna in acciaio."
+    ],
+    "lct-ak-74m": [
+    null,
+    "AK di LCT in acciaio e legno o polimero."
+    ],
+    "lct-lck-12": [
+    null,
+    "AK-12 di LCT."
+    ],
+    "cyma-cm-048-akm": [
+    null,
+    "AK economica, molto comune tra chi inizia."
+    ],
+    "cyma-cm-076-scar-l": [
+    null,
+    "SCAR economica."
+    ],
+    "arcturus-ak-12-ak-15": [
+    null,
+    "AK moderna con gearbox rinforzato."
+    ],
+    "ics-cxp-uk1": [
+    null,
+    "Gearbox diviso proprio di ICS."
+    ],
+    "jing-gong-jg-g36c": [
+    null,
+    "G36 compatta economica."
+    ],
+    "umarex-vfc-hk-g36c": [
+    null,
+    "G36 su licenza."
+    ],
+    "cybergun-vfc-fn-scar-h": [
+    null,
+    "SCAR-H su licenza."
+    ],
+    "ares-l85a3": [
+    null,
+    "Bullpup britannico che usa caricatori M4."
+    ],
+    "silverback-ares-desert-tech-mdrx": [
+    null,
+    "Bullpup con espulsione in avanti."
+    ],
+    "lonex-aug": [
+    null,
+    "Bullpup in stile AUG."
+    ],
+    "g-g-arp-556": [
+    null,
+    "M4 compatta della serie ARP che usa caricatori M4 standard."
+    ],
+    "g-g-cmf-16": [
+    null,
+    "M4 di fascia media con paramano moderno."
+    ],
+    "g-g-kac-sr15-e3-mod2-carbine": [
+    null,
+    "Carabina in stile SR15 su licenza Knight's Armament."
+    ],
+    "g-g-kac-sr30": [
+    null,
+    "M4 corta su licenza Knight's Armament."
+    ],
+    "g-g-l85a2-etu": [
+    null,
+    "Bullpup elettrico britannico con elettronica ETU."
+    ],
+    "g-g-cm16-lmg": [
+    null,
+    "M4 da supporto con bipiede e caricatore ad alta capacità."
+    ],
+    "g-g-gmg42": [
+    null,
+    "Mitragliatrice elettrica MG42 della Seconda guerra mondiale."
+    ],
+    "tokyo-marui-scar-l-next-gen": [
+    null,
+    "SCAR-L con sistema Recoil Shock e caricatori propri."
+    ],
+    "tokyo-marui-scar-h-next-gen": [
+    null,
+    "SCAR-H con sistema Recoil Shock."
+    ],
+    "tokyo-marui-ak74mn-next-gen": [
+    null,
+    "AK74 modernizzata con sistema Recoil Shock."
+    ],
+    "tokyo-marui-hk417-early-variant-next-gen": [
+    null,
+    "HK417 con sistema Recoil Shock, apprezzata come DMR."
+    ],
+    "tokyo-marui-type-89-next-gen": [
+    null,
+    "Fucile giapponese Type 89 con sistema Recoil Shock."
+    ],
+    "tokyo-marui-mtr16-gbbr": [
+    null,
+    "M4 a gas blowback basata sul sistema MWS."
+    ],
+    "specna-arms-sa-p19-daniel-defense-mk18-10-5": [
+    null,
+    "MK18 della linea PRIME su licenza Daniel Defense, canna da 10,5\"."
+    ],
+    "specna-arms-sa-p26-daniel-defense-mk18-12-5": [
+    null,
+    "MK18 della linea PRIME su licenza Daniel Defense, canna da 12,5\"."
+    ],
+    "specna-arms-sa-f249-para": [
+    null,
+    "Mitragliatrice M249 Para della linea FLEX."
+    ],
+    "g-g-prk9": [
+    null,
+    "Mitra compatto in stile PCC con caricatori tipo pistola."
+    ],
+    "g-g-pcc9": [
+    null,
+    "Carabina in calibro da pistola per CQB."
+    ],
+    "g-g-pcc45": [
+    null,
+    "Carabina in stile .45 con caricatore tipo pistola."
+    ],
+    "g-g-smc9": [
+    null,
+    "Mitra compatto a gas blowback."
+    ],
+    "g-g-gr25-spr": [
+    null,
+    "DMR elettrico della famiglia SR25 con canna lunga."
+    ],
+    "g-g-ssg-1": [
+    null,
+    "Fucile da sniper elettrico di G&G."
+    ],
+    "g-g-g980-kar98k": [
+    null,
+    "Kar98k bolt action della Seconda guerra mondiale; versioni a gas e CO2."
+    ],
+    "g-g-gm1903-a3": [
+    null,
+    "Springfield M1903 A3 bolt action con bossoli a CO2."
+    ],
+    "tokyo-marui-vsr-10-g-spec": [
+    null,
+    "VSR-10 con canna corta e filettatura per silenziatore."
+    ],
+    "g-g-piranha-mk1": [
+    null,
+    "Pistola a gas blowback per partite e gare."
+    ],
+    "g-g-gtp9": [
+    null,
+    "Pistola a gas blowback in polimero."
+    ],
+    "tokyo-marui-hi-capa-4-3": [
+    null,
+    "Hi-Capa corta, condivide molti pezzi con la 5.1."
+    ],
+    "tokyo-marui-m-p9-v-custom": [
+    null,
+    "M&P9 a gas blowback."
+    ],
+    "tokyo-marui-p226-e2": [
+    null,
+    "SIG P226 a gas blowback."
+    ],
+    "tokyo-marui-fn-five-seven": [
+    null,
+    "Five-seveN a gas blowback."
+    ],
+    "tokyo-marui-mk23-socom": [
+    null,
+    "Pistola a gas senza blowback, molto precisa e silenziosa."
+    ],
+    "krytac-trident-mk2-crb-m": [
+    null,
+    "Versione M-LOK della Trident MK2 con paramano TR210 da 10 pollici."
+    ],
+    "novritsch-ssr4": [
+    null,
+    "M4 elettrica di Novritsch; versioni Mk1 e Mk2."
+    ],
+    "novritsch-ssr63": [
+    null,
+    "Fucile elettrico già potenziato di fabbrica. Tre versioni: A1 classica, A2 M-LOK e A3 in stile DMR."
+    ],
+    "novritsch-ssr74": [
+    null,
+    "AK elettrica con hop-up rotativo tipo M4 ed esterni solidi."
+    ],
+    "novritsch-ssr77": [
+    null,
+    "Bullpup ispirato al classico austriaco, leggero ed equilibrato. Versioni A1 e A2."
+    ],
+    "novritsch-ssr249": [
+    null,
+    "Mitragliatrice da supporto per fuoco di soppressione, con interni rinforzati."
+    ],
+    "novritsch-ssq4": [
+    null,
+    "M4 a gas blowback già potenziata; disponibile a gas e HPA."
+    ],
+    "novritsch-ssq74": [
+    null,
+    "AK a gas blowback convertibile in HPA: caricatore a gas da 35 pallini, mid-cap HPA da 160 o più. Castello in acciaio e hop-up regolabile dall'esterno."
+    ],
+    "novritsch-ssq22": [
+    null,
+    "Fucile a gas blowback con accessori HPA propri."
+    ],
+    "novritsch-ssx303": [
+    null,
+    "Carabina a gas molto silenziosa e leggera; compatibile HPA."
+    ],
+    "novritsch-ssx10": [
+    null,
+    "Fucile da sniper HPA pronto all'uso."
+    ],
+    "novritsch-ssg11": [
+    null,
+    "Fucile da sniper della linea SSG di Novritsch."
+    ],
+    "novritsch-ssp2": [
+    null,
+    "Pistola a gas blowback robusta; accessori HPA disponibili."
+    ],
+    "novritsch-ssx23": [
+    null,
+    "Pistola a gas senza blowback: efficiente e precisa. Disponibile in versione High Power."
+    ],
+    "novritsch-tp22": [
+    null,
+    "Pistola che consuma poco gas; il caricatore è pronto per l'HPA."
+    ],
+    "novritsch-sse18": [
+    null,
+    "Pistola elettrica (AEP) con batteria LiPo, carrello fisso e tiro automatico; limitata a 0,5 J."
+    ],
+    "novritsch-ssr90": [
+    null,
+    "P90 elettrica su licenza ufficiale FN Herstal."
+    ],
+    "novritsch-ssr9": [
+    null,
+    "Carabina compatta in stile PCC per CQB, fino a 36 pallini al secondo. Versioni classica e DSG (alta cadenza)."
+    ],
+    "evolution-airsoft-recon-s-10-5": [
+    null,
+    "M4 corta."
+    ],
+    "double-bell-m4-ris": [
+    null,
+    "M4 molto economica."
+    ],
+    "golden-eagle-m4-sopmod": [
+    null,
+    "M4 economica."
+    ],
+    "ghk-akm-gbbr": [
+    null,
+    "AK a gas con rinculo vero, il riferimento tra le AK GBB."
+    ],
+    "we-ak-74-gbbr": [
+    null,
+    "AK a gas di WE."
+    ],
+    "tokyo-marui-akm-gbbr": [
+    null,
+    "AK a gas di Tokyo Marui."
+    ],
+    "tokyo-marui-m4a1-mws-gbbr": [
+    null,
+    "M4 a gas molto apprezzata."
+    ],
+    "ghk-m4-colt-mk18-gbbr": [
+    null,
+    "M4 a gas su licenza."
+    ],
+    "we-m4-open-bolt-gbbr": [
+    null,
+    "M4 a gas economica."
+    ],
+    "ghk-cargador-ak-gbbr": [
+    "Caricatore AK GBBR",
+    "Caricatore a gas per le AK di GHK."
+    ],
+    "tokyo-marui-cargador-m4-mws": [
+    "Caricatore M4 MWS",
+    "Caricatore a gas per M4 GBBR."
+    ],
+    "tokyo-marui-mp5a5-next-gen": [
+    null,
+    "MP5 Recoil Shock. Usa caricatori propri, non quelli delle altre MP5 elettriche."
+    ],
+    "jing-gong-jg-mp5a4": [
+    null,
+    "MP5 economica."
+    ],
+    "cyma-cm-041-mp5": [
+    null,
+    "MP5 economica in metallo."
+    ],
+    "vfc-umarex-hk-mp5a5": [
+    null,
+    "MP5 su licenza."
+    ],
+    "asg-cz-scorpion-evo-3-a1": [
+    null,
+    "Mitra compatto, molto popolare nel CQB."
+    ],
+    "krytac-kriss-vector": [
+    null,
+    "Vector su licenza, con caricatori propri."
+    ],
+    "tokyo-marui-mp7a1": [
+    null,
+    "MP7 a gas."
+    ],
+    "tokyo-marui-mp7a1-aep": [
+    null,
+    "MP7 elettrica compatta."
+    ],
+    "g-g-mxc9": [
+    null,
+    "Mitra compatto da 9 mm."
+    ],
+    "ares-m45x-s": [
+    null,
+    "Mitra compatto."
+    ],
+    "jing-gong-jg-p90": [
+    null,
+    "P90 economica."
+    ],
+    "cyma-thompson-m1a1": [
+    null,
+    "Classico della Seconda guerra mondiale."
+    ],
+    "tokyo-marui-mp5k-hc": [
+    null,
+    "MP5K ad alta cadenza."
+    ],
+    "novritsch-ssg24": [
+    null,
+    "Fucile da sniper a molla che condivide pezzi con il MOD24 di Modify."
+    ],
+    "novritsch-ssg10-a3": [
+    null,
+    "VSR di Novritsch."
+    ],
+    "novritsch-ssg96": [
+    null,
+    "Fucile da sniper in stile L96 di Novritsch."
+    ],
+    "tokyo-marui-vsr-10-pro-sniper": [
+    null,
+    "L'originale su cui si basano tutti i VSR."
+    ],
+    "action-army-vsr-10-t10": [
+    null,
+    "VSR potenziato di Action Army."
+    ],
+    "silverback-srs-a2-m2": [
+    null,
+    "Bullpup bolt action."
+    ],
+    "silverback-tac-41": [
+    null,
+    "Bolt action in stile .308."
+    ],
+    "well-mb4401-l96": [
+    null,
+    "Fucile da sniper economico in stile L96."
+    ],
+    "ares-striker-as01": [
+    null,
+    "Fucile da sniper bolt action di Ares."
+    ],
+    "modify-mod24": [
+    null,
+    "Bolt action con buoni interni."
+    ],
+    "g-g-gr14-ebr": [
+    null,
+    "M14 EBR da usare come DMR."
+    ],
+    "cyma-m14-ebr": [
+    null,
+    "M14 EBR economica."
+    ],
+    "ares-sr-25": [
+    null,
+    "SR-25 di Ares."
+    ],
+    "specna-arms-sa-s02-core": [
+    null,
+    "Fucile da sniper economico di Specna."
+    ],
+    "tokyo-marui-glock-17-gen-4": [
+    null,
+    "La Glock di riferimento; molti pezzi seguono questo standard."
+    ],
+    "tokyo-marui-glock-19": [
+    null,
+    "Glock compatta."
+    ],
+    "tokyo-marui-hi-capa-5-1": [
+    null,
+    "La Hi-Capa originale, base di innumerevoli build personalizzate."
+    ],
+    "tokyo-marui-m1911a1-colt-government": [
+    null,
+    "1911 classica."
+    ],
+    "tokyo-marui-m9a1": [
+    null,
+    "Beretta M9 a gas."
+    ],
+    "tokyo-marui-usp": [
+    null,
+    "USP a gas."
+    ],
+    "action-army-aap-01-assassin": [
+    null,
+    "Pistola automatica molto personalizzabile; usa caricatori Glock tipo TM."
+    ],
+    "action-army-aap-01c": [
+    null,
+    "AAP-01 compatta."
+    ],
+    "poseidon-orion": [
+    null,
+    "Pistola di Poseidon."
+    ],
+    "novritsch-ssp18": [
+    null,
+    "Pistola di Novritsch con tiro automatico."
+    ],
+    "novritsch-ssp28": [
+    null,
+    "Pistola a gas con carrello diviso e tiro automatico. Recensita da Aprende Airsoft."
+    ],
+    "kjw-kp-17": [
+    null,
+    "Copia a gas della Glock 17 di KJW."
+    ],
+    "novritsch-ssp1": [
+    null,
+    "Pistola in stile Glock di Novritsch."
+    ],
+    "novritsch-ssp5": [
+    null,
+    "Pistola a gas blowback di Novritsch."
+    ],
+    "we-glock-17-gen-3": [
+    null,
+    "Glock di WE."
+    ],
+    "we-hi-capa-5-1": [
+    null,
+    "Hi-Capa di WE."
+    ],
+    "we-m1911": [
+    null,
+    "1911 di WE."
+    ],
+    "kj-works-kp-13-hi-power": [
+    null,
+    "Hi-Power di KJ."
+    ],
+    "kj-works-cz-p-09": [
+    null,
+    "CZ P-09 su licenza."
+    ],
+    "umarex-vfc-glock-17-gen-5": [
+    null,
+    "Glock su licenza."
+    ],
+    "umarex-walther-ppq": [
+    null,
+    "PPQ su licenza."
+    ],
+    "elite-force-umarex-1911-tac": [
+    null,
+    "1911 a CO2."
+    ],
+    "asg-cz-shadow-2": [
+    null,
+    "Pistola da gara a CO2."
+    ],
+    "asg-cz-75": [
+    null,
+    "CZ 75 a gas."
+    ],
+    "tokyo-marui-desert-eagle-50ae": [
+    null,
+    "Desert Eagle a gas."
+    ],
+    "tokyo-marui-glock-18c": [
+    null,
+    "Pistola elettrica (AEP)."
+    ],
+    "cyma-cm-030-glock-18c": [
+    null,
+    "Pistola elettrica economica."
+    ],
+    "sig-air-vfc-p320-m17": [
+    null,
+    "M17 su licenza."
+    ],
+    "tokyo-marui-revolver-python-357": [
+    "Revolver Python .357",
+    "Revolver a gas."
+    ],
+    "marushin-revolver-m500": [
+    "Revolver M500",
+    "Revolver a gas."
+    ],
+    "tokyo-marui-m3-super-90": [
+    null,
+    "Fucile a pompa a gas, 3 o 6 pallini per colpo."
+    ],
+    "tokyo-marui-m870-breacher": [
+    null,
+    "Fucile a pompa a gas in stile 870."
+    ],
+    "cyma-cm-355-m870": [
+    null,
+    "Fucile a pompa a molla da 3 pallini."
+    ],
+    "golden-eagle-m870-de-gas": [
+    "M870 a gas",
+    "Fucile a pompa a gas con cartucce."
+    ],
+    "double-bell-m870-de-muelle": [
+    "M870 a molla",
+    "Fucile a pompa economico da 3 pallini."
+    ],
+    "secutor-velites-ferrum": [
+    null,
+    "Fucile a pompa a molla in metallo da 3 pallini, in varie versioni (S-II, S-VI, S-IX…)."
+    ],
+    "saigo-defense-bushido-jin": [
+    null,
+    "M4 elettrica della serie Bushido; venduta con batteria LiPo e caricabatterie."
+    ],
+    "poseidon-csi-xg8": [
+    null,
+    "Pistola a gas realizzata con CSI, con carrello diviso e selettore di fuoco."
+    ],
+    "ares-msr-wr": [
+    null,
+    "Fucile da sniper bolt action a molla, smontabile senza attrezzi; arriva con valigetta."
+    ],
+    "ares-kit-hpa-m4-con-gearbox-v2-completa": [
+    "Kit HPA per M4 con gearbox V2 completo",
+    "Gearbox V2 completo con motore HPA già montato, per passare all'aria una M4 elettrica. Nero."
+    ],
+    "ares-revolver-apr-002-3-5": [
+    "Revolver APR-002 3,5\"",
+    "Revolver a CO2 con canna da 3,5 pollici, finitura argento."
+    ],
+    "swiss-eye-gafas-nighthawk-pro": [
+    "Occhiali Nighthawk Pro",
+    "Occhiali da tiro tattici, montatura nera."
+    ],
+    "pts-griffin-taper-mount-flash-hider": [
+    null,
+    "Spegnifiamma nero con attacco conico Griffin, per il silenziatore M4SD-K di PTS."
+    ],
+    "pts-silenciador-m4sd-k": [
+    "Silenziatore M4SD-K",
+    "Silenziatore corto di PTS che si monta sullo spegnifiamma Griffin Taper Mount."
+    ],
+    "smp-mask": [
+    "SMP Mask",
+    "Maschera da softair pensata per non far appannare gli occhiali."
+    ],
+    "pts-epm1-rx": [
+    null,
+    "Caricatore in polimero di PTS (Enhanced Polymer Magazine) per M4 elettriche."
+    ],
+    "pts-culata-eps-enhanced-polymer-stock": [
+    "Calcio EPS (Enhanced Polymer Stock)",
+    "Calcio in polimero di PTS per tubi calcio tipo M4."
+    ],
+    "pts-sidearm-magazine": [
+    null,
+    "Caricatore PTS Sidearm."
+    ],
+    "poseidon-orion-2": [
+    null,
+    "Seconda versione della pistola a gas Orion di Poseidon."
+    ],
+    "aimwin-wl10-gl": [
+    null,
+    "Torcia da arma compatta con laser verde per pistola o slitta Picatinny (900 lumen secondo il produttore)."
+    ],
+    "pts-unity-tactical-fast-mrds-mount": [
+    null,
+    "Attacco rialzato FAST di Unity Tactical (licenza PTS) per mini red dot."
+    ],
+    "brinyte-xp22-scorpion": [
+    null,
+    "Torcia tattica da slitta, modello Scorpion della serie XP22."
+    ],
+    "acetech-bifrost": [
+    null,
+    "Tracer di Acetech."
+    ],
+    "pcu-spike": [
+    null,
+    "Tracer da gara di PCU (Peeteee Custom Ultimate)."
+    ],
+    "brinyte-xp22-pro": [
+    null,
+    "Torcia tattica da slitta."
+    ],
+    "brinyte-t28-artemis": [
+    null,
+    "Torcia a mano con zoom e luce bianca, verde o rossa."
+    ],
+    "novritsch-ssx870": [
+    null,
+    "Fucile a pompa a molla di Novritsch."
+    ],
+    "tokyo-marui-m203": [
+    null,
+    "Lanciagranate sotto canna per M4."
+    ],
+    "ics-madbull-lanzagranadas-m320": [
+    "Lanciagranate M320",
+    "Lanciagranate da montare sotto slitta."
+    ],
+    "madbull-granada-40-mm-shower": [
+    "Granata 40 mm Shower",
+    "Granata da 40 mm a dispersione di pallini."
+    ],
+    "airsoft-innovations-tornado": [
+    null,
+    "Bomba a mano a dispersione di pallini."
+    ],
+    "enola-gaye-granada-de-humo": [
+    "Granata fumogena",
+    "Fumo colorato (controlla le regole del tuo campo)."
+    ],
+    "magpul-pmag-m3-midcap": [
+    null,
+    "Caricatore mid-cap per M4 AEG."
+    ],
+    "g-g-cargador-midcap-m4-120-bolas": [
+    "Caricatore mid-cap M4, 120 pallini",
+    "Mid-cap per M4."
+    ],
+    "g-g-cargador-midcap-sr25": [
+    "Caricatore mid-cap SR25",
+    "Caricatore per la serie SR25 di G&G."
+    ],
+    "specna-arms-cargador-hi-cap-m4-300-bolas": [
+    "Caricatore hi-cap M4, 300 pallini",
+    "Hi-cap a rotella per M4."
+    ],
+    "cyma-cargador-midcap-ak": [
+    "Caricatore mid-cap AK",
+    "Mid-cap per AK."
+    ],
+    "e-l-cargador-ak-de-acero": [
+    "Caricatore AK in acciaio",
+    "Caricatore AK realistico."
+    ],
+    "jing-gong-jg-cargador-midcap-g36": [
+    "Caricatore mid-cap G36",
+    "Mid-cap per G36."
+    ],
+    "cyma-cargador-midcap-mp5": [
+    "Caricatore mid-cap MP5",
+    "Mid-cap per MP5."
+    ],
+    "tokyo-marui-cargador-glock-gas": [
+    "Caricatore a gas Glock",
+    "Caricatore a gas per Glock tipo TM."
+    ],
+    "tokyo-marui-cargador-hi-capa-5-1-gas": [
+    "Caricatore a gas Hi-Capa 5.1",
+    "Caricatore a gas per Hi-Capa tipo TM."
+    ],
+    "tokyo-marui-cargador-1911-gas": [
+    "Caricatore a gas 1911",
+    "Caricatore a gas per 1911 tipo TM."
+    ],
+    "action-army-cargador-extendido-aap-01": [
+    "Caricatore esteso AAP-01",
+    "Caricatore lungo per Glock tipo TM."
+    ],
+    "action-army-cargador-vsr-10": [
+    "Caricatore VSR-10",
+    "Caricatore per VSR."
+    ],
+    "lancer-tactical-cargador-hpa-para-glock": [
+    "Caricatore HPA per Glock",
+    "Caricatore con attacco per l'aria."
+    ],
+    "tokyo-marui-cargador-m4-next-gen": [
+    "Caricatore M4 Next Gen",
+    "Caricatore per la serie Recoil Shock."
+    ],
+    "titan-li-ion-7-4-v-3000-mah-stick": [
+    null,
+    "Batteria a lunga durata (controlla connettore e spazio)."
+    ],
+    "titan-li-ion-11-1-v-2000-mah": [
+    null,
+    "Grilletto più reattivo (controlla che il tuo gearbox la regga)."
+    ],
+    "turnigy-lipo-7-4-v-1200-mah-nunchuk": [
+    null,
+    "LiPo piccola per calci con tubo."
+    ],
+    "gens-ace-lipo-11-1-v-1300-mah": [
+    null,
+    "LiPo da 11,1 V."
+    ],
+    "ipower-lipo-7-4-v-1600-mah-stick": [
+    null,
+    "LiPo tipo stick."
+    ],
+    "skyrc-cargador-b6": [
+    "Caricabatterie B6",
+    "Caricabatterie con bilanciatore per LiPo e Li-ion."
+    ],
+    "isdt-cargador-q6-608ac": [
+    "Caricabatterie Q6 / 608AC",
+    "Caricabatterie intelligente compatto."
+    ],
+    "varios-bolsa-ignifuga-para-lipo": [
+    "Borsa ignifuga per LiPo",
+    "Per caricare e conservare le LiPo in sicurezza."
+    ],
+    "varios-conector-deans-t-plug": [
+    "Connettore Deans (T-plug)",
+    "Connettore a bassa resistenza."
+    ],
+    "maple-leaf-goma-hop-up-mr-macaron": [
+    "Gommino hop-up MR (Macaron)",
+    "Gommino popolare per aumentare la gittata."
+    ],
+    "prometheus-goma-hop-up-purple": [
+    "Gommino hop-up Purple",
+    "Gommino classico di buona qualità."
+    ],
+    "maxx-model-camara-hop-up-cnc-aeg": [
+    "Camera hop-up CNC AEG",
+    "Camera in alluminio con regolazione fine."
+    ],
+    "maple-leaf-goma-hop-up-vsr": [
+    "Gommino hop-up VSR",
+    "Gommino per fucili da sniper tipo VSR."
+    ],
+    "action-army-camara-hop-up-vsr": [
+    "Camera hop-up VSR",
+    "Camera migliorata per VSR."
+    ],
+    "maple-leaf-goma-hop-up-pistola-gbb": [
+    "Gommino hop-up per pistole GBB",
+    "Gommino per pistole a gas."
+    ],
+    "prometheus-canon-interno-6-03-eg-aeg": [
+    "Canna interna 6.03 EG (AEG)",
+    "Canna di precisione (scegli la lunghezza della tua replica)."
+    ],
+    "maple-leaf-canon-interno-crazy-jet": [
+    "Canna interna Crazy Jet",
+    "Canna pensata per la gittata."
+    ],
+    "pdi-canon-palsonite-6-01": [
+    "Canna Palsonite 6.01",
+    "Canna di precisione per fucili da sniper."
+    ],
+    "prometheus-canon-interno-gbb-pistola": [
+    "Canna interna per pistole GBB",
+    "Canna di precisione per pistole."
+    ],
+    "gate-titan-ii-mosfet": [
+    null,
+    "Mosfet programmabile che migliora la risposta del grilletto e protegge i contatti."
+    ],
+    "gate-aster": [
+    null,
+    "Mosfet con modalità di fuoco programmabili."
+    ],
+    "perun-hybrid-perun-v2": [
+    null,
+    "Elettronica per gearbox V2."
+    ],
+    "shs-muelle-m100-m110-m120": [
+    "Molla M100/M110/M120",
+    "Molle per regolare la potenza."
+    ],
+    "shs-juego-de-engranajes-13-1": [
+    "Set di ingranaggi 13:1",
+    "Ingranaggi ad alta velocità."
+    ],
+    "shs-motor-high-torque": [
+    "Motore High Torque",
+    "Motore ad alta coppia."
+    ],
+    "warhead-motor-brushless": [
+    "Motore brushless",
+    "Motore brushless ad alte prestazioni."
+    ],
+    "lonex-gearbox-v2-completo": [
+    "Gearbox V2 completo",
+    "Guscio gearbox rinforzato."
+    ],
+    "retro-arms-gearbox-cnc-v2-v3": [
+    "Gearbox CNC V2 / V3",
+    "Gearbox in alluminio CNC."
+    ],
+    "action-army-kit-de-muelle-y-guia-vsr": [
+    "Kit molla e guida VSR",
+    "Upgrade del cilindro per VSR."
+    ],
+    "laylax-recoil-spring-muelles-para-gbb": [
+    "Molle di recupero per GBB",
+    "Molle del carrello per pistole."
+    ],
+    "vector-optics-maverick-1x22-punto-rojo": [
+    "Red dot Maverick 1x22",
+    "Red dot economico e affidabile."
+    ],
+    "holosun-hs403b-para-airsoft-replica-legal": [
+    "HS403B (softair, replica legale)",
+    "Red dot compatto."
+    ],
+    "aim-o-replica-eotech-552": [
+    "Replica EOTech 552",
+    "Mirino olografico in stile EOTech."
+    ],
+    "aim-o-replica-aimpoint-t1-t2": [
+    "Replica Aimpoint T1 / T2",
+    "Micro red dot."
+    ],
+    "nutrek-red-dot-zero-1x22": [
+    null,
+    "Red dot compatto, IPX7 e riempito di azoto. Recensito da Aprende Airsoft."
+    ],
+    "vector-optics-visor-1-4x24": [
+    "Ottica 1-4x24",
+    "Ottica a ingrandimento variabile per DMR."
+    ],
+    "vector-optics-visor-3-9x40": [
+    "Ottica 3-9x40",
+    "Ottica per fucili da sniper."
+    ],
+    "sightmark-magnificador-3x": [
+    "Magnifier 3x",
+    "Magnifier ribaltabile da mettere dietro il red dot."
+    ],
+    "varios-miras-metalicas-plegables-mbus": [
+    "Mire abbattibili MBUS",
+    "Mire di riserva."
+    ],
+    "goyojo-gtd215-visor-termico": [
+    "Ottica termica GTD215",
+    "Ottica termica (non visione notturna) con varie tavolozze e registrazione. Recensita da Aprende Airsoft."
+    ],
+    "element-linterna-m300-m600-replica": [
+    "Replica torcia M300 / M600",
+    "Torcia da slitta."
+    ],
+    "wadsn-peq-15-con-laser": [
+    "PEQ-15 con laser",
+    "Box laser e torcia in stile PEQ."
+    ],
+    "olight-linterna-pl-mini-2-para-pistola": [
+    "Torcia da pistola PL-Mini 2",
+    "Torcia compatta per pistola."
+    ],
+    "varios-pulsador-remoto": [
+    "Interruttore remoto",
+    "Interruttore per torcia o laser."
+    ],
+    "acm-tracer-de-linterna-uv": [
+    "Tracer a torcia UV",
+    "Luce UV per caricare i pallini traccianti."
+    ],
+    "swiss-eye-gafas-r-tac": [
+    "Occhiali R-Tac",
+    "Occhiali protettivi; mini recensione di Aprende Airsoft."
+    ],
+    "bolle-gafas-x1000-x810": [
+    "Occhiali X1000 / X810",
+    "Maschera con protezione balistica certificata."
+    ],
+    "revision-gafas-sawfly": [
+    "Occhiali Sawfly",
+    "Occhiali da tiro certificati."
+    ],
+    "dye-mascara-i5": [
+    "Maschera i5",
+    "Maschera integrale ventilata."
+    ],
+    "novritsch-mascara-completa": [
+    "Maschera integrale",
+    "Maschera integrale."
+    ],
+    "varios-morrera-de-rejilla": [
+    "Mezza maschera a rete",
+    "Protegge bocca e denti."
+    ],
+    "wiley-x-gafas-saber-advanced": [
+    "Occhiali Saber Advanced",
+    "Occhiali da tiro di livello militare."
+    ],
+    "valken-gafas-mi-7-thermal": [
+    "Occhiali MI-7 Thermal",
+    "Maschera a tenuta con doppia lente antiappannamento."
+    ],
+    "emerson-gear-casco-fast-mh": [
+    "Casco FAST MH",
+    "Replica del casco FAST con slitte laterali e attacco per visore notturno."
+    ],
+    "safariland-pistolera-6378-als": [
+    "Fondina 6378 ALS",
+    "Fondina in polimero con ritenzione ALS per Glock."
+    ],
+    "varios-pistolera-rigida-de-polimero": [
+    "Fondina rigida in polimero",
+    "Fondina rigida da cintura per estrarre in fretta."
+    ],
+    "varios-pistolera-de-pierna": [
+    "Fondina cosciale",
+    "Piattaforma da coscia per portare la pistola più in basso."
+    ],
+    "varios-maletin-rigido-para-replica-larga": [
+    "Valigetta rigida per repliche lunghe",
+    "Valigetta con spugna per trasportare la replica in sicurezza."
+    ],
+    "varios-funda-acolchada-para-replica-larga": [
+    "Custodia imbottita per repliche lunghe",
+    "Custodia morbida con tasche per caricatori e batteria."
+    ],
+    "varios-mochila-de-asalto-molle": [
+    "Zaino d'assalto MOLLE",
+    "Zainetto per il giorno di partita: acqua, pallini e ricambi."
+    ],
+    "ops-core-replica-casco-fast": [
+    "Casco FAST",
+    "Casco con slitte e attacco per visore notturno."
+    ],
+    "varios-rodilleras-y-coderas-tacticas": [
+    "Ginocchiere e gomitiere tattiche",
+    "Per CQB e per strisciare."
+    ],
+    "mechanix-guantes-m-pact": [
+    "Guanti M-Pact",
+    "Guanti con protezione delle nocche."
+    ],
+    "crye-replica-jpc-2-0": [
+    null,
+    "Plate carrier leggero molto popolare."
+    ],
+    "invader-gear-reaper-qrb": [
+    null,
+    "Plate carrier economico."
+    ],
+    "novritsch-chest-rig": [
+    null,
+    "Chest rig per caricatori."
+    ],
+    "varios-cinturon-tipo-battle-belt": [
+    "Battle belt",
+    "Cintura MOLLE."
+    ],
+    "varios-portacargadores-m4-doble": [
+    "Portacaricatori M4 doppio",
+    "Portacaricatori MOLLE."
+    ],
+    "varios-portacargadores-de-pistola": [
+    "Portacaricatori da pistola",
+    "Tasca per caricatori da pistola."
+    ],
+    "safariland-replica-funda-de-pistola-rigida": [
+    "Fondina rigida per pistola",
+    "Fondina rigida."
+    ],
+    "varios-dump-pouch-bolsa-de-vaciado": [
+    "Dump pouch",
+    "Per riporre i caricatori vuoti."
+    ],
+    "novritsch-ghillie-cubrehombros": [
+    "Ghillie / mantella",
+    "Mimetizzazione da sniper."
+    ],
+    "varios-uniforme-multicam": [
+    "Uniforme Multicam",
+    "Maglia e pantaloni da combattimento."
+    ],
+    "varios-uniforme-multicam-black": [
+    "Uniforme Multicam Black",
+    "Uniforme scura per CQB."
+    ],
+    "ejercito-de-tierra-uniforme-pixelado-arido-boscoso": [
+    "Uniforme pixelata arida/boschiva",
+    "Abbigliamento dell'esercito spagnolo."
+    ],
+    "salomon-botas-quest-4d-gtx-forces": [
+    "Stivali Quest 4D GTX Forces",
+    "Scarponcini leggeri da trekking."
+    ],
+    "magnum-botas-elite": [
+    "Stivali Elite",
+    "Stivali tattici."
+    ],
+    "zohan-cascos-em022": [
+    "Cuffie EM022",
+    "Cuffie elettroniche: amplificano le voci e tagliano gli spari. Si usano con una radio."
+    ],
+    "baofeng-uv-5r": [
+    null,
+    "Radio molto diffusa (controlla le regole locali sulle frequenze)."
+    ],
+    "z-tactical-auriculares-comtac-replica": [
+    "Cuffie Comtac (replica)",
+    "Cuffie con microfono."
+    ],
+    "varios-ptt-tactico": [
+    "PTT tattico",
+    "Pulsante per parlare (PTT)."
+    ],
+    "bls-bolas-0-28-g-bio": [
+    "Pallini bio 0,28 g",
+    "Pallini pesanti di precisione."
+    ],
+    "g-g-bolas-0-25-g-bio": [
+    "Pallini bio 0,25 g",
+    "Pallini per tutti gli usi."
+    ],
+    "novritsch-bolas-0-32-g": [
+    "Pallini 0,32 g",
+    "Pallini pesanti per DMR."
+    ],
+    "bioval-bolas-0-30-g-bio": [
+    "Pallini bio 0,30 g",
+    "Pallini biodegradabili."
+    ],
+    "nuprol-green-gas-2-0": [
+    null,
+    "Gas per repliche a gas."
+    ],
+    "abbey-predator-ultra-performance": [
+    null,
+    "Gas ad alta pressione."
+    ],
+    "varios-adaptador-de-propano": [
+    "Adattatore per propano",
+    "Per ricaricare da una bombola di propano. Usalo solo se il produttore della tua replica lo permette, e aggiungi olio di silicone."
+    ],
+    "varios-capsulas-co2-12-g": [
+    "Capsule CO2 12 g",
+    "Per repliche a CO2."
+    ],
+    "acm-bolas-trazadoras": [
+    "Pallini traccianti",
+    "Si illuminano con un tracer."
+    ],
+    "wolverine-inferno-gen-2": [
+    null,
+    "Motore HPA per M4."
+    ],
+    "polarstar-fusion-engine-f2": [
+    null,
+    "Motore HPA."
+    ],
+    "gate-pulsar-s": [
+    null,
+    "Motore HPA di Gate."
+    ],
+    "begadi-regulador-hpa-hurricane": [
+    "Regolatore HPA Hurricane",
+    "Regolatore Begadi per sistemi HPA. Recensito da Aprende Airsoft."
+    ],
+    "balystik-regulador-hpr800c": [
+    "Regolatore HPR800C",
+    "Regolatore in linea."
+    ],
+    "ninja-botella-13ci-48ci": [
+    "Bombola 13ci / 48ci",
+    "Bombola ad aria compressa."
+    ],
+    "varios-adaptador-hpa-para-cargador-de-pistola": [
+    "Adattatore HPA per caricatori da pistola",
+    "Valvola che fa funzionare ad aria una pistola a gas. I piccoli produttori possono inserire la propria qui."
+    ],
+    "varios-linea-macro-con-conector-rapido": [
+    "Tubo macro con attacco rapido",
+    "Tubo HPA."
+    ],
+    "acetech-lighter-bt": [
+    null,
+    "Tracer con cronografo integrato."
+    ],
+    "acetech-brighter-c": [
+    null,
+    "Tracer compatto."
+    ],
+    "xcortech-xt301-mk3": [
+    null,
+    "Tracer con cronografo."
+    ],
+    "varios-silenciador-14-mm-ccw": [
+    "Silenziatore 14 mm CCW",
+    "Silenziatore estetico."
+    ],
+    "varios-bocacha-flash-hider": [
+    "Spegnifiamma",
+    "Volata estetica."
+    ],
+    "xcortech-crono-x3200": [
+    "Cronografo X3200",
+    "Misura la velocità in joule e FPS."
+    ],
+    "acetech-crono-ac6000": [
+    "Cronografo AC6000",
+    "Cronografo compatto."
+    ],
+    "varios-baqueta-de-limpieza": [
+    "Asta di pulizia",
+    "Per pulire la canna interna."
+    ],
+    "abbey-aceite-de-silicona": [
+    "Olio di silicone",
+    "Lubrifica le guarnizioni."
+    ],
+    "varios-grasa-para-gearbox": [
+    "Grasso per gearbox",
+    "Per ingranaggi e pistone."
+    ],
+    "varios-maletin-rigido": [
+    "Valigetta rigida",
+    "Per trasportare repliche lunghe."
+    ],
+    "varios-funda-blanda-para-replica-larga": [
+    "Custodia morbida per fucile",
+    "Custodia imbottita."
+    ],
+    "magpul-culata-ctr-moe": [
+    "Calcio CTR / MOE",
+    "Calcio M4 regolabile."
+    ],
+    "magpul-empunadura-moe": [
+    "Impugnatura MOE",
+    "Impugnatura a pistola per M4."
+    ],
+    "magpul-empunadura-vertical-rvg-m-lok": [
+    "Impugnatura verticale RVG (M-LOK)",
+    "Impugnatura anteriore."
+    ],
+    "varios-empunadura-vertical-picatinny": [
+    "Impugnatura verticale Picatinny",
+    "Impugnatura anteriore."
+    ],
+    "varios-rail-m-lok-a-picatinny": [
+    "Slitta da M-LOK a Picatinny",
+    "Per montare accessori Picatinny su M-LOK."
+    ],
+    "varios-rail-keymod-a-picatinny": [
+    "Slitta da KeyMod a Picatinny",
+    "Per montare accessori Picatinny su KeyMod."
+    ],
+    "varios-bipode-harris-replica": [
+    "Bipiede Harris (replica)",
+    "Per DMR e fucili da sniper."
+    ],
+    "varios-correa-de-un-punto-dos-puntos": [
+    "Cinghia a un punto / due punti",
+    "Cinghia per fucile."
+    ],
+    "varios-adaptador-de-bocacha-14-mm-ccw": [
+    "Adattatore volata 14 mm CCW",
+    "Per montare tracer su altre filettature."
+    ]
+  }
 };
