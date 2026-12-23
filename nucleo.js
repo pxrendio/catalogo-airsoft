@@ -835,7 +835,7 @@
       return { ruta: "guias/", indexar: true, titulo: L("Guías de airsoft: empezar, ley, mejoras y mantenimiento", "Airsoft guides: getting started, upgrades and care"),
         descripcion: L("Guías cortas de airsoft en español y con fuentes: primera partida, qué réplica comprar, tarjeta de armas, averías, mejoras, DMR, HPA y equipo.", "Short airsoft guides with sources: first game, maintenance, troubleshooting, upgrades, DMR, HPA, gas, optics and gear."),
         jsonld: [migasLd([[L("Guías", "Guides"), null]], "guias/"), { "@context": "https://schema.org", "@type": "ItemList", name: L("Guías de airsoft", "Airsoft guides"), itemListElement: Object.keys(GUIAS).map((s, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("guias/" + s + "/"), name: GUIAS[s].h1 })) }],
-        html: `${migas([[L("Guías", "Guides"), null]])}<header class="titular"><h1>${L("Guías de airsoft", "Airsoft guides")}</h1></header><p class="lead">${L("Respuestas cortas a lo que más se pregunta, con las fuentes enlazadas.", "Short answers to common questions, with linked sources.")}</p>${TEMAS_GUIA.map(([t, ss]) => ((l) => l ? seccion(esc(t), l) : "")(listaGuias(ss))).join("")}` };
+        html: `${migas([[L("Guías", "Guides"), null]])}<header class="titular"><h1>${L("Guías de airsoft", "Airsoft guides")}</h1></header><p class="lead">${L("Respuestas cortas a lo que más se pregunta, con las fuentes enlazadas.", "Short answers to common questions, with linked sources.")}</p>${seccion(L("Normas por país", "Laws by country"), `<div class="lista guia"><a class="fila" href="${href("normas/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${L("Normas de airsoft por país", "Airsoft laws by country")}</span><span class="s">${L("Julios, edad, permisos y transporte, con la fuente oficial", "Joules, age, permits and transport, with official sources")}</span></span><span class="chev">›</span></a></div>`)}${TEMAS_GUIA.map(([t, ss]) => ((l) => l ? seccion(esc(t), l) : "")(listaGuias(ss))).join("")}` };
     }
     function pagGuia(s) {
       const g = GUIAS[s]; if (!g) return null;
@@ -849,6 +849,53 @@
           ${g.nota ? `<p class="s">${esc(g.nota)}</p>` : ""}
           <p class="s">${L("Por", "By")} ${esc(CANAL)}. ${L("Actualizado el", "Updated on")} <time datetime="${g.fecha}">${fechaLarga(g.fecha)}</time>. ${L("Fuentes", "Sources")}: ${g.f.map(([n, u]) => `<a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(L(n, new URL(u).hostname.replace("www.", "")))}</a>`).join(" · ")}</p></article>
           ${seccion(L("Más guías", "More guides"), listaGuias(((ss) => [...ss, G_PRIMERA, G_MEJORAS, G_LIMPIAR, G_HOP].filter((x, i, l) => x !== s && l.indexOf(x) === i))((TEMAS_GUIA.find((t) => t[1].includes(s)) || [0, []])[1])), [L("Ver todas", "See all"), "guias/"])}` };
+    }
+    // Normas por país (datos/normas.js): una página por país con fuente oficial y un índice que los compara
+    const NORMAS = raiz.NORMAS || {}, NORMAS_FECHA = raiz.NORMAS_FECHA || "";
+    const paisDe = (s) => Object.keys(NORMAS).find((k) => NORMAS[k].slug === s);
+    const enPais = (n) => (EN ? (n.the ? "the " : "") : "") + L(...n.nombre);
+    const TIPOS_NORMA = { limite: L("Límite de energía", "Energy limit"), auto: L("Réplicas automáticas", "Full-auto guns"), edad: L("Edad", "Age"), permiso: L("Permiso o licencia", "Permit or licence"), marca: L("Marca de color", "Colour marking"),
+      compra: L("Compra e importación", "Buying and importing"), llevar: L("Transporte", "Transport"), region: L("Normas regionales", "Regional rules"), visita: L("Si vienes de fuera", "If you're visiting"), cambio: L("Cambios en camino", "Changes ahead") };
+    const NIVEL_NORMA = ["", L("Leído en el texto de la ley", "Read in the text of the law"), L("Según organismos oficiales y publicaciones de la norma", "Based on official bodies and published rules"), L("Datos incompletos", "Incomplete data")];
+    const VECINOS = { es: "pt fr it", pt: "es fr it", fr: "es be de it ch", it: "fr ch at si", de: "at ch nl fr pl", at: "de ch it cz", ch: "fr de it at", gb: "ie fr nl", ie: "gb fr", nl: "be de gb", be: "nl fr lu de", lu: "be fr de", se: "no dk fi", dk: "de se no", no: "se dk fi", fi: "se no ee", ee: "lv lt fi", lv: "ee lt pl", lt: "lv pl ee", pl: "de cz sk lt", cz: "de at sk pl", sk: "cz hu pl at", hu: "at sk ro hr", ro: "hu gr", hr: "si hu it", si: "it at hr hu", gr: "cy it ro", mt: "it cy gr", cy: "gr mt", us: "ca gb jp", ca: "us gb fr", ar: "br es us", br: "ar pt us", za: "gb au nz", au: "nz gb jp", nz: "au gb", jp: "hk us au", hk: "jp gb au" };
+    const fpsDe020 = (j) => Math.round(Math.sqrt(2 * j / 0.0002) / 0.3048);
+    const datoNorma = (n, t) => { const r = n.r.find((x) => x[0] === t); return r && r[1] ? esc(L(...r[1])) : "–"; };
+    const tablaNorma = (cab, filas) => `<div class="tabla-guia tabla-normas"><table><thead><tr>${cab.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody></table></div>`;
+    const tablaPaises = (ks) => tablaNorma([L("País", "Country"), L("Energía", "Energy"), L("Edad", "Age"), L("Permiso", "Permit"), L("Transporte", "Transport"), L("Color", "Colour")], ks.map((k) => { const n = NORMAS[k];
+      return `<tr data-pais="${k}"><th scope="row"><a href="${href("normas/" + n.slug + "/")}">${esc(L(...n.nombre))}</a></th>${["limite", "edad", "permiso", "llevar", "marca"].map((t) => `<td>${datoNorma(n, t)}</td>`).join("")}</tr>`; }));
+    const porNombre = (ks) => ks.sort((a, b) => L(...NORMAS[a].nombre).localeCompare(L(...NORMAS[b].nombre), EN ? "en" : "es"));
+    const avisoNormas = () => `<p class="s">${L("Esto es un resumen para orientarte, no asesoramiento legal. Las normas cambian: antes de comprar o viajar, abre la fuente y pregunta a la policía del país o al campo.", "This is a summary to point you in the right direction, not legal advice. Rules change: before you buy or travel, open the source and ask the country's police or the field.")}</p>`;
+    function pagNormas() {
+      const ks = Object.keys(NORMAS); if (!ks.length) return null;
+      const h1 = L("Normas de airsoft por país", "Airsoft laws by country"), org = { "@id": absIdioma("", false) + "#organizacion" };
+      const desc = L(`Límite de julios, edad, permisos, transporte y marca de color del airsoft en ${ks.length} países, con la ley o la fuente oficial de cada uno.`, `Joule limits, age, permits, transport and colour markings for airsoft in ${ks.length} countries, each with its law or official source.`);
+      const sin = [...(raiz.NORMAS_SIN || [])].sort((a, b) => L(...a[1]).localeCompare(L(...b[1]), EN ? "en" : "es")), sinDatos = sin.filter((x) => !x[2]);
+      return { ruta: "normas/", indexar: true, titulo: L("Normas de airsoft por país: julios, edad y permisos", "Airsoft laws by country: joules, age and permits"), descripcion: desc,
+        jsonld: [organizacion(), migasLd([[h1, null]], "normas/"), { "@context": "https://schema.org", "@type": "ItemList", name: h1, itemListElement: ks.map((k, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("normas/" + NORMAS[k].slug + "/"), name: L(...NORMAS[k].nombre) })) },
+          { "@context": "https://schema.org", "@type": "Article", headline: h1, description: desc, inLanguage: L("es-ES", "en"), datePublished: NORMAS_FECHA, dateModified: NORMAS_FECHA, image: absIdioma("og.png", false), mainEntityOfPage: absoluta("normas/"), author: org, publisher: org }],
+        html: `${migas([[h1, null]])}<article class="guia-texto"><header class="titular"><h1>${h1}</h1></header><p class="lead">${L("Una réplica legal en España puede ser un arma en Italia o en Irlanda. Aquí tienes lo que pide cada país. Pulsa en su nombre para ver el detalle y la fuente.", "A gun that's legal in Spain can count as a weapon in Italy or Ireland. Here's what each country asks for. Tap its name for the details and the source.")}</p>
+          <p id="tu-pais" class="tu-pais" hidden>${L("Tu país", "Your country")}: <a></a></p>
+          ${[["europa", L("Europa", "Europe")], ["america", L("América", "The Americas")], ["resto", L("África, Asia y Oceanía", "Africa, Asia and Oceania")]].map(([r, t]) => seccion(t, tablaPaises(porNombre(ks.filter((k) => NORMAS[k].region === r))))).join("")}
+          ${seccion(L("La ley y el campo", "The law and the field"), `<p>${L("Las cifras de arriba son las de la ley. Cada campo pone además las suyas, casi siempre más bajas y distintas para fusil, DMR y francotirador, y el día de la partida valen las del campo.", "The figures above come from the law. Each field also sets its own, nearly always lower and different for rifles, DMRs and snipers, and on game day the field's limits apply.")}</p><p>${L("Un guion o un «Sin confirmar» en la tabla significa que no hemos encontrado una fuente oficial sobre ese punto. No quiere decir que esté permitido.", "A dash or \"Not confirmed\" in the table means we found no official source on that point. It doesn't mean it's allowed.")}</p>${listaGuias([G_FPS, G_LLEVAR, G_LEGAL])}`)}
+          ${seccion(L("Países sin confirmar", "Countries not confirmed yet"), `<p>${L("De estos no tenemos una fuente oficial clara sobre el airsoft, así que no damos cifras como seguras.", "We don't have a clear official source on airsoft for these, so we don't present any figure as certain.")}</p><ul>${sin.filter((x) => x[2]).map((x) => `<li data-pais="${x[0]}"><b>${esc(L(...x[1]))}:</b> ${esc(L(...x[2]))}</li>`).join("")}<li><b>${L("Sin datos fiables", "No reliable data")}:</b> ${sinDatos.map((x) => esc(L(...x[1]))).join(", ")}.</li></ul>`)}
+          ${avisoNormas()}<p class="s">${L("Por", "By")} ${esc(CANAL)}. ${L("Fuentes consultadas el", "Sources checked on")} <time datetime="${NORMAS_FECHA}">${fechaLarga(NORMAS_FECHA)}</time>.</p></article>` };
+    }
+    function pagNorma(s) {
+      const k = paisDe(s), n = NORMAS[k]; if (!n) return null;
+      const pais = enPais(n), ruta = "normas/" + s + "/", fecha = n.fecha || NORMAS_FECHA, h1 = L(`Normas de airsoft en ${pais}`, `Airsoft laws in ${pais}`), org = { "@id": absIdioma("", false) + "#organizacion" };
+      const mig = [[L("Normas por país", "Laws by country"), "normas/"], [L(...n.nombre), null]], nf = (i) => EN ? new URL(n.f[i][1]).hostname.replace("www.", "") : n.f[i][0];
+      const filas = n.r.map(([t, , txt, i]) => `<tr><th scope="row">${TIPOS_NORMA[t]}</th><td>${esc(L(...txt))}${i != null ? ` <a class="fuente" href="${esc(urlSegura(n.f[i][1]))}" target="_blank" rel="noopener" title="${esc(nf(i))}">${L("Fuente", "Source")} ${i + 1}</a>` : ""}</td></tr>`);
+      const vec = (VECINOS[k] || "").split(" ").filter((x) => NORMAS[x]);
+      return { ruta, indexar: true, titulo: L(`Airsoft en ${pais}: julios, edad y transporte`, `Airsoft laws in ${pais}: joules, age, transport`), descripcion: L(...n.lead),
+        jsonld: [organizacion(), migasLd(mig, ruta), { "@context": "https://schema.org", "@type": "Article", headline: h1, description: L(...n.lead), inLanguage: L("es-ES", "en"), datePublished: fecha, dateModified: fecha, image: absIdioma("og.png", false), mainEntityOfPage: absoluta(ruta), author: org, publisher: org, about: { "@type": "Country", name: L(...n.nombre) }, citation: n.f.map((x) => x[1]) }],
+        html: `${migas(mig)}<article class="guia-texto"><header class="titular"><h1>${esc(h1)}</h1></header><p class="lead">${esc(L(...n.lead))}</p>
+          ${seccion(L("Qué dice la norma", "What the rules say"), `<div class="tabla-guia ficha-norma"><table><tbody>${filas.join("")}</tbody></table></div><p class="s">${NIVEL_NORMA[n.nivel]}. ${L("Consultado el", "Checked on")} <time datetime="${fecha}">${fechaLarga(fecha)}</time>.</p>`)}
+          ${n.no ? seccion(L("Sin confirmar", "Not confirmed"), `<p>${esc(L(...n.no))}</p>`) : ""}
+          ${n.j ? seccion(L("Pasado a FPS", "In FPS"), tablaNorma(["", L("Julios", "Joules"), L("FPS con bola de 0,20 g", "FPS with a 0.20 g BB")], n.j.map(([t, j]) => `<tr><th scope="row">${esc(L(...t))}</th><td>${String(j).replace(".", L(",", "."))} J</td><td>${fpsDe020(j)}</td></tr>`)) + `<p>${L("Es la equivalencia por cálculo, para que te hagas una idea. El límite del campo donde juegues puede ser más bajo.", "That's the calculated equivalent, to give you an idea. The limit at the field where you play may be lower.")}</p>`) : ""}
+          ${seccion(L("Fuentes", "Sources"), `<ol>${n.f.map((x, i) => `<li><a href="${esc(urlSegura(x[1]))}" target="_blank" rel="noopener">${esc(nf(i))}</a></li>`).join("")}</ol>`)}
+          ${avisoNormas()}
+          ${vec.length ? seccion(L("Comparar con otros países", "Compare with other countries"), tablaPaises([k, ...vec]), [L("Ver todos", "See all"), "normas/"]) : ""}</article>
+          ${((l) => l ? seccion(L("Guías relacionadas", "Related guides"), l) : "")(listaGuias([...(k === "es" ? [G_LEGAL] : []), G_LLEVAR, G_FPS]))}` };
     }
     // «¿Merece la pena?» dentro de un ranking: texto propio de la categoría, no solo la rejilla de productos
     const mereceEn = (arr) => { const ps = arr.filter((p) => p.web).slice(0, 6);
@@ -1369,6 +1416,7 @@
       if (t[0] === "marcas") return pagMarcas();
       if (t[0] === "merece-la-pena") return pagMerece();
       if (t[0] === "guias") return t[1] ? pagGuia(t[1]) : pagGuias();
+      if (t[0] === "normas") return t[1] ? pagNorma(t[1]) : pagNormas();
       if (t[0] === "sobre") return pagSobre();
       if (t[0] === "configurador") return pagConfigurador();
       if (t[0] === "editar-videos") return pagEditar();
@@ -1384,6 +1432,7 @@
       r.push("anadir/", "colabora/", "ofertas/", "comparar/", "tu-replica/", "marcas/", "merece-la-pena/", "sobre/", "configurador/", "editar-videos/", "tiro-en-seco/");
       GRUPOS.forEach((g) => r.push("g/" + g[0] + "/"));
       if (Object.keys(GUIAS).length) r.push("guias/", ...Object.keys(GUIAS).map((s) => "guias/" + s + "/"));
+      if (Object.keys(NORMAS).length) r.push("normas/", ...Object.values(NORMAS).map((n) => "normas/" + n.slug + "/"));
       paresVs().forEach((_, k) => r.push("vs/" + k + "/"));
       return r;
     }
