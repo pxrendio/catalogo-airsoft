@@ -127,7 +127,7 @@
         const existente = porClave[clave(marca + modelo)];
         const id = existente ? existente.id : slug(marca + " " + modelo);
         if (!id) return;
-        if (enlace(x.review)) revRemotas.push({ producto: id, url: enlace(x.review), autor: texto(x.vendedor, 80) });
+        if (enlace(x.review)) revRemotas.push({ producto: id, url: enlace(x.review), autor: texto(x.vendedor, 80), fecha: x.fecha });
         const tienda = enlace(x.enlace_compra) ? { nombre: texto(x.vendedor, 80) || L("Web del vendedor", "Seller's site"), url: enlace(x.enlace_compra), precio: texto(x.precio, 20) } : null;
         const limpio = { material: texto(x.material, 60), color: texto(x.color, 60), sistema: sistemaNorm(x.sistema), descripcion: texto(x.descripcion, 1000) };
         if (existente) { // producto ya existente: suma tienda y completa datos que falten
@@ -346,6 +346,8 @@
     }
     // Orden en la ficha: primero las reviews largas (horizontales), luego Shorts, luego TikTok/Instagram
     const pesoVideo = (v) => { const i = video(v.url); return i.enlace ? 4 : !i.vertical ? 0 : i.yt ? 1 : 2; };
+    // Las reviews largas primero; entre iguales, la última que se ha subido
+    const ordenVideos = (a, b) => pesoVideo(a) - pesoVideo(b) || b._t - a._t;
     function htmlVideo(v, p) {
       const i = video(v.url);
       const pie = `<p class="video-pie">${v.tipo && TIPO_VIDEO_TXT[v.tipo] ? `<b>${esc(TIPO_VIDEO_TXT[v.tipo])}</b> · ` : ""}${esc(i.red)}${v.autor ? " · " + esc(v.autor) : ""}</p>`;
@@ -413,7 +415,7 @@
         ${p.reviews.length ? `<span class="chip-video" title="${L("Tiene review en vídeo", "Has a video review")}">▶</span>` : ""}<span class="pill">${L("Ver", "View")}</span></a>`;
     }
     function ficha(p) { // tarjeta grande para carruseles
-      const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((r) => video(r.url)).find((i) => i.yt); // portada: la review larga si la hay
+      const v = p.reviews.slice().sort(ordenVideos).map((r) => video(r.url)).find((i) => i.yt); // portada: la review larga si la hay
       return `<a class="tarjeta" href="${href("p/" + p.id + "/")}">
         <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${v ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" loading="lazy" width="320" height="180">` : p.foto && urlSegura(p.foto) ? `<img class="foto-t" src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" width="320" height="180" referrerpolicy="no-referrer">` : icono(p.categoria, "xl")}</span>
         <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))}</span>${nota(p)}</a>`;
@@ -561,7 +563,7 @@
     }
     function htmlRecomendacion(lista, r) {
       const ids = lista.map((x) => x.p.id);
-      return `<div class="recos">${lista.map(({ p, m, g }, i) => { const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b))[0];
+      return `<div class="recos">${lista.map(({ p, m, g }, i) => { const v = p.reviews.slice().sort(ordenVideos)[0];
         return `<article class="reco"><div class="reco-cab"><span class="reco-n">${i + 1}</span>${icono(p.categoria, "l")}<div><a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
           <span class="s">${esc(CAT(p.categoria))}${p.sistema ? " · " + esc(V(p.sistema)) : ""} · ${esc(GAMA_TXT[g])}</span></div></div>
           ${v ? `<div class="videos">${htmlVideo(v, p)}</div>` : `<p class="vacio-peq">${L("Aún no tiene vídeo. ¿Tienes uno?", "No video yet. Got one?")} <a href="${href("p/" + p.id + "/")}#reviews">${L("Añádelo", "Add it")}</a></p>`}
@@ -1010,11 +1012,11 @@
           ${p.descripcion ? `<p class="lead">${esc(p.descripcion)}</p>` : ""}
           ${bloqueWeb(p)}
 
-          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `${chipsTipo(largos.map((v) => v.tipo || "review"), TIPO_VIDEO_TXT)}<div class="videos filtrable">${largos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
+          ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `${chipsTipo(largos.map((v) => v.tipo || "review"), TIPO_VIDEO_TXT)}<div class="videos filtrable">${largos.slice().sort(ordenVideos).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
             <details class="hoja"><summary>${L("Añadir un vídeo", "Add a video")}</summary>${formReview(p)}</details>`)}
 
           ${cortos.length ? seccion("<span id=\"cortos\"></span>" + L("Vídeos cortos", "Short videos"), `<p class="nota">${L(`Partidas, sonido, trucos y más con ${esc(p.nombre)} en Shorts, TikTok e Instagram.`, F`Gameplay, sound, tips and more with the ${esc(p.nombre)} on Shorts, TikTok and Instagram.`)}</p>
-            <div class="videos">${cortos.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b)).map((v) => htmlVideo(v, p)).join("")}</div>`) : ""}
+            <div class="videos">${cortos.slice().sort(ordenVideos).map((v) => htmlVideo(v, p)).join("")}</div>`) : ""}
 
           ${seccion(L("Valoraciones y reseñas", "Ratings and reviews"), `<div class="valoracion"><div class="gordo"><b>${n ? p.media.toFixed(1) : "–"}</b><span>${L("de 5", "of 5")}</span></div>
               <div class="barras">${dist.map(([s, c]) => `<div class="barra"><span>${"★".repeat(s)}</span><div><i style="width:${n ? (c / n) * 100 : 0}%"></i></div></div>`).join("")}<span class="s">${n ? cuantos(n, "valoración", "rating", "valoraciones") : L("Sin valoraciones todavía", "No ratings yet")}</span></div></div>
@@ -1259,7 +1261,7 @@
         ...(ps.some((p) => p.web) ? [[L("Gusta (según foros y reviews)", "Liked (forums and reviews)"), "si", "pros", "+"], [L("Pegas (según foros y reviews)", "Downsides (forums and reviews)"), "no", "contras", "−"]].map(([et, c, cl, sg]) =>
           [et, (p) => p.web ? p.web[c].map((x) => `<span class="${cl}">${sg} ${esc(L(...x))}</span>`).join("<br>") + `<br><a class="s" href="${href("p/" + p.id + "/")}#merece">${L("Ver fuentes", "See sources")}</a>` : "–", null]) : [])
       ];
-      const cab = ps.map((p) => { const v = p.reviews.slice().sort((a, b) => pesoVideo(a) - pesoVideo(b))[0];
+      const cab = ps.map((p) => { const v = p.reviews.slice().sort(ordenVideos)[0];
         return `<div class="comp-cab">${icono(p.categoria, "l")}<a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
           ${v ? `<div class="video ${video(v.url).vertical ? "vertical" : "horizontal"} ${slug(video(v.url).red)}">${htmlVideo(v, p).replace(/^<div[^>]*><div[^>]*>|<\/div><p class="video-pie">[\s\S]*$/g, "")}</div>` : ""}
           <button class="pill gris quitar-comp" data-quitar="${esc(p.id)}" type="button">${L("Quitar", "Remove")}</button></div>`; }).join("");
