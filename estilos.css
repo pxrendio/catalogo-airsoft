@@ -124,10 +124,12 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 .fila + .fila::before { content: ""; position: absolute; top: 0; right: 0; left: 68px; border-top: .5px solid var(--sep); }
 .fila.tienda + .fila.tienda::before { left: 16px; }
 @media (min-width: 900px) {
-  #rejilla.lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; padding: 0 16px; }
+  #rejilla.lista, #rejilla .lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; padding: 0 16px; }
   #rejilla .fila { padding-left: 0; padding-right: 0; }
   #rejilla .fila::before { content: ""; position: absolute; top: 0; right: 0; left: 52px; border-top: .5px solid var(--sep); }
   #rejilla .fila:nth-child(-n+2)::before { display: none; }
+  #rejilla .fila.ver-mas { grid-column: 1 / -1; }
+  #rejilla .fila.ver-mas::before { display: block; left: 0; }
 }
 .fila-txt { flex: 1; display: flex; flex-direction: column; }
 .fila .t, .tarjeta .t, .tile .t { font-weight: 600; font-size: 16px; line-height: 1.25; }
@@ -467,6 +469,12 @@ h3.sub { display: flex; align-items: center; gap: 8px; font-size: 15px; font-wei
 /* ---------- filtros por tipo y arreglos ---------- */
 .chips-tipo { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; }
 .chips-tipo button { all: unset; cursor: pointer; flex: none; padding: 6px 12px; border-radius: 999px; background: var(--relleno); font-size: 14px; font-weight: 600; color: var(--texto); }
+.chips-tipo a { flex: none; padding: 6px 12px; border-radius: 999px; background: var(--relleno); font-size: 14px; font-weight: 600; color: var(--texto); }
+.chips-tipo a span { color: var(--s1); font-weight: 500; margin-left: 2px; }
+.marca-g { margin-top: 22px; scroll-margin-top: 64px; }
+.marca-g h2 { font-size: 20px; font-weight: 700; margin: 0 0 8px; }
+.marca-g h2 span { color: var(--s1); font-size: 15px; font-weight: 500; margin-left: 4px; }
+.fila.ver-mas { color: var(--azul); font-weight: 600; }
 .chips-tipo button span { color: var(--s1); font-weight: 500; margin-left: 2px; }
 .chips-tipo button.on { background: var(--texto); color: var(--fondo); }
 .chips-tipo button.on span { color: inherit; opacity: .7; }
