@@ -115,6 +115,10 @@
         productos.push(p); porId[id] = p; porClave[k] = p;
       });
       const r = remoto || {};
+      // Textos traducidos por la Hoja («tr»): se enseña la traducción y el original se guarda en «orig» para el botón «Ver original»
+      const traduce = (x, o, largos) => { const t = o.tr && typeof o.tr === "object" ? o.tr : {}, orig = {};
+        Object.keys(largos).forEach((c) => { const v = x[c] && typeof t[c] === "string" ? texto(t[c], largos[c] * 2) : ""; if (v && clave(v) !== clave(x[c])) { orig[c] = x[c]; x[c] = v; } });
+        if (Object.keys(orig).length) x.orig = orig; return x; };
       const filas = (k) => Array.isArray(r[k]) ? r[k].filter((x) => x && typeof x === "object") : [];
       // Un producto citado por id: vale el id exacto o uno escrito con otros guiones/mayúsculas
       const prod = (id) => porId[id] || porClave[clave(id)] || null;
@@ -130,14 +134,15 @@
         if (enlace(x.review)) revRemotas.push({ producto: id, url: enlace(x.review), autor: texto(x.vendedor, 80), fecha: x.fecha });
         const tienda = enlace(x.enlace_compra) ? { nombre: texto(x.vendedor, 80) || L("Web del vendedor", "Seller's site"), url: enlace(x.enlace_compra), precio: texto(x.precio, 20) } : null;
         const limpio = { material: texto(x.material, 60), color: texto(x.color, 60), sistema: sistemaNorm(x.sistema), descripcion: texto(x.descripcion, 1000) };
+        const des = traduce({ descripcion: limpio.descripcion }, x, { descripcion: 1000 });
         if (existente) { // producto ya existente: suma tienda y completa datos que falten
           if (tienda && !existente.tiendas.some((t) => t.url === tienda.url)) existente.tiendas.push(tienda);
-          Object.keys(limpio).forEach((k) => { if (!existente[k] && limpio[k]) existente[k] = limpio[k]; });
+          Object.keys(limpio).forEach((k) => { if (!existente[k] && limpio[k]) { existente[k] = limpio[k]; if (k === "descripcion") Object.assign(existente, des); } });
           lista(x.plataformas).forEach((k) => { if (PLAT[k] && !existente.plataformas.includes(k)) existente.plataformas.push(k); });
           return;
         }
         const cat = ({ "Protección": "Guantes y protecciones" })[texto(x.categoria, 60)] || texto(x.categoria, 60);
-        const p = { id, categoria: CATEGORIAS.includes(cat) ? cat : "Otros accesorios", marca, modelo, ...limpio,
+        const p = { id, categoria: CATEGORIAS.includes(cat) ? cat : "Otros accesorios", marca, modelo, ...limpio, ...des,
           plataformas: lista(x.plataformas).filter((k) => PLAT[k]), tiendas: tienda ? [tienda] : [], comunidad: true };
         productos.push(p); porId[id] = p; porClave[clave(marca + modelo)] = p;
       });
@@ -169,8 +174,9 @@
         const p = prod(o.producto), estrellas = entre(o.estrellas, 1, 5); if (!p || !estrellas) return;
         const x = { producto: p.id, estrellas, utilidad: entre(o.utilidad, 1, 5), pros: texto(o.pros, 300), contras: texto(o.contras, 300), texto: texto(o.texto, 1500),
           nombre: texto(o.nombre, 40), nivel: texto(o.nivel, 30), fecha: o.fecha };
-        if (p.opiniones.some((y) => clave(y.nombre + y.pros + y.contras + y.texto) === clave(x.nombre + x.pros + x.contras + x.texto) && y.estrellas === x.estrellas)) return;
-        p.opiniones.push(x);
+        x.k = clave(x.nombre + x.pros + x.contras + x.texto);
+        if (p.opiniones.some((y) => y.k === x.k && y.estrellas === x.estrellas)) return;
+        p.opiniones.push(traduce(x, o, { pros: 300, contras: 300, texto: 1500 }));
       });
       // Compatibilidades: con una pieza del catálogo (enlace entre fichas) o con una pieza que aún no está (nombre + marca),
       // y en los dos casos con su REFERENCIA del fabricante y cómo encaja. «verificado» = comprobado por Review Airsoft (lo marca Saul en la Hoja).
@@ -178,14 +184,14 @@
       [...BASE.compatibilidades.map((c) => ({ ...c, verificado: c.verificado !== false })), ...filas("compatibilidades")].forEach((c) => {
         const a = prod(c.producto_a), b = c.producto_b ? prod(c.producto_b) : null;
         if (!a || a === b) return;
-        const nota = texto(c.nota, 200), referencia = texto(c.referencia, 60), encaje = ENCAJES.includes(c.encaje) ? c.encaje : "";
+        const { nota, orig } = traduce({ nota: texto(c.nota, 200) }, c, { nota: 200 }), referencia = texto(c.referencia, 60), encaje = ENCAJES.includes(c.encaje) ? c.encaje : "";
         const verificado = c.verificado === true || /^(true|si|sí|x|1|ok)$/i.test(String(c.verificado || "").trim());
         const nombre = b ? "" : texto(c.pieza_nombre, 100), marca = b ? "" : marcaNorm(texto(c.pieza_marca, 60));
         if (!b && !nombre) return;
         const k = b ? b.id : clave(marca + nombre);
         const ya = a.refs.find((r) => r.k === k && clave(r.referencia) === clave(referencia));
         if (ya) { ya.verificado = ya.verificado || verificado; return; } // repetida: solo puede ganar el sello
-        if (referencia || !b || verificado) a.refs.push({ k, id: b ? b.id : "", nombre, marca, referencia, encaje, nota, verificado });
+        if (referencia || !b || verificado) a.refs.push({ k, id: b ? b.id : "", nombre, marca, referencia, encaje, nota, orig, verificado });
         if (b && !a.compat.some((y) => y.id === b.id)) { a.compat.push({ id: b.id, nota }); b.compat.push({ id: a.id, nota }); }
       });
       // Confirmadas en 2 webs o más (datos/compatibles-web.js): salen en la réplica y también en la ficha de la pieza
@@ -213,8 +219,8 @@
         const id = /^[a-z0-9]{8,12}$/.test(String(b.id || "")) ? String(b.id) : huella(p.id + nombre + autor + piezas.join());
         const firma = clave(nombre + autor) + piezas.join();
         if (p.builds.some((x) => x.id === id || x.firma === firma)) return; // repetida
-        p.builds.push({ id, firma, nombre, rol: ROLES.includes(rol) ? rol : "", piezas, fps: numero(b.fps, 800), julios: numero(b.julios, 10),
-          media: enlace(b.media), nota: texto(b.nota, 600), autor, fecha: b.fecha, utiles: utiles[id] || 0 });
+        p.builds.push(traduce({ id, firma, nombre, rol: ROLES.includes(rol) ? rol : "", piezas, fps: numero(b.fps, 800), julios: numero(b.julios, 10),
+          media: enlace(b.media), nota: texto(b.nota, 600), autor, fecha: b.fecha, utiles: utiles[id] || 0 }, b, { nota: 600 }));
       });
       // Arreglos y modificaciones (tipo foro): fallo + solución, o modificación, con vídeo y las piezas usadas con su referencia
       productos.forEach((p) => { p.guias = []; });
@@ -226,8 +232,8 @@
         const piezas = [...new Set(lista(g.piezas).map(prod).filter((o) => o && o !== p).map((o) => o.id))].slice(0, 20);
         const otras = String(g.piezas_ref || "").split(/\n|;/).map((x) => texto(x, 140)).filter(Boolean).slice(0, 20);
         const v = enlace(g.video);
-        p.guias.push({ id, tipo: TIPOS_GUIA.includes(g.tipo) ? g.tipo : "modificacion", titulo, problema: texto(g.problema, 800), solucion: texto(g.solucion, 1500),
-          video: v && !video(v).enlace ? v : "", piezas, otras, autor: texto(g.autor, 40), fecha: g.fecha, utiles: utiles[id] || 0 });
+        p.guias.push(traduce({ id, tipo: TIPOS_GUIA.includes(g.tipo) ? g.tipo : "modificacion", titulo, problema: texto(g.problema, 800), solucion: texto(g.solucion, 1500),
+          video: v && !video(v).enlace ? v : "", piezas, otras, autor: texto(g.autor, 40), fecha: g.fecha, utiles: utiles[id] || 0 }, g, { titulo: 120, problema: 800, solucion: 1500 }));
       });
       productos.forEach((p) => p.guias.sort((a, b) => b.utiles - a.utiles || String(b.fecha || "").localeCompare(String(a.fecha || ""))));
       // «Piezas que más funcionan»: cuántas builds usan cada pieza (y cuántos «me sirvió» suman). Refuerza las compatibilidades.
@@ -255,7 +261,7 @@
           ...(X.VAL ? valores(p.material + "/" + p.color).map((v) => X.VAL[v]) : [])].filter(Boolean).join(" "));
         p.modeloOrig = p.modelo;
         p.web = OPW[p.id] || null; // resumen con fuentes de datos/opiniones-web.js
-        if (EN && t) { if (t[0] || (XE.P[p.id] || [])[0]) p.modelo = t[0] || XE.P[p.id][0]; if (t[1]) p.descripcion = t[1]; }
+        if (EN && t) { if (t[0] || (XE.P[p.id] || [])[0]) p.modelo = t[0] || XE.P[p.id][0]; if (t[1]) { p.descripcion = t[1]; delete p.orig; } }
         p.nombre = (p.marca === "VARIOS" ? p.modelo : V(p.marca) + " " + p.modelo).trim(); // «Varios» no es una marca: no se pone delante
       });
       const categorias = [...new Set([...productos.map((p) => p.categoria), ...CAT_FIJAS])];
@@ -657,6 +663,7 @@
         [L("Por qué podemos usarlo", "Why we can use it"), L("Porque tú nos lo das para recibir el aviso. Puedes cambiar de idea cuando quieras.", "Because you give it to us to get that email. You can change your mind at any time.")],
         [L("Lo que publicas", "What you publish"), L("El texto, las estrellas, el enlace y el nombre o alias que escribas salen en la web cuando los revisamos. Puedes dejar el nombre vacío.", "The text, stars, link and name or nickname you enter appear on the site once we've reviewed them. You can leave the name blank.")],
         [L("Dónde se guarda", "Where it's stored"), L("Los envíos y los correos se guardan en una hoja privada de Google, y el aviso sale desde Gmail. La web está alojada en Cloudflare.", "Submissions and emails are kept in a private Google Sheet, and the message is sent from Gmail. The site is hosted on Cloudflare.")],
+        [L("Traducciones", "Translations"), L("Los textos que publicamos se traducen con el traductor de Google para que los lean jugadores de otros países. Tu nombre y tu correo no se envían al traductor, y el original se puede ver siempre.", "We translate published texts with Google's translator so players in other countries can read them. Your name and email are not sent to the translator, and the original can always be viewed.")],
         [L("En tu navegador", "In your browser"), L("Se guardan tus ajustes (idioma, país, modo claro o noche), el comparador y lo que has votado. Los vídeos de YouTube, TikTok o Instagram y las fotos de tiendas se cargan desde sus webs, que tienen sus propias normas.", "It stores your settings (language, country, light or dark mode), your comparison list and what you've voted on. YouTube, TikTok and Instagram videos and shop photos load from their own sites, which have their own policies.")],
         [L("Ver, corregir o borrar tus datos", "See, correct or delete your data"), L("Responde al correo del aviso o escríbenos por Instagram y lo hacemos. Si crees que no lo hemos hecho bien, puedes reclamar ante la autoridad de protección de datos de tu país (en España, la AEPD).", "Reply to the email we sent you or message us on Instagram and we'll sort it out. If you think we got it wrong, you can complain to your country's data protection authority (in Spain, the AEPD).")]
       ];
@@ -700,7 +707,7 @@
         : vi.yt ? `<img src="https://i.ytimg.com/vi/${esc(vi.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" ${i < 2 ? "" : `loading="lazy" `}width="320" height="180">` : icono(p.categoria, "xl");
       return `<a class="tarjeta" href="${href("p/" + p.id + "/")}${o ? "#opiniones" : vi.vertical ? "#cortos" : "#reviews"}">
         <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${portada}<span class="etq">${esc(tipo)}</span></span>
-        <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))} · ${esc(dia)}</span>${(o ? o.nombre : v.autor) ? `<span class="s">${esc(o ? o.nombre : v.autor)}</span>` : ""}</a>`;
+        <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))} · ${esc(dia)}</span>${(o ? o.nombre : v.autor) ? `<span class="s">${esc(o ? o.nombre : v.autor)}</span>` : ""}${o && o.orig ? `<span class="s">${L("Traducido automáticamente", "Automatically translated")}</span>` : ""}</a>`;
     }
 
     function pagInicio(q, orden) {
@@ -1106,7 +1113,7 @@
             ${p.builds.length ? `<a href="#builds"><span class="k">Builds</span><b>${p.builds.length}</b><span>${L("de la comunidad", "by players")}</span></a>` : ""}
             ${utilidad ? `<div><span class="k">${L("Utilidad", "Usefulness")}</span><b>${utilidad.toFixed(1)}</b><span>${L("de 5", "of 5")}</span></div>` : ""}
           </div>
-          ${p.descripcion ? `<p class="lead">${esc(p.descripcion)}</p>` : ""}
+          ${p.descripcion ? conOriginal(p, (x) => `<p class="lead">${esc(x.descripcion)}</p>`) : ""}
           ${bloqueWeb(p)}
 
           ${seccion("<span id=\"reviews\"></span>" + L("Reviews en vídeo", "Video reviews"), `${largos.length ? `${chipsTipo(largos.map((v) => v.tipo || "review"), TIPO_VIDEO_TXT)}<div class="videos filtrable">${largos.slice().sort(ordenVideos).map((v) => htmlVideo(v, p)).join("")}</div>` : `<p class="vacio-peq">${L("Todavía no hay reviews completas de este producto. ¿Has hecho una?", "No full reviews of this product yet. Have you made one?")}</p>`}
@@ -1209,11 +1216,18 @@
         </div>` };
     }
 
+    // Nivel del jugador: la Hoja guarda el nombre en español (antes, el del idioma de la página) y se enseña en el del visitante
+    const NIVELES = [["Empezando", "Beginner", L("Empezando", "Beginner")], ["Jugador habitual", "Regular player", L("Jugador habitual", "Regular player")], ["Veterano", "Veteran", L("Veterano", "Veteran")], ["Técnico / tienda", "Tech / shop", L("Técnico / tienda", "Tech / shop")]];
+    const nivelTxt = (n) => (NIVELES.find((x) => x.includes(n)) || [0, 0, n])[2];
+    // Texto traducido con su aviso y el original a un clic (el botón lo mueve app.js). f(x) pinta los textos de x
+    const conOriginal = (x, f) => !x.orig ? f(x) : `<div class="traducido"><div>${f(x)}</div><div hidden>${f({ ...x, ...x.orig })}</div>
+        <p class="s"><span>${L("Traducido automáticamente", "Automatically translated")} · </span><button type="button" class="ver-original" data-otro="${L("Ver traducción", "See translation")}">${L("Ver original", "See original")}</button></p></div>`;
+
     function htmlOpinion(o) {
       return `<article class="resena"><div class="resena-cab"><span class="estrellas">${estrellas(+o.estrellas)}</span><span class="s">${o.fecha ? esc(String(o.fecha).slice(0, 10)) : ""}</span></div>
-        <b>${esc(o.nombre || L("Anónimo", "Anonymous"))}</b>${o.nivel ? ` <span class="s">· ${esc(o.nivel)}</span>` : ""}
-        ${o.pros ? `<p class="pros"><span>+</span> ${esc(o.pros)}</p>` : ""}${o.contras ? `<p class="contras"><span>−</span> ${esc(o.contras)}</p>` : ""}
-        ${o.texto ? `<p>${esc(o.texto)}</p>` : ""}${+o.utilidad ? `<p class="s">${L("Utilidad en partida", "Usefulness in game")}: ${esc(o.utilidad)}/5</p>` : ""}</article>`;
+        <b>${esc(o.nombre || L("Anónimo", "Anonymous"))}</b>${o.nivel ? ` <span class="s">· ${esc(nivelTxt(o.nivel))}</span>` : ""}
+        ${conOriginal(o, (x) => `${x.pros ? `<p class="pros"><span>+</span> ${esc(x.pros)}</p>` : ""}${x.contras ? `<p class="contras"><span>−</span> ${esc(x.contras)}</p>` : ""}${x.texto ? `<p>${esc(x.texto)}</p>` : ""}`)}
+        ${+o.utilidad ? `<p class="s">${L("Utilidad en partida", "Usefulness in game")}: ${esc(o.utilidad)}/5</p>` : ""}</article>`;
     }
 
     const ENCAJE_TXT = { directo: L("Entra directa", "Drop-in"), ajustes: L("Con ajustes", "Needs fitting"), adaptador: L("Con adaptador", "Needs adapter") };
@@ -1222,7 +1236,7 @@
       const nombre = o ? o.nombre : ((r.marca && r.marca !== "VARIOS" ? V(r.marca) + " " : "") + r.nombre);
       const titulo = o ? `<a class="t" href="${href("p/" + o.id + "/")}">${esc(nombre)}</a>` : `<span class="t">${esc(nombre)}</span>`;
       return `<div class="fila ref">${o ? icono(o.categoria) : icono("Otros accesorios")}<span class="fila-txt">${titulo}
-        <span class="s">${r.referencia ? `${L("Ref.", "Ref.")} <span class="codigo">${esc(r.referencia)}</span>` : ""}${r.encaje ? ` · ${esc(ENCAJE_TXT[r.encaje])}` : ""}${r.nota ? ` · ${esc(r.nota)}` : ""}</span></span>
+        <span class="s">${r.referencia ? `${L("Ref.", "Ref.")} <span class="codigo">${esc(r.referencia)}</span>` : ""}${r.encaje ? ` · ${esc(ENCAJE_TXT[r.encaje])}` : ""}${r.nota && !r.orig ? ` · ${esc(r.nota)}` : ""}</span>${r.orig ? conOriginal(r, (x) => `<p class="s">${esc(x.nota)}</p>`) : ""}</span>
         ${r.verificado ? `<span class="sello" title="${L("Comprobado por el equipo de " + nombreWeb, F`Checked by the ${nombreWeb} team`)}">✓ ${L("Comprobado", "Checked")}</span>` : `<span class="s">${L("Comunidad", "Community")}</span>`}</div>`;
     }
     const TIPO_VIDEO_TXT = { review: "Review", prueba: L("Prueba de tiro", "Shooting test"), despiece: L("Despiece", "Teardown"), modificacion: L("Modificación", "Mod"), partida: L("Partida", "Gameplay") };
@@ -1235,8 +1249,8 @@
       const sub = [g.autor && L("por ", "by ") + g.autor, g.fecha && String(g.fecha).slice(0, 10)].filter(Boolean).map(esc).join(" · ");
       return `<article class="build guia" data-t="${esc(g.tipo)}" id="arreglo-${esc(g.id)}">
         <div class="build-cab"><div><span class="tipo-g ${esc(g.tipo)}">${esc(TIPO_GUIA_TXT[g.tipo])}</span><b>${esc(g.titulo)}</b>${sub ? `<span class="s">${sub}</span>` : ""}</div></div>
-        ${g.problema ? `<p class="build-nota"><b>${L("Problema", "Problem")}:</b> ${esc(g.problema)}</p>` : ""}
-        ${g.solucion ? `<p class="build-nota"><b>${g.tipo === "fallo" ? L("Solución", "Fix") : L("Qué se hizo", "What was done")}:</b> ${esc(g.solucion)}</p>` : ""}
+        ${conOriginal(g, (x) => `${g.orig && g.orig.titulo && x !== g ? `<p class="build-nota"><b>${esc(x.titulo)}</b></p>` : ""}${x.problema ? `<p class="build-nota"><b>${L("Problema", "Problem")}:</b> ${esc(x.problema)}</p>` : ""}
+        ${x.solucion ? `<p class="build-nota"><b>${g.tipo === "fallo" ? L("Solución", "Fix") : L("Qué se hizo", "What was done")}:</b> ${esc(x.solucion)}</p>` : ""}`)}
         ${g.video ? `<div class="videos">${htmlVideo({ url: g.video, autor: g.autor }, p)}</div>` : ""}
         ${ps.length || g.otras.length ? `<div><span class="k-mini">${L("Piezas usadas", "Parts used")}</span><ul class="build-piezas">${ps.map((o) => `<li><a href="${href("p/" + o.id + "/")}">${icono(o.categoria, "s")}<span>${esc(o.nombre)}</span></a></li>`).join("")}${g.otras.map((x) => `<li><span class="otra">${icono("Otros accesorios", "s")}<span>${esc(x)}</span></span></li>`).join("")}</ul></div>` : ""}
         <div class="build-pie"><button type="button" class="pill gris util" data-util="${esc(g.id)}">${L("Me sirvió", "Helpful")} <span class="n">${g.utiles || ""}</span></button></div>
@@ -1262,7 +1276,7 @@
         <div class="build-cab"><div><b>${esc(b.nombre)}</b>${sub ? `<span class="s">${sub}</span>` : ""}</div>
           ${b.fps || b.julios ? `<span class="build-pot">${[b.fps && esc(decimal(b.fps)) + " FPS", b.julios && esc(decimal(b.julios)) + " J"].filter(Boolean).join(" · ")}</span>` : ""}</div>
         <ul class="build-piezas">${ps.map((o) => `<li><a href="${href("p/" + o.id + "/")}">${icono(o.categoria, "s")}<span>${esc(o.nombre)}</span></a></li>`).join("")}</ul>
-        ${b.nota ? `<p class="build-nota">${esc(b.nota)}</p>` : ""}
+        ${b.nota ? conOriginal(b, (x) => `<p class="build-nota">${esc(x.nota)}</p>`) : ""}
         ${b.media ? (v && !v.enlace ? `<div class="videos">${htmlVideo({ url: b.media, autor: b.autor }, p)}</div>` : `<p><a class="s" href="${esc(b.media)}" target="_blank" rel="noopener nofollow ugc">${L("Ver foto o vídeo", "See photo or video")} ↗</a></p>`) : ""}
         <div class="build-pie"><button type="button" class="pill gris util" data-util="${esc(b.id)}">${L("Me sirvió", "Helpful")} <span class="n">${b.utiles || ""}</span></button></div>
       </article>`;
@@ -1288,7 +1302,7 @@
         <label>${L("Puntos flojos", "Cons")} <input name="contras" maxlength="300" placeholder="${L("Lo que mejorarías", "What you'd improve")}"></label>
         <div class="campo">${L("Utilidad en partida", "Usefulness in game")} ${selEstrellas("utilidad")}</div>
         <div class="dos"><label>${L("Nombre o alias", "Name or nickname")} <input name="nombre" maxlength="40" placeholder="${L("Opcional", "Optional")}"></label>
-        <label>${L("Tu nivel", "Your level")} <select name="nivel"><option value="">—</option>${[L("Empezando", "Beginner"), L("Jugador habitual", "Regular player"), L("Veterano", "Veteran"), L("Técnico / tienda", "Tech / shop")].map((x) => `<option>${x}</option>`).join("")}</select></label></div></div></details>
+        <label>${L("Tu nivel", "Your level")} <select name="nivel"><option value="">—</option>${NIVELES.map(([es, , x]) => `<option value="${esc(es)}">${esc(x)}</option>`).join("")}</select></label></div></div></details>
         ${campoAviso(p)}${antiBots(true)}${pieForm}</form>`;
     const formTienda = (p) => `<form class="formulario" data-tipo="tiendas"><input type="hidden" name="producto" value="${p ? esc(p.id) : ""}">
         <label>${L("Nombre de la tienda", "Shop name")} <input name="nombre" required maxlength="80"></label>

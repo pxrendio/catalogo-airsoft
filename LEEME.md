@@ -49,6 +49,7 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 - **Aprobar:** abre la Hoja, marca la casilla `aprobado`. Te llega un correo cuando hay envíos nuevos (máx. 1 cada 30 min).
 - **Spam:** borra la fila (si dejó su correo, también se borra).
 - **Aviso por correo:** si alguien deja su correo al enviar una review u opinión, recibe un aviso unos 10 minutos después de que marques `aprobado`. Los correos están en la pestaña **avisos**, que no sale en la web, y se borran solos (30 días tras avisar, 180 si no se publica). El campo aparece en la web cuando el script nuevo está pegado, `configurar` ejecutado y la nueva versión implementada. No compartas la Hoja con enlace público.
+- **Traducciones:** unos 10 minutos después de aprobar, el script traduce opiniones, arreglos, notas de builds y de compatibilidades y descripciones de productos con el traductor de Google (gratis, 5.000 al día; una opinión gasta 7). Salen con «Traducido automáticamente» y un botón para ver el original, que no se modifica. Están en la pestaña **traducciones**: si corriges una celda, se queda tu versión; si la vacías, se vuelve a traducir. Idioma nuevo en la web: añádelo también a `IDIOMAS_TR` en `Codigo.gs`.
 - **Tus reviews:** pega el enlace en la ficha del producto como cualquiera (y apruébalo), o añádelo en `datos/catalogo.js` → `reviews`.
 - **Tienda patrocinada en todas las fichas:** `config.js` → `tiendasGlobales`.
 - **Ver la web en tu PC sin publicar:** `node generar.js --vista` y abre `vista-previa.html`.

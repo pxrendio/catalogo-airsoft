@@ -15,7 +15,7 @@ const leer = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 // Los módulos (configurador, tiro) cuentan también los archivos que importan.
 const MODULOS = { "configurador.js": ["configurador-aspecto.js"], "tiro.js": ["tiro-plan.js"] }, versiones = {};
 const version = (f) => versiones[f] || (versiones[f] = require("crypto").createHash("sha1").update([f, ...(MODULOS[f] || [])].map(leer).join("")).digest("hex").slice(0, 10));
-let huellaHoja = ""; // lo aprobado en la Hoja al generar: si no ha cambiado, el navegador no repinta
+const huellasHoja = {}; // por idioma: lo aprobado en la Hoja al generar: si no ha cambiado, el navegador no repinta
 
 const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
@@ -30,14 +30,15 @@ if (process.env.URL_SITIO) CFG.urlSitio = process.env.URL_SITIO;
 const { esc } = ctx.window.CatalogoNucleo;
 const LISTA = ctx.window.IDIOMAS_LISTA, OG = (i) => LISTA.find((x) => x[0] === i)[2].replace("-", "_");
 
-async function datosRemotos() {
+// Lo aprobado en la Hoja, una vez por idioma: cada respuesta trae los textos de la gente traducidos a ese idioma («tr»)
+async function datosRemotos(idioma) {
   if (!CFG.urlHoja) return null;
-  try {
-    const r = await fetch(CFG.urlHoja + "?accion=datos", { redirect: "follow" });
+  for (let intento = 1; ; intento++) try {
+    const r = await fetch(CFG.urlHoja + "?accion=datos&idioma=" + idioma, { redirect: "follow" });
     const d = await r.json();
-    console.log("Hoja leída: " + Object.entries(d).map(([k, v]) => k + " " + v.length).join(", "));
+    console.log(`Hoja leída (${idioma}): ` + Object.entries(d).filter(([, v]) => Array.isArray(v)).map(([k, v]) => k + " " + v.length).join(", "));
     return d;
-  } catch (e) { console.warn("No se pudo leer la Hoja, genero solo con el catálogo base:", e.message); return null; }
+  } catch (e) { if (intento < 3) continue; console.warn(`No se pudo leer la Hoja (${idioma}):`, e.message); return null; }
 }
 
 const recorta = (t, max) => { if (t.length <= max) return t; const c = t.slice(0, max), p = c.lastIndexOf(". "); return p > 90 ? c.slice(0, p + 1) : c.slice(0, c.lastIndexOf(" ", max - 1)).replace(/[,;:]$/, "") + "…"; };
@@ -95,7 +96,7 @@ ${o.enLinea ? `<script>${leer("tema.js")}</script>` : `<script src="${N.recurso(
 ${css}
 ${(pag.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
-<body data-ruta="${esc(o.ruta != null ? o.ruta : pag.ruta)}" data-prerender="1"${pag.sinCatalogo || o.enLinea ? "" : ` data-hoja="${huellaHoja}" data-catalogo="${N.recurso("datos/airsoftzone.js")}?v=${version("datos/airsoftzone.js")}"`}>
+<body data-ruta="${esc(o.ruta != null ? o.ruta : pag.ruta)}" data-prerender="1"${pag.sinCatalogo || o.enLinea ? "" : ` data-hoja="${huellasHoja[N.IDI] || ""}" data-catalogo="${N.recurso("datos/airsoftzone.js")}?v=${version("datos/airsoftzone.js")}"`}>
 <header class="cabecera">
   <a href="${h("")}" class="logo"><span class="logo-punto"></span><span>${esc(CFG.nombreWeb)}</span></a>
   <form class="busca" action="${h("")}" method="get" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg><input name="q" type="search" placeholder="${L("Buscar", "Search")}" aria-label="${L("Buscar", "Search")}"></form>
@@ -125,8 +126,10 @@ function escribir(rel, contenido) {
 }
 
 (async function () {
-  const remoto = await datosRemotos();
-  huellaHoja = remoto ? ctx.window.CatalogoNucleo.huellaHoja(remoto) : "";
+  const leidos = await Promise.all(LISTA.map(([i]) => datosRemotos(i))), alguno = leidos.find(Boolean) || null;
+  if (!alguno && CFG.urlHoja) console.warn("Genero solo con el catálogo base.");
+  const remotos = Object.fromEntries(LISTA.map(([i], n) => [i, leidos[n] || (alguno && JSON.parse(JSON.stringify(alguno, (k, v) => k === "tr" ? undefined : v)))])); // si falla un idioma, sale con los originales
+  LISTA.forEach(([i]) => { huellasHoja[i] = remotos[i] ? ctx.window.CatalogoNucleo.huellaHoja(remotos[i]) : ""; });
   fs.rmSync(SALIDA, { recursive: true, force: true });
   const hoy = new Date().toISOString().slice(0, 10);
 
@@ -135,7 +138,7 @@ function escribir(rel, contenido) {
   // navegador. Sin esto, 7 idiomas × 7.500 fichas no caben en los 20.000 archivos de Cloudflare Pages.
   // Las que enlaza una guía sí tienen página en todos los idiomas, para que la guía no lleve a una dirección que responde 404.
   const enGuias = new Set(JSON.stringify(ctx.window.GUIAS).match(/(?<=@p\/)[a-z0-9-]+/g));
-  const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remoto);
+  const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remotos[idioma]);
     return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" || !r.startsWith("p/") || enGuias.has(r.split("/")[1]) || M.conContenido(M.datos.porId[r.split("/")[1]])) }; });
   const N = webs[0].N, rutas = webs[0].rutas, tiene = webs.map((w) => [w.idioma, new Set(w.rutas)]), hayEn = (r) => tiene.filter((x) => x[1].has(r)).map((x) => x[0]);
   const indices = { "guias/": hayEn("guias/"), "normas/": hayEn("normas/"), "donde-jugar/": hayEn("donde-jugar/") }, enSitemap = [];
@@ -203,7 +206,7 @@ function escribir(rel, contenido) {
   if (process.argv.includes("--vista")) {
     const CFGh = Object.assign({}, CFG, { modoHash: true });
     const Nh = ctx.window.CatalogoNucleo.crear(CFGh, ctx.window.CATALOGO_BASE);
-    Nh.construir(remoto);
+    Nh.construir(remotos.es);
     fs.writeFileSync(path.join(DIR, "vista-previa.html"), documento(Nh, Nh.pagina(""), { enLinea: true, ruta: "" }).replace('data-prerender="1"', ""));
     console.log("Vista previa: vista-previa.html");
   }
