@@ -817,9 +817,10 @@
     const filaGuia = (s) => `<a class="fila" href="${href("guias/" + s + "/")}">${icono("Otros accesorios")}<span class="fila-txt"><span class="t">${esc(GUIAS[s].h1)}</span><span class="s">${esc(GUIAS[s].corto)}</span></span><span class="chev">›</span></a>`;
     const listaGuias = (ss) => { const v = ss.filter((s) => GUIAS[s]); return v.length ? `<div class="lista guia">${v.map(filaGuia).join("")}</div>` : ""; };
     const G_LEGAL = "airsoft-legal-espana-tarjeta-de-armas", G_FPS = "calculadora-fps-julios-airsoft", G_BOLAS = "que-peso-de-bolas-airsoft-usar", G_BAT = "bateria-airsoft-7-4-o-11-1-mosfet", G_HOP = "como-regular-el-hop-up", G_EMPEZAR = "que-replica-de-airsoft-comprar-para-empezar", G_GAFAS = "gafas-airsoft-antivaho", G_PRECIO = "mejores-replicas-airsoft-calidad-precio", G_SNIPER = "francotirador-airsoft-barato", G_AAP = "mejoras-aap-01";
-    const G_LIMPIAR = "limpiar-mantener-replica-airsoft", G_AVERIAS = "averias-replica-electrica-airsoft", G_GAS = "gas-airsoft-green-gas-co2-frio", G_HPA = "hpa-airsoft-que-es", G_MEJORAS = "primeras-mejoras-replica-electrica", G_DMR = "montar-dmr-airsoft", G_MIRA = "mira-para-airsoft", G_EQUIPO = "equipo-airsoft-chaleco-walkie", G_PRIMERA = "primera-partida-airsoft", G_LLEVAR = "transportar-replica-airsoft", G_DUELE = "duele-el-airsoft", G_PRECISION = "mejorar-precision-airsoft";
+    const G_LIMPIAR = "limpiar-mantener-replica-airsoft", G_AVERIAS = "averias-replica-electrica-airsoft", G_GAS = "gas-airsoft-green-gas-co2-frio", G_HPA = "hpa-airsoft-que-es", G_MEJORAS = "primeras-mejoras-replica-electrica", G_DMR = "montar-dmr-airsoft", G_MIRA = "mira-para-airsoft", G_EQUIPO = "equipo-airsoft-chaleco-walkie", G_PRIMERA = "primera-partida-airsoft", G_LLEVAR = "transportar-replica-airsoft", G_DUELE = "duele-el-airsoft", G_PRECISION = "mejorar-precision-airsoft", G_METAL = "full-metal-airsoft", G_GLOCK = "que-glock-airsoft-comprar", G_M4 = "que-m4-airsoft-comprar", G_PAINT = "airsoft-o-paintball", G_CUESTA = "cuanto-cuesta-jugar-airsoft";
     const TEMAS_GUIA = [
-      [L("Empezar y jugar", "Getting started and playing"), [G_PRIMERA, G_DUELE, G_EMPEZAR, G_PRECIO, "modos-de-juego-airsoft", "consejos-cqb-airsoft", "comprar-replica-airsoft-segunda-mano", "glosario-airsoft"]],
+      [L("Empezar y jugar", "Getting started and playing"), [G_PRIMERA, G_CUESTA, G_DUELE, G_PAINT, "modos-de-juego-airsoft", "consejos-cqb-airsoft", "glosario-airsoft"]],
+      [L("Qué réplica comprar", "Which gun to buy"), [G_EMPEZAR, G_PRECIO, G_M4, G_GLOCK, G_METAL, "comprar-replica-airsoft-segunda-mano"]],
       [L("Ley y transporte", "Law and transport"), [G_LEGAL, G_LLEVAR]],
       [L("Usar y cuidar tu réplica", "Using and looking after your gun"), [G_HOP, G_BOLAS, G_FPS, G_BAT, G_GAS, G_LIMPIAR, G_AVERIAS]],
       [L("Mejoras y montajes", "Upgrades and builds"), [G_MEJORAS, G_PRECISION, G_DMR, G_SNIPER, G_AAP, G_HPA]],
@@ -827,7 +828,7 @@
     function guiasDe(cat, sis, id) {
       const g = (grupoDe(cat) || [])[0], c = slug(cat);
       if (/aap-?01/.test(id)) return g === "replicas" ? [G_AAP, G_HOP, G_BOLAS, G_LEGAL] : [G_AAP];
-      if (g === "replicas") return [...(/^dmr/.test(c) ? [G_SNIPER, G_DMR] : c === "pistolas" ? [G_AAP] : [G_PRECIO]), G_EMPEZAR, ...(sis === "AEG" ? [G_BAT, G_MEJORAS, G_AVERIAS] : /^GBB|CO2|gas/i.test(sis || "") ? [G_GAS] : sis === "HPA" ? [G_HPA] : []), G_HOP, G_BOLAS, G_LIMPIAR, G_LEGAL];
+      if (g === "replicas") return [...(/^dmr/.test(c) ? [G_SNIPER, G_DMR] : c === "pistolas" ? [G_GLOCK, G_AAP] : /^fusiles/.test(c) ? [G_M4, G_PRECIO] : [G_PRECIO]), G_EMPEZAR, ...(sis === "AEG" ? [G_BAT, G_MEJORAS, G_AVERIAS] : /^GBB|CO2|gas/i.test(sis || "") ? [G_GAS] : sis === "HPA" ? [G_HPA] : []), G_HOP, G_BOLAS, G_LIMPIAR, G_LEGAL];
       if (/^bater/.test(c) || c === "piezas-internas") return [G_BAT, G_MEJORAS, G_AVERIAS];
       if (/^hop-up/.test(c)) return [G_PRECISION, G_HOP, G_BOLAS, G_MEJORAS];
       if (/^bolas/.test(c)) return [G_BOLAS, G_FPS, G_GAS];
