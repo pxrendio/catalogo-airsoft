@@ -21,7 +21,7 @@ const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
 const IDIOMAS = fs.readdirSync(path.join(DIR, "datos/idiomas")).filter((f) => f.endsWith(".js") && f !== "lista.js").sort((a, b) => a.includes("-") - b.includes("-")).map((f) => "datos/idiomas/" + f);
-for (const f of ["config.js", "datos/idiomas/lista.js", ...IDIOMAS, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", "datos/idiomas/lista.js", ...IDIOMAS, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/traducciones.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 // Compatibilidades de internet: cada una con 2 webs distintas como mínimo, o no se publica
 for (const [id, c] of Object.entries(ctx.window.COMPATIBLES_WEB)) for (const [pieza, urls] of c.si)
   if (new Set(urls.map((u) => new URL(u).hostname)).size < 2) throw new Error(`compatibles-web.js: ${id} / ${pieza} necesita 2 webs distintas`);
@@ -47,7 +47,7 @@ function documento(N, pag, opciones) {
   const o = opciones || {};
   const canon = N.absoluta(pag.ruta);
   const idi = (f) => (IDIOMAS.includes(f) ? [f] : []); // solo los textos del idioma de la página
-  const ARCH = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/compatibles-web.js", ...(o.enLinea ? ["datos/airsoftzone.js"] : []), "nucleo.js", "app.js", "idiomas.js"]; // airsoftzone.js (1,6 MB) lo pide app.js solo si hace falta
+  const ARCH = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/traducciones.js", "datos/compatibles-web.js", ...(o.enLinea ? ["datos/airsoftzone.js"] : []), "nucleo.js", "app.js", "idiomas.js"]; // airsoftzone.js (1,6 MB) lo pide app.js solo si hace falta
   if (/^(guias|normas|donde-jugar)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/guias.js", "datos/guias-mas.js", ...idi(`datos/idiomas/guias-${N.IDI}.js`)); // solo donde hace falta: en el resto los enlaces ya van en el HTML
   if (/^(normas|donde-jugar)\//.test(pag.ruta)) ARCH.splice(ARCH.indexOf("datos/catalogo.js"), 0, "datos/normas.js", ...(N.hayCampos ? ["datos/campos.js"] : []), ...idi(`datos/idiomas/normas-${N.IDI}.js`), ...idi(`datos/idiomas/campos-${N.IDI}.js`));
   const LIGERO = ["config.js", "datos/idiomas/lista.js", ...idi(`datos/idiomas/${N.IDI}.js`), "idiomas.js"];
@@ -162,7 +162,7 @@ function escribir(rel, contenido) {
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
   for (const w of webs) escribir((w.idioma === "es" ? "" : w.idioma + "/") + "404.html", documento(w.N, { ruta: "", titulo: w.N.L("Página no encontrada", "Page not found") + " · " + CFG.nombreWeb, html: "", indexar: false }, { ruta: "auto", hay: LISTA.map((x) => x[0]) }));
-  for (const f of ["estilos.css", "tema.js", "idiomas.js", "datos/idiomas/lista.js", ...IDIOMAS, "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js", "tiro.js", "tiro-plan.js"]) escribir(f, leer(f));
+  for (const f of ["estilos.css", "tema.js", "idiomas.js", "datos/idiomas/lista.js", ...IDIOMAS, "config.js", "nucleo.js", "app.js", "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/traducciones.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/airsoftzone.js", "configurador.js", "configurador-aspecto.js", "tiro.js", "tiro-plan.js"]) escribir(f, leer(f));
   fs.cpSync(path.join(DIR, "vendor"), path.join(SALIDA, "vendor"), { recursive: true }); fs.cpSync(path.join(DIR, "modelos"), path.join(SALIDA, "modelos"), { recursive: true }); // three.js para el configurador 3D
   fs.cpSync(path.join(DIR, "estatico"), SALIDA, { recursive: true }); // favicon, icono y og.png (imagen al compartir)
   if (fs.existsSync(path.join(DIR, "img"))) fs.cpSync(path.join(DIR, "img"), path.join(SALIDA, "img"), { recursive: true }); // fotos (p. ej. la del soldado)
