@@ -984,6 +984,7 @@
       ["piezas-p320-m17", "P320 / M17", (p) => p.categoria === "Pistolas" && /p320|proforce-m1[78]/.test(p.id)],
       ["piezas-m4-electrico", L("M4 eléctricos", "Electric M4s"), (p) => esReplica(p) && p.plataformas.includes("m4-aeg"), "m4-aeg"],
       ["piezas-m4-mws", "TOKYO MARUI MWS", (p) => esReplica(p) && /mws/.test(p.id), "m4-gbbr"],
+      ["piezas-systema-ptw", "SYSTEMA PTW", (p) => esReplica(p) && /ptw/.test(p.id)],
       ["piezas-hk416-m4-vfc", "HK416 / M4 VFC GBBR", (p) => esReplica(p) && p.sistema !== "AEG" && /vfc-(hk-?416|m4)/.test(p.id), "m4-gbbr"],
       ["piezas-next-gen", "TOKYO MARUI Next Gen", (p) => esReplica(p) && /tokyo-marui.*next-gen/.test(p.id)],
       ["piezas-ak", "AK", (p) => esReplica(p) && /(^|-)ak(m|ms|s)?(-|\d|$)|rpk/.test(p.id) && !/a-k-/.test(p.id), "ak-aeg"],
@@ -1015,7 +1016,7 @@
     const listaTemas = (ts) => `<div class="lista guia">${ts.map((t) => `<a class="fila" href="${href("compatibilidades/" + t[0] + "/")}">${icono(t[0].startsWith("cargadores-") ? "Cargadores" : t[4] || "Piezas internas")}<span class="fila-txt"><span class="t">${esc(nombreTema(t))}</span></span><span class="chev">›</span></a>`).join("")}</div>`;
     const temasDe = (p) => COMPAT_TEMAS.filter((t) => (p.temas || []).includes(t[0]) || t[2](p)).slice(0, 6);
     const temasDeCat = (c) => (c === "Cargadores" ? COMPAT_TEMAS.filter((t) => t[0].startsWith("cargadores-")) : COMPAT_TEMAS.filter((t) => t[4] === c));
-    const NOMBRES_WEB = { "www.redwolfairsoft.com": "RedWolf", "www.powair6.com": "Powair6", "www.patrolbase.co.uk": "Patrol Base", "www.airsoftzone.com": "AirsoftZone", "www.evike.com": "Evike" };
+    const NOMBRES_WEB = { "www.redwolfairsoft.com": "RedWolf", "www.powair6.com": "Powair6", "www.patrolbase.co.uk": "Patrol Base", "www.airsoftzone.com": "AirsoftZone", "www.evike.com": "Evike", "www.sixmm.com": "SixMM", "gunfire.com": "Gunfire", "www.taiwangun.com": "Taiwangun", "www.bb-shop.be": "BB-Shop", "www.airsoft-guns.eu": "Airsoft-Guns" };
     const enIdioma = (x) => (Array.isArray(x) ? x[IDIX] : x || "");
     const rellena = (t, o) => Object.entries(o).reduce((a, [k, v]) => a.replace("{" + k + "}", () => v), enIdioma(t));
     const mayus = (x) => x.replace(/^./, (y) => y.toUpperCase());
