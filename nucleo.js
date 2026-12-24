@@ -975,6 +975,8 @@
       ["cargadores-sr25-ar10", "SR25 · AR-10", (p) => esReplica(p) && /sr-?25|ar-?308|ar-?10(-|$)|m110/.test(p.id), "sr25-gg"],
       ["cargadores-arp9-9mm", "ARP9", (p) => esReplica(p) && /arp-?9|pcc-?45|px-?9|mxc-?9/.test(p.id)],
       ["cargadores-kriss-vector", "KRISS Vector", (p) => esReplica(p) && /kriss-vector/.test(p.id)],
+      ["cargadores-pistolas-gas", L("otras pistolas de gas", "other gas pistols"), (p) => p.categoria === "Pistolas" && !/AEP|Muelle/.test(p.sistema) && /p226|-usp|p8a1|hk45|p320|proforce-m1[78]|mk23|shadow-2|px4|desert-eagle|maxim-9|v10/.test(p.id)],
+      ["cargadores-gbbr", L("fusiles y subfusiles de gas", "gas rifles and SMGs"), (p) => esReplica(p) && p.sistema === "GBB" && p.categoria !== "Pistolas" && /ak|mp5|mp7|mp9|ump|scar|aug|m249|saiga|vector|svd|g3/.test(p.id)],
       ["piezas-vsr-10", L("Piezas de VSR-10 y sus clones", "VSR-10 and clone parts"), (p) => esReplica(p) && (p.plataformas.includes("vsr10") || /vsr-?10|bar-10|cm701/.test(p.id)), "vsr10"],
       // Listas largas (datos/compat-listas.js): «Piezas compatibles con…»
       ["piezas-aap-01", "AAP-01", (p) => p.categoria === "Pistolas" && /aap-?01/.test(p.id), "glock-tm"],
@@ -982,10 +984,26 @@
       ["piezas-glock", L("Glock de gas", "Gas Glocks"), (p) => p.categoria === "Pistolas" && /glock/.test(p.id), "glock-tm"],
       ["piezas-1911", "1911", (p) => p.categoria === "Pistolas" && /1911/.test(p.id), "1911-tm"],
       ["piezas-p320-m17", "P320 / M17", (p) => p.categoria === "Pistolas" && /p320|proforce-m1[78]/.test(p.id)],
+      ["piezas-p226", "SIG P226", (p) => p.categoria === "Pistolas" && /p-?226/.test(p.id)],
+      ["piezas-m9", "M9 / M92", (p) => p.categoria === "Pistolas" && /-m9(-|$)|m9a|m9ia|m92/.test(p.id) && !/steyr|double-eagle|aep/.test(p.id), "m9-tm"],
+      ["piezas-usp-hk45", "USP / HK45", (p) => p.categoria === "Pistolas" && /-usp|p8a1|hk45/.test(p.id)],
+      ["piezas-m-p9", "M&P9", (p) => p.categoria === "Pistolas" && /-m-p9/.test(p.id)],
+      ["piezas-mk23", "MK23 / SSX23", (p) => p.categoria === "Pistolas" && /mk23|ssx23/.test(p.id)],
+      ["piezas-cz-shadow-2", "CZ Shadow 2 / CZ 75", (p) => p.categoria === "Pistolas" && /shadow-2|cz-75|kp-09/.test(p.id)],
+      ["piezas-maxim-9", "KRYTAC Maxim 9", (p) => p.categoria === "Pistolas" && /maxim-9/.test(p.id)],
+      ["piezas-otras-pistolas-gas", "PPQ / PX4 / Desert Eagle", (p) => p.categoria === "Pistolas" && p.sistema !== "AEP" && /ppq|px4|desert-eagle/.test(p.id)],
       ["piezas-m4-electrico", L("M4 eléctricos", "Electric M4s"), (p) => esReplica(p) && p.plataformas.includes("m4-aeg"), "m4-aeg"],
       ["piezas-m4-mws", "TOKYO MARUI MWS", (p) => esReplica(p) && /mws/.test(p.id), "m4-gbbr"],
       ["piezas-systema-ptw", "SYSTEMA PTW", (p) => esReplica(p) && /ptw/.test(p.id)],
       ["piezas-hk416-m4-vfc", "HK416 / M4 VFC GBBR", (p) => esReplica(p) && p.sistema !== "AEG" && /vfc-(hk-?416|m4)/.test(p.id), "m4-gbbr"],
+      ["piezas-m4-ghk", "GHK M4 GBBR", (p) => esReplica(p) && /^ghk-(m4|416|g5)/.test(p.id), "m4-gbbr"],
+      ["piezas-m4-we", "WE M4 GBBR", (p) => esReplica(p) && /^we-(m4|416|kac|msk)/.test(p.id), "m4-gbbr"],
+      ["piezas-m4-kwa", "KWA / KSC / WA M4 GBBR", () => false, "m4-gbbr"],
+      ["piezas-ak-gas", "AK GBBR", (p) => esReplica(p) && p.sistema === "GBB" && /(^|-)ak(m|ms|s|x)?(-|\d|$)/.test(p.id)],
+      ["piezas-mp5-gas", "MP5 GBBR", (p) => esReplica(p) && p.sistema === "GBB" && /mp5/.test(p.id)],
+      ["piezas-mp9-gas", "KWA / KSC MP9", () => false],
+      ["piezas-scar-gas", "SCAR GBBR", (p) => esReplica(p) && p.sistema === "GBB" && /scar/.test(p.id)],
+      ["piezas-saiga-12k", "TOKYO MARUI Saiga 12K", (p) => /tokyo-marui-saiga-12k/.test(p.id)],
       ["piezas-next-gen", "TOKYO MARUI Next Gen", (p) => esReplica(p) && /tokyo-marui.*next-gen/.test(p.id)],
       ["piezas-ak", "AK", (p) => esReplica(p) && /(^|-)ak(m|ms|s)?(-|\d|$)|rpk/.test(p.id) && !/a-k-/.test(p.id), "ak-aeg"],
       ["piezas-mp5", "MP5", (p) => esReplica(p) && /mp5/.test(p.id), "mp5-aeg"],
@@ -1006,6 +1024,7 @@
       ["motor-largo-o-corto", L("Motor largo o corto", "Long or short motor"), (p) => p.sistema === "AEG" && esReplica(p) && p.plataformas.some((x) => x === "m4-aeg" || x === "ak-aeg" || x === "g36-aeg"), "gearbox-v3", "Piezas internas"],
       ["gomas-hop-up-y-canones", L("Gomas de hop-up y cañones", "Hop-up buckings and barrels"), (p) => p.categoria === "Hop-up y cañones internos", "hopup-aeg", "Hop-up y cañones internos"],
       ["rosca-silenciador-trazadora", L("Rosca para silenciador o trazadora", "Suppressor and tracer threads"), (p) => (esReplica(p) && p.plataformas.includes("rosca-14ccw")) || p.categoria === "Bocachas, silenciadores y trazadoras", "rosca-14ccw", "Bocachas, silenciadores y trazadoras"],
+      ["gbb-airsoft", L("GBB: piezas y cargadores", "GBB: parts and magazines"), (p) => esReplica(p) && p.sistema === "GBB"],
       ["fundas-glock-aap-01", L("Fundas para AAP-01 y Glock", "AAP-01 and Glock holsters"), (p) => p.categoria === "Pistolas" && /glock|aap-?01/.test(p.id), "", "Pistoleras"]];
     const COMPAT = raiz.COMPAT_PAGINAS, IDIX = ["es", "en", "fr", "de", "it", "pt", "pl"].indexOf(IDI);
     const temaCompat = (s) => COMPAT_TEMAS.find((t) => t[0] === s);
@@ -1072,7 +1091,7 @@
       const h1 = g.h1 ? tx(g.h1) : mayus(pon(T.h1, { n })), titulo = g.titulo ? tx(g.titulo) : mayus(pon(T.titulo, { n })), desc = g.desc ? tx(g.desc) : pon(T.desc, { n });
       const faq = [...(g.dudas || []).map(([a, b, si, us]) => [pon(T.duda, { a, b }), pon(si ? T.si : T.no, { w: webs(us) })]), ...(g.faq || []).map(([q, a]) => [tx(q), tx(a)])];
       const ruta = "compatibilidades/" + s + "/", mig = [[L("Compatibilidades", "Compatibility"), "compatibilidades/"], [nombreTema(tema), null]];
-      const esCargador = s.startsWith("cargadores-"), hayNo = g.filas.some((f) => tx(f[2]));
+      const esCargador = s.startsWith("cargadores-") || s === "gbb-airsoft", hayNo = g.filas.some((f) => tx(f[2]));
       const cab = [esCargador ? L("Cargador", "Magazine") : L("Pieza", "Part"), L("Vale en", "Fits"), ...(hayNo ? [L("No vale en", "Doesn't fit")] : []), L("Lo dicen", "Listed by")];
       const tabla = `<div class="tabla-guia tabla-compat"><table><thead><tr>${cab.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${g.filas.map(([q, v, no, us]) => `<tr><th scope="row">${esc(tx(q))}</th><td>${esc(tx(v))}</td>${hayNo ? `<td>${esc(tx(no)) || "–"}</td>` : ""}<td class="s">${fuentes(us)}</td></tr>`).join("")}</tbody></table></div>`;
       const citas = [...new Set([...g.filas.flatMap((f) => f[3]), ...(g.extra || [])].map(url))];
@@ -1080,6 +1099,7 @@
         jsonld: [organizacion(), migasLd(mig, ruta), ...articuloLd(ruta, h1, desc, tx(g.resp), COMPAT.fecha, citas, faq)],
         html: `${migas(mig)}<article class="guia-texto"><header class="titular"><h1>${esc(h1)}</h1></header><p class="lead">${esc(tx(g.resp))}</p>
           ${seccion(L("Tabla de compatibilidad", "Compatibility chart"), tabla + `<p class="nota">${L("Lo que vale lo confirman al menos dos webs distintas. Lo que no vale, a veces solo lo avisa una. No lo hemos probado todo nosotros: mira tu versión antes de comprar.", "Whatever fits is confirmed by at least two different sites. Some of the things that don't fit are only flagged by one. We haven't tested everything ourselves: check your version before buying.")}</p>`)}
+          ${(g.temas || []).map(([t, ss]) => seccion(tx(t), listaTemas(ss.map(temaCompat)))).join("")}
           ${grupos.length ? seccion(L("Lista por tipo de pieza", "List by part type"), listaPorTipo(grupos) + notaCompat()) : ""}
           ${seccion(L("Preguntas frecuentes", "FAQ"), faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join(""))}
           <p class="s">${L("Por", "By")} ${esc(CANAL)}. ${L("Actualizado el", "Updated on")} <time datetime="${COMPAT.fecha}">${fechaLarga(COMPAT.fecha)}</time>.${(g.extra || []).length ? ` ${L("Más fuentes", "More sources")}: ${fuentes(g.extra)}.` : ""}</p></article>
@@ -1088,7 +1108,7 @@
     }
     function pagCompats() {
       if (!COMPAT) return null;
-      const ruta = "compatibilidades/", mig = [[L("Compatibilidades", "Compatibility"), null]], cargadores = COMPAT_TEMAS.filter((t) => t[0].startsWith("cargadores-")), listas = COMPAT_TEMAS.filter((t) => t[0].startsWith("piezas-")), piezas = COMPAT_TEMAS.filter((t) => !cargadores.includes(t) && !listas.includes(t));
+      const ruta = "compatibilidades/", mig = [[L("Compatibilidades", "Compatibility"), null]], cargadores = COMPAT_TEMAS.filter((t) => t[0].startsWith("cargadores-")), listas = COMPAT_TEMAS.filter((t) => t[0].startsWith("piezas-") || t[0] === "gbb-airsoft").sort((a, b) => (b[0] === "gbb-airsoft") - (a[0] === "gbb-airsoft")), piezas = COMPAT_TEMAS.filter((t) => !cargadores.includes(t) && !listas.includes(t));
       const reps = ordenados().filter((p) => esReplica(p) && p.conf.length).sort((a, b) => b.conf.length - a.conf.length).slice(0, 24);
       const plats = Object.keys(PLAT).filter((k) => k !== "jugador" && k !== "cabeza" && D.productos.some((p) => p.plataformas.includes(k)));
       return { ruta, indexar: true, titulo: L("Compatibilidades de airsoft: cargadores y piezas", "Airsoft compatibility: magazines and parts"),
