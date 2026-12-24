@@ -150,8 +150,8 @@ window.COMPATIBLES_WEB = {
 };
 
 // Piezas sueltas contrastadas entre AirsoftZone y otra tienda (la segunda también nombra esa réplica). Webs abreviadas: a: AirsoftZone · r: RedWolf · p: Powair6 · b: Patrol Base
-// Webs abreviadas: r: RedWolf · p: Powair6 · b: Patrol Base · a: AirsoftZone · e: Evike → [antes, después]
-window.COMPAT_WEBS = { r: ["https://www.redwolfairsoft.com/", ".html"], p: ["https://www.powair6.com/fr/", ".html"], b: ["https://www.patrolbase.co.uk/", ""], a: ["https://www.airsoftzone.com/en/p/", "/"], e: ["https://www.evike.com/products/", "/"] };
+// Webs abreviadas: r: RedWolf · p: Powair6 · b: Patrol Base · a: AirsoftZone · e: Evike · s: SixMM · g: Gunfire · t: Taiwangun · k: BB-Shop · u: Airsoft-Guns → [antes, después]
+window.COMPAT_WEBS = { r: ["https://www.redwolfairsoft.com/", ".html"], p: ["https://www.powair6.com/fr/", ".html"], b: ["https://www.patrolbase.co.uk/", ""], a: ["https://www.airsoftzone.com/en/p/", "/"], e: ["https://www.evike.com/products/", "/"], s: ["https://www.sixmm.com/products/", ""], g: ["https://gunfire.com/en/products/", ".html"], t: ["https://www.taiwangun.com/", ""], k: ["https://www.bb-shop.be/en/", ".html"], u: ["https://www.airsoft-guns.eu/p/", ""] };
 window.COMPATIBLES_PIEZAS = {
   "tokyo-marui-vsr-10-pro-sniper": {
     "action-army-hop-up-rubber-vsr-10-and-hi-capa": ["a:hop-up-rubber-vsr-10-and-hi-capa-101973", "r:accessories-gbb-hop-ups-related-parts-action-army-hop-up-bucking-for-tokyo-marui-vsr-10-hi-capa-gbb"],
@@ -558,7 +558,7 @@ window.COMPATIBLES_FICHAS = {
   "laylax-l-a-s-kriss-vector-strike-knuckle-guard-advanced-grip": [["krytac-kriss-vector"], ["piezas-kriss-vector"], ["a:l.a.s.-kriss-vector-strike-knuckle-guard-advanced-grip-109288", "p:poignee-avant/10159-laylax-kit-las-advanced-grip-knuckle-guard-pour-kriss-vector"]],
   "action-army-aap01-thumb-stopper": [["action-army-aap-01-assassin"], ["piezas-aap-01"], ["a:aap01-thumb-stopper-110421", "p:externe-gbb/13194-aac-thumb-stopper-pour-aap-01-noir"]],
   "action-army-aap01-cnc-charging-handle-type-1": [["action-army-aap-01-assassin"], ["piezas-aap-01"], ["a:aap01-cnc-charging-handle-type-1-110422", "p:externe-gbb/13199-aac-charging-handle-type-1-pour-aap-01-rouge", "r:action-army-aap-01-cnc-charging-handle-type-1-red", "p:externe-gbb/13197-aac-charging-handle-type-1-pour-aap-01-noir"]],
-  "action-army-aap01-cnc-charging-ring": [["action-army-aap-01-assassin"], ["piezas-aap-01"], ["a:aap01-cnc-charging-ring-110423", "p:externe-gbb/13362-aac-charging-ring-noir-pour-aap-01"]],
+  "action-army-aap01-cnc-charging-ring": [["action-army-aap-01-assassin"], ["piezas-aap-01"], ["a:aap01-cnc-charging-ring-110423", "p:externe-gbb/13362-aac-charging-ring-noir-pour-aap-01", "r:action-army-cnc-charging-ring-for-aap01-black", "k:action-army-aap01-cnc-charging-ring-red"]],
   "action-army-6-03-barrel-500mm-for-marui-vsr-10": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:6.03-barrel-500mm-for-marui-vsr-10-108296", "p:canon-interne-sniper/8460-action-army-aac-canon-de-precision-603-pour-vsr-10-500mm"]],
   "amomax-paddle-holster-fur-we-kjw-tm-hi-capa": [["tokyo-marui-hi-capa-5-1", "tokyo-marui-hi-capa-4-3"], ["piezas-hi-capa"], ["a:paddle-holster-fuer-we-kjw-tm-hi-capa-109302", "p:holster/8503-amomax-holster-gen2-pour-hi-capa"]],
   "action-army-6-03-barrel-550mm-for-marui-vsr-10": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:6.03-barrel-550mm-for-marui-vsr-10-108298", "p:canon-interne-sniper/8461-action-army-aac-canon-de-precision-603-pour-vsr-10-550mm"]],
@@ -790,7 +790,7 @@ window.COMPATIBLES_FICHAS = {
   "maxx-model-cnc-aluminum-enhanced-bolt-catch-for-mtw-style-b": [["wolverine-airsoft-mtw-billet-tactical-14-5"], ["piezas-mtw-9"], ["a:cnc-aluminum-enhanced-bolt-catch-for-mtw-style-b-129831", "p:bolt-catch-gbbr/32394-maxx-model-bolt-catch-cnc-style-b-pour-mtw-noir"]],
   "maxx-model-cnc-aluminum-enhanced-bolt-catch-for-mtw-style-a": [["wolverine-airsoft-mtw-billet-tactical-14-5"], ["piezas-mtw-9"], ["a:cnc-aluminum-enhanced-bolt-catch-for-mtw-style-a-129832", "p:bolt-catch-gbbr/32397-maxx-model-bolt-catch-cnc-style-a-pour-mtw-noir"]],
   "imi-defense-rd3-level-3-red-dot-sight-holster-for-glock": [["umarex-vfc-glock-17-gen-5", "tokyo-marui-glock-17-gen-4"], ["piezas-glock"], ["a:rd3-level-3-red-dot-sight-holster-for-glock-126398", "p:holster-de-cuisse/99859-imi-defense-holster-rd3-niveau-3-pour-glock-avec-viseur-red-dot"]],
-  "maxx-model-cnc-aluminum-advanced-feed-tube-v3-for-mtw-m4": [["wolverine-airsoft-mtw-billet-tactical-14-5"], ["piezas-gearbox-v3", "piezas-mtw-9"], ["a:cnc-aluminum-advanced-feed-tube-v3-for-mtw-m4-129817", "p:hop-up-mtw/71178-maxx-model-advanced-feed-tube-v3-pour-mtw-m4"]],
+  "maxx-model-cnc-aluminum-advanced-feed-tube-v3-for-mtw-m4": [["wolverine-airsoft-mtw-billet-tactical-14-5"], ["piezas-mtw-9"], ["a:cnc-aluminum-advanced-feed-tube-v3-for-mtw-m4-129817", "p:hop-up-mtw/71178-maxx-model-advanced-feed-tube-v3-pour-mtw-m4"]],
   "maxx-model-cnc-aluminum-advanced-speed-trigger-for-mtw-style-d": [["wolverine-airsoft-mtw-billet-tactical-14-5"], ["piezas-mtw-9"], ["a:cnc-aluminum-advanced-speed-trigger-for-mtw-style-d-129833", "p:detente-mtw/30522-maxx-model-detente-cnc-advanced-speed-style-d-noir-pour-mtw"]],
   "maxx-model-cnc-aluminum-advanced-speed-trigger-for-mtw-style-b": [["wolverine-airsoft-mtw-billet-tactical-14-5"], ["piezas-mtw-9"], ["a:cnc-aluminum-advanced-speed-trigger-for-mtw-style-b-129835", "p:detente-mtw/30514-maxx-model-detente-cnc-advanced-speed-style-b-noir-pour-mtw", "p:detente-mtw/30517-maxx-model-detente-cnc-advanced-speed-style-b-gold-pour-mtw"]],
   "maxx-model-cnc-aluminum-advanced-magazine-release-for-mtw": [["wolverine-airsoft-mtw-billet-tactical-14-5"], ["piezas-mtw-9"], ["a:cnc-aluminum-advanced-magazine-release-for-mtw-129836", "p:mag-release-mtw/67510-maxx-model-magazine-catch-advanced-cnc-style-a-pour-mtw-m4-noir"]],
@@ -803,7 +803,7 @@ window.COMPATIBLES_FICHAS = {
   "maple-leaf-6-02-barrel-for-vsr-10-430mm": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:6.02-barrel-for-vsr-10-430mm-107364", "p:canon-interne-sniper/14762-maple-leaf-canon-interne-602-pour-vsr-430mm"]],
   "tokyo-marui-vsr-10-barrel-and-chamber-set-430mm": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-barrel-and-chamber-set-430mm-104046", "p:bloc-hop-up-snipers/12334-tokyo-marui-canon-interne-430mm-avec-bloc-hop-up-pour-vsr-10"]],
   "action-army-vsr-10-g-spec-inner-barrel-spacer-set": [["tokyo-marui-vsr-10-g-spec"], ["piezas-vsr-10"], ["a:vsr-10-g-spec-inner-barrel-spacer-set-106118", "p:barrel-spacer-sniper/7613-action-army-barrel-spacer-pour-vsr10-g-spec", "r:action-army-inner-barrel-spacer-set-for-tokyo-marui-vsr-10-g-spec"]],
-  "action-army-aap01-cnc-magwell": [["action-army-aap-01-assassin"], ["piezas-aap-01"], ["a:aap01-cnc-magwell-110425", "r:action-army-cnc-magwell-for-aap01-black"]],
+  "action-army-aap01-cnc-magwell": [["action-army-aap-01-assassin"], ["piezas-aap-01"], ["a:aap01-cnc-magwell-110425", "r:action-army-cnc-magwell-for-aap01-black", "r:action-army-cnc-magwell-for-aap01-red", "k:action-army-aap01-cnc-magwell-red"]],
   "action-army-vsr-10-steel-bolt-cap": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-steel-bolt-cap-107158", "r:action-army-bolt-cap-for-tokyo-marui-vsr-10-black"]],
   "action-army-vsr-10-steel-bolt-handle-type-a": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-steel-bolt-handle-type-a-106992", "r:accessories-rifle-parts-action-army-steel-bolt-handle-type-a-for-tokyo-marui-vsr-10"]],
   "tokyo-marui-silencer-adapter-vsr-10-g-spec-and-l96-aws": [["tokyo-marui-vsr-10-g-spec"], ["piezas-vsr-10"], ["a:silencer-adapter-vsr-10-g-spec-and-l96-aws-102771", "p:adaptateur/9637-tokyo-marui-adaptateur-silencieux-pour-vsr-10-g-spec-l96-aws"]],
@@ -854,7 +854,46 @@ window.COMPATIBLES_FICHAS = {
   "blackhawk-t-series-l2d-duty-holster-for-glock-g17-19-22-23-34-35-left-side": [["umarex-vfc-glock-17-gen-5", "tokyo-marui-glock-17-gen-4"], ["piezas-glock"], ["a:t-series-l2d-duty-holster-for-glock-g17-19-22-23-34-35-left-side-125285", "p:holster/73869-blackhawk-holster-t-series-l2d-pour-glock-17-19-22-23-34-35-gaucher"]],
   "tokyo-marui-silencer-adapter-vsr-10": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:silencer-adapter-vsr-10-101155", "p:adaptateur/6452-tokyo-marui-adaptateur-silencieux-pour-vsr-10-ccw-14mm"]],
   "ares-super-high-torque-slim-motor-amoeba-slim-pistol-grip": [[], ["piezas-m4-electrico"], ["a:super-high-torque-slim-motor-amoeba-slim-pistol-grip-107696", "r:accessories-aeg-motors-ares-m4-slim-pistol-grip-high-torque-slim-aeg-motor"]],
-  "madbull-daniel-defense-16-m4-carbine-length-steel-outer-barrel": [[], ["piezas-m4-electrico"], ["a:daniel-defense-16-m4-carbine-length-steel-outer-barrel-124284", "r:accessories-outer-barrels-aeg-madbull-daniel-defense-licensed-16-inch-m4-outer-barrel"]]
+  "madbull-daniel-defense-16-m4-carbine-length-steel-outer-barrel": [[], ["piezas-m4-electrico"], ["a:daniel-defense-16-m4-carbine-length-steel-outer-barrel-124284", "r:accessories-outer-barrels-aeg-madbull-daniel-defense-licensed-16-inch-m4-outer-barrel"]],
+  "ares-m4-butt-stock-sling-swivel": [[], ["piezas-m4-electrico"], ["a:m4-butt-stock-sling-swivel-101960", "s:ares-stock-sling-swivel-for-m4-aeg-series"]],
+  "prometheus-6-03-eg-mws-barrel-370mm": [["tokyo-marui-m4a1-mws-gbbr"], ["piezas-m4-mws"], ["a:6.03-eg-mws-barrel-370mm-129004", "s:prometheus-eg-power-6-00mm-barrel-for-tokyo-marui-m4a1-mws-gbb-370mm"]],
+  "prometheus-hard-piston-for-next-gen-v1": [["tokyo-marui-m4a1-next-gen-ngrs", "tokyo-marui-hk416d-next-gen"], ["piezas-next-gen"], ["a:hard-piston-for-next-gen-v1-107459", "k:laylax-prometheus-hard-piston-for-next-gen-v1"]],
+  "laylax-tm-hi-capa-custom-mag-catch-neo": [["tokyo-marui-hi-capa-5-1", "tokyo-marui-hi-capa-4-3"], ["piezas-hi-capa"], ["a:tm-hi-capa-custom-mag-catch-neo-112050", "k:nine-ball-custom-magazine-catch-neo-hi-capa-gold"]],
+  "krytac-kriss-vector-stock-sling-mount": [["krytac-kriss-vector"], ["piezas-kriss-vector"], ["a:kriss-vector-stock-sling-mount-107607", "k:krytac-kriss-vector-stock-sling-mount"]],
+  "krytac-kriss-vector-magazine-button": [["krytac-kriss-vector"], ["piezas-kriss-vector"], ["a:kriss-vector-magazine-button-107595", "k:krytac-kriss-vector-magazine-button"]],
+  "krytac-kriss-vector-magazine-release": [["krytac-kriss-vector"], ["piezas-kriss-vector"], ["a:kriss-vector-magazine-release-107594", "k:krytac-kriss-vector-magazine-release"]],
+  "maple-leaf-vsr-10-steel-hop-up-adjustment-lever-with-i-key": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-steel-hop-up-adjustment-lever-with-i-key-109922", "u:steel-hop-up-adjustment-lever-with-i-key-for-vsr-10-maple-leaf"]],
+  "maple-leaf-vsr-10-stainless-steel-cylinder": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-stainless-steel-cylinder-107423", "k:maple-leaf-vsr-10-cylinder", "t:inner-sniper-rifle-parts/vsr-stainless-steel-cylinder-maple-leaf", "u:vsr-10-stainless-steel-cylinder-maple-leaf"]],
+  "maple-leaf-vsr-10-upgrade-spring-m135": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-upgrade-spring-m135-109898", "k:maple-leaf-m135-upgrade-spring-marui-vsr", "t:inner-sniper-rifle-parts/vsr-upgrade-spring-m135-maple-leaf", "u:m135-spring-for-vsr-maple-leaf"]],
+  "maple-leaf-vsr-10-upgrade-spring-m165": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-upgrade-spring-m165-109900", "t:spring/vsr-upgrade-spring-m165-maple-leaf", "u:m165-spring-for-vsr-maple-leaf"]],
+  "guarder-ak-anti-heat-selector-plate": [[], ["piezas-ak"], ["a:ak-anti-heat-selector-plate-102905", "s:guarder-anti-heat-selector-plate-for-tokyo-marui-ak-aeg", "t:selector-plate/anti-heat-selector-plate-for-m4-series-guarder"]],
+  "guarder-ak-steel-trigger": [[], ["piezas-ak"], ["a:ak-steel-trigger-102879", "s:guarder-steel-trigger-for-tokyo-marui-ak-aeg-series"]],
+  "guarder-ak-enhanced-motor-mount": [[], ["piezas-ak"], ["a:ak-enhanced-motor-mount-102785", "s:guarder-ak-series-enhanced-motor-mount"]],
+  "guarder-cylinder-enhancement-set-g36c": [["jing-gong-jg-g36c"], [], ["a:cylinder-enhancement-set-g36c-102806", "s:guarder-cylinder-enhancement-set-for-tm-g36c"]],
+  "guarder-g36c-air-seal-nozzle": [["jing-gong-jg-g36c"], [], ["a:g36c-air-seal-nozzle-102822", "s:guarder-air-seal-airsoft-nozzle-for-tokyo-marui-g36c-aeg-series"]],
+  "guarder-g36c-bore-up-cylinder-set": [["jing-gong-jg-g36c"], [], ["a:g36c-bore-up-cylinder-set-102831", "s:guarder-bore-up-cylinder-set-for-tm-g36c"]],
+  "guarder-mp5-air-seal-nozzle": [[], ["piezas-mp5"], ["a:mp5-air-seal-nozzle-102817", "s:guarder-air-seal-airsoft-nozzle-for-tokyo-marui-mp5-aeg-series"]],
+  "guarder-p90-air-seal-nozzle": [["krytac-fn-p90", "jing-gong-jg-p90"], ["piezas-p90"], ["a:p90-air-seal-nozzle-102825", "s:guarder-air-seal-airsoft-nozzle-for-tokyo-marui-p90-aeg-series"]],
+  "guarder-m16-m4-air-seal-nozzle": [[], ["piezas-m4-electrico"], ["a:m16-m4-air-seal-nozzle-102824", "s:guarder-air-seal-airsoft-nozzle-for-tokyo-marui-m16-m4-aeg-series"]],
+  "guarder-m14-air-seal-nozzle": [["cyma-m14-ebr"], [], ["a:m14-air-seal-nozzle-102826", "s:guarder-air-seal-airsoft-nozzle-for-tokyo-marui-m14-aeg-series"]],
+  "5ku-pt-1-ak-folding-stock-for-e-l-ak": [[], ["piezas-ak"], ["a:pt-1-ak-folding-stock-for-e-l-ak-119268", "s:5ku-pt-1-side-folding-stock-for-e-l-ak-series"]],
+  "first-factory-kriss-vector-picatinny-stock-base": [["krytac-kriss-vector"], ["piezas-kriss-vector"], ["a:kriss-vector-picatinny-stock-base-123464", "r:laylax-kriss-vector-aeg-picatinny-rear-stock-base-black", "k:laylax-kriss-vector-m4-stock-base-krytac"]],
+  "krytac-kriss-vector-trigger-housing-assembly-new-version": [["krytac-kriss-vector"], ["piezas-kriss-vector"], ["a:kriss-vector-trigger-housing-assembly-new-version-111572", "k:krytac-kriss-vector-trigger-housing-assembly-new-v"]],
+  "tokyo-marui-magazine-m14-hicap-440rds": [["cyma-m14-ebr"], [], ["a:magazine-m14-hicap-440rds-101037", "r:magazines-tokyo-marui-aeg-hicap-tokyo-marui-440rd-magazine-for-m14", "g:440-bbs-steel-hi-cap-magazine-for-tm-m14-replicas-1152233216", "s:tokyo-marui-m-aeg-hi-cap-magazinerds", "u:magazine-m14-hi-cap-440rd-tokyo-marui"]],
+  "action-army-vsr-10-t10-twisted-outer-barrel-long": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-t10-twisted-outer-barrel-long-108584", "k:action-army-vsr-10-t10-twisted-outer-barrel-long-f"]],
+  "cyma-magazine-ak-waffle-hicap-550rds": [[], ["piezas-ak"], ["a:magazine-ak-waffle-hicap-550rds-127645", "s:cymaitem-no-c-42-550rd-waffle-magazine-for-ak47-seriesdark-earth"]],
+  "prometheus-hard-piston-for-next-gen-v2": [["tokyo-marui-m4a1-next-gen-ngrs", "tokyo-marui-hk416d-next-gen"], ["piezas-next-gen"], ["a:hard-piston-for-next-gen-v2-107963", "k:laylax-prometheus-hard-piston-for-new-v2-ngrs"]],
+  "cyma-magazine-ak-hicap-500rds": [[], ["piezas-ak"], ["a:magazine-ak-hicap-500rds-127643", "s:cyma-item-no-c47-hi-cap-aeg-magazine-500rdsfor-ak47"]],
+  "cyma-magazine-m4-hicap-450rds": [[], ["piezas-m4-electrico"], ["a:magazine-m4-hicap-450rds-101907", "s:cymam001-m4-metal-hi-cap-magazine-for-airsoft-aeg-450rds"]],
+  "maple-leaf-autobot-hop-up-rubber-50-for-vsr-10-gbb": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:autobot-hop-up-rubber-500-for-vsr-10-gbb-107398", "t:hopup-bucking-vsr-gbb/autobot-vsr-gbb-50-silicone-rubber-maple-leaf"]],
+  "5ku-ambi-charging-handle-for-m4-aeg": [[], ["piezas-m4-electrico"], ["a:ambi-charging-handle-for-m4-aeg-119130", "s:5ku-raptor-ambi-charging-handle-for-m4-aeg"]],
+  "guarder-mp5k-bore-up-cylinder-set": [[], ["piezas-mp5"], ["a:mp5k-bore-up-cylinder-set-102834", "s:guarder-bore-up-cylinder-for-marui-mp5k-pdw-series"]],
+  "first-factory-strike-hop-arm-for-mws": [["tokyo-marui-m4a1-mws-gbbr"], ["piezas-m4-mws"], ["a:strike-hop-arm-for-mws-128995", "k:first-factory-marui-mws-gbbr-strike-hop-arm-alumin"]],
+  "krytac-kriss-vector-spring-plate-guide-assembly": [["krytac-kriss-vector"], ["piezas-kriss-vector"], ["a:kriss-vector-spring-plate-guide-assembly-108447", "k:krytac-kriss-vector-spring-plate-and-guide-assembl"]],
+  "maple-leaf-vsr-10-stainless-steel-cylinder-set-m135": [["tokyo-marui-vsr-10-pro-sniper"], ["piezas-vsr-10"], ["a:vsr-10-stainless-steel-cylinder-set-m135-107419", "k:maple-leaf-vsr-10-upgrade-cylinder-set-m135-for-ze"]],
+  "gate-eon-high-speed-piston-head-v2": [[], ["piezas-gearbox-v2"], ["a:eon-high-speed-piston-head-v2-124131", "k:gate-high-speed-pom-piston-head-v2"]],
+  "retro-arms-v3-gearbox-screw-set": [[], ["piezas-gearbox-v3"], ["a:v3-gearbox-screw-set-109555", "g:retro-arms-spare-screw-set-for-v3-gearbox-1152240238"]],
+  "airtech-studios-buttstock-extension-for-g-g-arp9": [["g-g-arp-9", "g-g-arp-9-2-0"], ["piezas-arp9"], ["a:buttstock-extension-for-g-g-arp9-112052", "k:airtech-studios-buttstock-extension-for-gandg-arp9"]]
 };
 // Las que encajan en una réplica concreta se suman a COMPATIBLES_WEB; las páginas las usa nucleo.js
 (function () {
