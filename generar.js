@@ -21,7 +21,7 @@ const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
 const IDIOMAS = fs.readdirSync(path.join(DIR, "datos/idiomas")).filter((f) => f.endsWith(".js") && f !== "lista.js").sort((a, b) => a.includes("-") - b.includes("-")).map((f) => "datos/idiomas/" + f);
-for (const f of ["config.js", "datos/idiomas/lista.js", ...IDIOMAS, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/traducciones.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/compat-paginas.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", "datos/idiomas/lista.js", ...IDIOMAS, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/traducciones.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/compat-paginas.js", "datos/compat-listas.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 // Compatibilidades de internet: cada una con 2 webs distintas como mínimo, o no se publica
 for (const [id, c] of Object.entries(ctx.window.COMPATIBLES_WEB)) for (const [pieza, urls] of c.si)
   if (new Set(urls.map((u) => new URL(u).hostname)).size < 2) throw new Error(`compatibles-web.js: ${id} / ${pieza} necesita 2 webs distintas`);
@@ -143,16 +143,19 @@ function escribir(rel, contenido) {
   // Lo mismo con las marcas que solo tienen unas pocas fichas de tienda sin contenido (tampoco se indexan).
   // En español se quedan sin archivo solo las fichas vacías de estas categorías (sobre todo recambios sueltos, unas 2.800): también las
   // pinta la 404, siguen en listas y buscador, y vuelven a tener página en cuanto alguien les pone una review u opinión.
-  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas", "Hop-up y cañones internos", "Miras y ópticas", "Ropa y calzado"];
+  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas", "Hop-up y cañones internos", "Miras y ópticas", "Ropa y calzado", "Herramientas y mantenimiento", "Comunicaciones", "Mochilas, fundas y maletines", "Guantes y protecciones", "Bolas, gas y consumibles", "Baterías y cargadores de batería"];
   const sinPaginaEs = (M, r) => { if (!r.startsWith("p/")) return false; const p = M.datos.porId[r.split("/")[1]];
     return CATS_SIN_PAGINA.includes(p.categoria) && !enGuias.has(p.id) && !M.conContenido(p); };
-  // Piezas (no réplicas) de tienda cuyo único contenido es una compatibilidad de COMPATIBLES_PIEZAS: página en español e inglés; en el resto, la 404.
-  const PIEZAS = ctx.window.COMPATIBLES_PIEZAS, par = (a, b) => !!((PIEZAS[a] || {})[b] || (PIEZAS[b] || {})[a]);
+  // Piezas (no réplicas) de tienda cuyo único contenido es una compatibilidad de COMPATIBLES_PIEZAS o COMPATIBLES_FICHAS: página en español e inglés; en el resto, la 404.
+  const PIEZAS = ctx.window.COMPATIBLES_PIEZAS, FICHAS = ctx.window.COMPATIBLES_FICHAS, par = (a, b) => !!(FICHAS[a] || (PIEZAS[a] || {})[b] || (PIEZAS[b] || {})[a]);
   const soloPieza = (p) => p.az && !PIEZAS[p.id] && p.conf.length && p.conf.every((c) => par(p.id, c.id)) && !p.reviews.length && !p.opiniones.length && !p.web && !p.refs.length && !(p.guias || []).length && !(p.builds || []).length;
   // Cada dato de compatibilidad tiene que venir de al menos dos webs distintas
-  const CP = ctx.window.COMPAT_PAGINAS, dominio = (u) => new URL(/^https:/.test(u) ? u : CP.webs[u[0]][0]).hostname;
+  const CP = ctx.window.COMPAT_PAGINAS, CL = ctx.window.COMPAT_LISTAS, dominio = (u) => new URL(/^https:/.test(u) ? u : ctx.window.COMPAT_WEBS[u[0]][0]).hostname;
   for (const [s, g] of Object.entries(CP.paginas)) for (const [x, us] of [...g.filas.map((f) => [f[0], f[3]]), ...(g.dudas || []).map((d) => [d[0], d[3]])])
     if (new Set(us.map(dominio)).size < 2) throw new Error(`compat-paginas.js: «${Array.isArray(x) ? x[0] : x}» (${s}) tiene menos de 2 webs`);
+  for (const [q, tipo, paginas, us] of CL.piezas) { const f = us || (FICHAS[q.slice(1)] || [])[2] || [];
+    if (new Set(f.map(dominio)).size < 2) throw new Error(`compat-listas.js: «${q}» tiene menos de 2 webs`);
+    if (!CL.tipos[tipo] || paginas.some((s) => !CL.nombres[s] && !CP.paginas[s])) throw new Error(`compat-listas.js: «${q}» tiene un tipo o una página que no existe`); }
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remotos[idioma]);
     const conPagina = (r) => { const [tipo, id] = r.split("/");
       if (tipo === "p") return enGuias.has(id) || (M.conContenido(M.datos.porId[id]) && (idioma === "en" || !soloPieza(M.datos.porId[id])));
@@ -182,7 +185,7 @@ function escribir(rel, contenido) {
   const fechaDe = (r) => {
     if (/^guias\/./.test(r)) return ctx.window.GUIAS[r.split("/")[1]].fecha;
     if (r.startsWith("normas/")) { const n = Object.values(ctx.window.NORMAS).find((x) => "normas/" + x.slug + "/" === r); return (n && n.fecha) || ctx.window.NORMAS_FECHA; }
-    if (r.startsWith("compatibilidades/")) return ctx.window.COMPAT_PAGINAS.fecha;
+    if (r.startsWith("compatibilidades/")) return (ctx.window.COMPAT_LISTAS.nombres[r.split("/")[1]] ? ctx.window.COMPAT_LISTAS : ctx.window.COMPAT_PAGINAS).fecha;
     if (r.startsWith("donde-jugar/")) return ctx.window.CAMPOS_FECHA;
     if (!r.startsWith("p/")) return "";
     const p = N.datos.porId[r.split("/")[1]]; if (!p) return "";

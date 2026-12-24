@@ -3,7 +3,7 @@
 //  Textos en este orden: [español, inglés, francés, alemán, italiano, portugués, polaco]. Si es texto suelto, vale para todos.
 //  filas: [pieza, vale en, no vale en, [webs]] → toda fila necesita 2 webs distintas (generar.js se para si no).
 //  dudas: [cargador de, réplica, 1 sí / 0 no, [webs que lo dicen]] → se convierten en preguntas frecuentes.
-//  Webs abreviadas: r: RedWolf · p: Powair6 · b: Patrol Base · a: AirsoftZone · e: Evike.
+//  Webs abreviadas: r: RedWolf · p: Powair6 · b: Patrol Base · a: AirsoftZone · e: Evike (COMPAT_WEBS, en compatibles-web.js).
 //  El enlace desde cada ficha se decide en COMPAT_TEMAS (nucleo.js).
 // ===================================================================
 (function () {
@@ -12,7 +12,6 @@
   const OTRAS = ["Otras marcas", "Other brands", "Autres marques", "Andere Marken", "Altre marche", "Outras marcas", "Inne marki"];
   window.COMPAT_PAGINAS = {
     fecha: "2026-12-24",
-    webs: { r: ["https://www.redwolfairsoft.com/", ".html"], p: ["https://www.powair6.com/fr/", ".html"], b: ["https://www.patrolbase.co.uk/", ""], a: ["https://www.airsoftzone.com/en/p/", "/"], e: ["https://www.evike.com/products/", "/"] },
     textos: {
       h1: ["Cargadores compatibles con {n}", "{n} magazine compatibility", "Chargeurs compatibles {n}", "Kompatible Magazine für {n}", "Caricatori compatibili con {n}", "Carregadores compatíveis com {n}", "Magazynki kompatybilne z {n}"],
       titulo: ["Cargadores compatibles con {n}: cuáles valen", "{n} airsoft magazine compatibility chart", "Chargeurs airsoft compatibles {n} : lesquels vont", "Airsoft-Magazine für {n}: was passt und was nicht", "Caricatori softair compatibili con {n}: quali vanno", "Carregadores compatíveis com {n}: quais servem", "Magazynki ASG do {n}: co pasuje, a co nie"],

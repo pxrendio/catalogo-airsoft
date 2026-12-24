@@ -38,6 +38,8 @@
 
   function pintar(forzar) {
     const pag = N.pagina(rutaActual(), orden);
+    // Las fichas de tienda y las listas de piezas ya vienen pintadas, pero sus datos no se cargan aquí: se dejan como están
+    if (!pag && !forzar && document.body.dataset.prerender && !hayParams) { document.body.dataset.prerender = ""; activar(); return; }
     if (!pag) { main.innerHTML = `<div class="vacio"><h1>${L("No encontrado", "Not found")}</h1>${L("Esta página no existe (todavía).", "This page doesn't exist (yet).")}<br><br><a class="boton" href="${N.href("anadir/")}">${L("Añadir producto", "Add a product")}</a></div>`; return; }
     if (forzar || !document.body.dataset.prerender || hayParams) { main.innerHTML = pag.html; document.title = pag.titulo; }
     document.body.dataset.prerender = "";
