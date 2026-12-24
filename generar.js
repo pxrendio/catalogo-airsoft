@@ -141,9 +141,9 @@ function escribir(rel, contenido) {
   const enGuias = new Set(JSON.stringify(ctx.window.GUIAS).match(/(?<=@p\/)[a-z0-9-]+/g));
   enGuias.add("action-army-6-03-barrel-500mm-for-marui-vsr-10"); // la enlaza compatibilidades/gomas-hop-up-y-canones/
   // Lo mismo con las marcas que solo tienen unas pocas fichas de tienda sin contenido (tampoco se indexan).
-  // En español se quedan sin archivo solo las fichas vacías de estas categorías (sobre todo recambios sueltos, unas 2.800): también las
+  // En español se quedan sin archivo solo las fichas vacías de estas categorías (sobre todo recambios sueltos y accesorios, unas 4.700): también las
   // pinta la 404, siguen en listas y buscador, y vuelven a tener página en cuanto alguien les pone una review u opinión.
-  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas", "Hop-up y cañones internos", "Miras y ópticas", "Ropa y calzado", "Herramientas y mantenimiento", "Comunicaciones", "Mochilas, fundas y maletines", "Guantes y protecciones", "Bolas, gas y consumibles", "Baterías y cargadores de batería"];
+  const CATS_SIN_PAGINA = ["Otros accesorios", "Piezas internas", "Hop-up y cañones internos", "Miras y ópticas", "Ropa y calzado", "Herramientas y mantenimiento", "Comunicaciones", "Mochilas, fundas y maletines", "Guantes y protecciones", "Bolas, gas y consumibles", "Baterías y cargadores de batería", "Cargadores", "Pistoleras", "Cascos", "Gafas y máscaras", "Linternas, láser y visión nocturna", "HPA y adaptadores", "Chalecos, cinturones y portacargadores", "Bocachas, silenciadores y trazadoras"];
   const sinPaginaEs = (M, r) => { if (!r.startsWith("p/")) return false; const p = M.datos.porId[r.split("/")[1]];
     return CATS_SIN_PAGINA.includes(p.categoria) && !enGuias.has(p.id) && !M.conContenido(p); };
   // Piezas (no réplicas) de tienda cuyo único contenido es una compatibilidad de COMPATIBLES_PIEZAS o COMPATIBLES_FICHAS: página en español e inglés; en el resto, la 404.
