@@ -1681,6 +1681,7 @@ window.IDIOMAS.de = {
     "idogear-molle-belt": [null, "Gepolsterter MOLLE-Gürtel."],
     "idogear-6354do-glock-holster": [null, "Holster zum Tragen der Replik."],
     "specna-arms-sa-e23-edge-2-0": [null, "Gewehr vom Typ M4 mit Elektroantrieb."],
+    "perun-v3-integrated": [null, "Elektronik für V3-Gearboxen."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektrische Replika aus der SR25-Familie mit M-LOK-Handschutz und E2-Elektronik. Ausführlicher Test von Aprende Airsoft."

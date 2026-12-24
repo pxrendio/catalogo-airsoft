@@ -1681,6 +1681,7 @@ window.IDIOMAS.pl = {
     "idogear-molle-belt": [null, "Wyściełany pas z systemem MOLLE."],
     "idogear-6354do-glock-holster": [null, "Kabura do noszenia repliki."],
     "specna-arms-sa-e23-edge-2-0": [null, "Karabin typu M4 z napędem elektrycznym."],
+    "perun-v3-integrated": [null, "Elektronika do gearboxa V3."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektryczna replika z rodziny SR25 z łożem M-LOK i elektroniką E2. Pełna recenzja Aprende Airsoft."

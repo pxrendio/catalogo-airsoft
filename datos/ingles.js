@@ -609,6 +609,7 @@
     "idogear-molle-belt": [null, "Padded MOLLE belt."],
     "idogear-6354do-glock-holster": [null, "Holster for carrying your replica."],
     "specna-arms-sa-e23-edge-2-0": [null, "Electric rifle modelled on the M4."],
+    "perun-v3-integrated": [null, "Electronic trigger unit for V3 gearboxes."],
     "g-g-sr25-s-e2-apc-m-lok": [null, "Electric replica from the SR25 family with M-LOK handguard and E2 electronics. Full review by Aprende Airsoft."],
     "ares-amoeba-am-013-ar-soc": [null, "ARES M4 with an in-house gearbox design and M-LOK handguard."],
     "poseidon-avenger-qrf": [null, "Electric M4 by Poseidon."],
