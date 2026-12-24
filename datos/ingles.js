@@ -723,7 +723,6 @@
     "rovyvon-gl2-ir": [null, "Light and laser module for Picatinny rails."],
     "vfc-hk33-gbbr": [null, "Gas blowback rifle modelled on the HK33."],
     "vanguard-speed-loader": [null, "Speedloader for filling magazines."],
-    "e-shooter-flare-smoky-bt": [null, "Muzzle tracer unit that lights up BBs as they leave the barrel."],
     "cvlife-bearmight": [null, "Red dot sight."],
     "cvlife-wildhawk": [null, "Red dot sight."],
     "cvlife-wolfprowl": [null, "Red dot sight."],

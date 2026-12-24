@@ -1826,7 +1826,6 @@ window.IDIOMAS.pl = {
     "rovyvon-gl2-ir": [null, "Moduł z latarką i laserem na szynę Picatinny."],
     "vfc-hk33-gbbr": [null, "Karabin typu HK33 z gazowym blowbackiem."],
     "vanguard-speed-loader": [null, "Speedloader do ładowania magazynków."],
-    "e-shooter-flare-smoky-bt": [null, "Tracer na lufę, który podświetla kulki przy wylocie."],
     "cvlife-bearmight": [null, "Kolimator."],
     "cvlife-wildhawk": [null, "Kolimator."],
     "cvlife-wolfprowl": [null, "Kolimator."],

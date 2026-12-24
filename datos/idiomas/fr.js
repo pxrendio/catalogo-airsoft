@@ -1826,7 +1826,6 @@ window.IDIOMAS.fr = {
     "rovyvon-gl2-ir": [null, "Module lampe et laser pour rail Picatinny."],
     "vfc-hk33-gbbr": [null, "Fusil à gaz blowback type HK33."],
     "vanguard-speed-loader": [null, "Speedloader pour remplir les chargeurs."],
-    "e-shooter-flare-smoky-bt": [null, "Traceur de bouche : illumine les billes à la sortie du canon."],
     "cvlife-bearmight": [null, "Viseur point rouge."],
     "cvlife-wildhawk": [null, "Viseur point rouge."],
     "cvlife-wolfprowl": [null, "Viseur point rouge."],

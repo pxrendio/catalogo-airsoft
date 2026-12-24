@@ -1826,7 +1826,6 @@ window.IDIOMAS.pt = {
     "rovyvon-gl2-ir": [null, "Módulo com lanterna e laser para calha Picatinny."],
     "vfc-hk33-gbbr": [null, "Réplica a gás com blowback tipo HK33."],
     "vanguard-speed-loader": [null, "Speedloader para encher carregadores."],
-    "e-shooter-flare-smoky-bt": [null, "Traçador de boca: ilumina as BBs à saída do cano."],
     "cvlife-bearmight": [null, "Mira de ponto vermelho."],
     "cvlife-wildhawk": [null, "Mira de ponto vermelho."],
     "cvlife-wolfprowl": [null, "Mira de ponto vermelho."],

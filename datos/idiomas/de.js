@@ -1826,7 +1826,6 @@ window.IDIOMAS.de = {
     "rovyvon-gl2-ir": [null, "Licht- und Lasermodul für Picatinny-Schienen."],
     "vfc-hk33-gbbr": [null, "Gewehr vom Typ HK33 mit Gas-Blowback."],
     "vanguard-speed-loader": [null, "Speedloader zum Befüllen von Magazinen."],
-    "e-shooter-flare-smoky-bt": [null, "Tracer-Einheit für die Mündung, die die BBs beim Verlassen des Laufs aufleuchten lässt."],
     "cvlife-bearmight": [null, "Rotpunktvisier."],
     "cvlife-wildhawk": [null, "Rotpunktvisier."],
     "cvlife-wolfprowl": [null, "Rotpunktvisier."],

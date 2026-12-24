@@ -1826,7 +1826,6 @@ window.IDIOMAS.it = {
     "rovyvon-gl2-ir": [null, "Modulo con torcia e laser per slitta Picatinny."],
     "vfc-hk33-gbbr": [null, "Fucile a gas blowback tipo HK33."],
     "vanguard-speed-loader": [null, "Speedloader per riempire i caricatori."],
-    "e-shooter-flare-smoky-bt": [null, "Tracer da volata: illumina i pallini all'uscita dalla canna."],
     "cvlife-bearmight": [null, "Mirino a punto rosso."],
     "cvlife-wildhawk": [null, "Mirino a punto rosso."],
     "cvlife-wolfprowl": [null, "Mirino a punto rosso."],
