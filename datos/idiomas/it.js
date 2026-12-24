@@ -1743,6 +1743,7 @@ window.IDIOMAS.it = {
     "archwick-spr-300": [null, "Fucile di precisione a molla di ARCHWICK."],
     "victoptics-rangefinder": [null, "Telemetro per misurare le distanze."],
     "opp-tactical-m5b": [null, "Mirino a punto rosso."],
+    "t238-oled-meteor-fcu": [null, "FCU con schermo OLED per motori HPA."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Replica elettrica della famiglia SR25 con paramano M-LOK ed elettronica E2. Recensione completa di Aprende Airsoft."

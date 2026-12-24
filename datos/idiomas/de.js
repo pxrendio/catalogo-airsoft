@@ -1743,6 +1743,7 @@ window.IDIOMAS.de = {
     "archwick-spr-300": [null, "Präzisionsgewehr von ARCHWICK mit Federdruck."],
     "victoptics-rangefinder": [null, "Entfernungsmesser."],
     "opp-tactical-m5b": [null, "Rotpunktvisier."],
+    "t238-oled-meteor-fcu": [null, "FCU mit OLED-Display für HPA-Engines."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektrische Replika aus der SR25-Familie mit M-LOK-Handschutz und E2-Elektronik. Ausführlicher Test von Aprende Airsoft."
