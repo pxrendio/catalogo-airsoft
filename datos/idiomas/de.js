@@ -2676,6 +2676,17 @@ window.IDIOMAS.de = {
     "arcturus-at-ak02-u": [null, "Gewehr vom Typ AK mit Elektroantrieb."],
     "elite-force-legends-saddle-lever-gun": [null, "Unterhebelrepetierer."],
     "axios-customs-hk416a5": [null, "Gewehr vom Typ HK416 mit Gas-Blowback."],
+    "umarex-glock-45-gbb": [null, "Pistole vom Typ Glock 45 mit Gas-Blowback."],
+    "wadsn-dbal-a2-laser-y-linterna": [null, "Licht- und Lasermodul für Picatinny-Schienen."],
+    "sotac-rmr": [null, "Rotpunktvisier."],
+    "specna-arms-sa-a03": [null, "Gewehr vom Typ MK18 mit Elektroantrieb."],
+    "lowa-zephyr-gtx-mid-tf": [null, "Militärstiefel."],
+    "holy-warrior-exps3": [null, "Visier im Eotech-Stil für Airsoft."],
+    "well-pro-we09k": [null, "Gewehr vom Typ AK-12 mit Elektroantrieb."],
+    "s-t-st416d": [null, "Gewehr vom Typ HK416 mit Elektroantrieb."],
+    "ls-ls9-gbb": [null, "Pistole von LS mit Gas-Blowback."],
+    "arcturus-at-ny03-cq-ar15-lite-cqb": [null, "Gewehr vom Typ AR-15 mit Elektroantrieb."],
+    "cyma-cm-520": [null, "Gewehr vom Typ AR-15 mit Elektroantrieb."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektrische Replika aus der SR25-Familie mit M-LOK-Handschutz und E2-Elektronik. Ausführlicher Test von Aprende Airsoft."

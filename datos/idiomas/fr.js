@@ -2676,6 +2676,17 @@ window.IDIOMAS.fr = {
     "arcturus-at-ak02-u": [null, "Fusil électrique type AK."],
     "elite-force-legends-saddle-lever-gun": [null, "Carabine à levier."],
     "axios-customs-hk416a5": [null, "Fusil à gaz blowback type HK416."],
+    "umarex-glock-45-gbb": [null, "Pistolet à gaz blowback type Glock 45."],
+    "wadsn-dbal-a2-laser-y-linterna": [null, "Module lampe et laser pour rail Picatinny."],
+    "sotac-rmr": [null, "Viseur point rouge."],
+    "specna-arms-sa-a03": [null, "Fusil électrique type MK18."],
+    "lowa-zephyr-gtx-mid-tf": [null, "Bottes militaires."],
+    "holy-warrior-exps3": [null, "Viseur type Eotech pour l'airsoft."],
+    "well-pro-we09k": [null, "Fusil électrique type AK-12."],
+    "s-t-st416d": [null, "Fusil électrique type HK416."],
+    "ls-ls9-gbb": [null, "Pistolet à gaz blowback de LS."],
+    "arcturus-at-ny03-cq-ar15-lite-cqb": [null, "Fusil électrique type AR-15."],
+    "cyma-cm-520": [null, "Fusil électrique type AR-15."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplique électrique de la famille SR25 avec garde-main M-LOK et électronique E2. Test complet par Aprende Airsoft."
