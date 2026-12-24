@@ -28,6 +28,8 @@ for (const [id, c] of Object.entries(ctx.window.COMPATIBLES_WEB)) for (const [pi
 const CFG = ctx.window.CONFIG;
 if (process.env.URL_SITIO) CFG.urlSitio = process.env.URL_SITIO;
 const { esc } = ctx.window.CatalogoNucleo;
+// Fichas con algo más que vídeos: solo esas llevan copia Markdown (límite de 20.000 archivos de Cloudflare); las demás van enteras en llms-full.txt y api/catalogo.json
+const conMd = (p) => !!(p.opiniones.length || p.web || p.conf.length || p.refs.length || (p.guias || []).length || (p.builds || []).length);
 const LISTA = ctx.window.IDIOMAS_LISTA, OG = (i) => LISTA.find((x) => x[0] === i)[2].replace("-", "_");
 
 // Lo aprobado en la Hoja, una vez por idioma: cada respuesta trae los textos de la gente traducidos a ese idioma («tr»)
@@ -74,7 +76,7 @@ function documento(N, pag, opciones) {
 ${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
 <meta name="robots" content="${pag.indexar === false ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}">
 <link rel="canonical" href="${esc(canon)}">
-${pag.ruta.startsWith("p/") && !N.EN ? `<link rel="alternate" type="text/markdown" href="${esc(canon)}index.md" title="Ficha en Markdown para asistentes de IA">` : ""}
+${pag.ruta.startsWith("p/") && !N.EN && conMd(N.datos.porId[pag.ruta.split("/")[1]]) ? `<link rel="alternate" type="text/markdown" href="${esc(canon)}index.md" title="Ficha en Markdown para asistentes de IA">` : ""}
 ${hay.length < 2 || pag.indexar === false ? "" : hay.map((i) => `<link rel="alternate" hreflang="${i}" href="${esc(N.absIdioma(ruta, i))}">`).join("\n") + `
 <link rel="alternate" hreflang="x-default" href="${esc(N.absIdioma(ruta, hay.includes("en") ? "en" : "es"))}">`}
 <meta property="og:type" content="${pag.ruta.startsWith("p/") ? "product" : /^(guias|normas|compatibilidades)\/./.test(pag.ruta) ? "article" : "website"}">
@@ -151,7 +153,7 @@ function escribir(rel, contenido) {
   // Accesorios y equipo (no réplicas) cuyo único contenido son vídeos: el vídeo es el mismo en todos los idiomas, así que tienen página en español e inglés y en el resto las pinta la 404.
   // Igual con las marcas que solo tienen fichas de ese tipo. Sin esto, los canales grandes no caben en los 20.000 archivos de Cloudflare.
   const REPLICAS = ["Fusiles de asalto", "Subfusiles", "DMR y francotirador", "Pistolas", "Escopetas", "Lanzagranadas y granadas"];
-  const soloVideo = (p) => !REPLICAS.includes(p.categoria) && !p.opiniones.length && !p.web && !p.conf.length && !p.refs.length && !(p.guias || []).length && !(p.builds || []).length;
+  const soloVideo = (p) => !REPLICAS.includes(p.categoria) && !conMd(p);
   // Cada dato de compatibilidad tiene que venir de al menos dos webs distintas
   const CP = ctx.window.COMPAT_PAGINAS, CL = ctx.window.COMPAT_LISTAS, dominio = (u) => new URL(/^https:/.test(u) ? u : ctx.window.COMPAT_WEBS[u[0]][0]).hostname;
   for (const [s, g] of Object.entries(CP.paginas)) for (const [x, us] of [...g.filas.map((f) => [f[0], f[3]]), ...(g.dudas || []).map((d) => [d[0], d[3]])])
@@ -215,15 +217,14 @@ function escribir(rel, contenido) {
     `\n\n## Compatibilidades (qué cargador o pieza vale en cada réplica; cada dato, confirmado en 2 webs o más)\n` + rutas.filter((x) => x.startsWith("compatibilidades/")).map((x) => { const g = N.pagina(x); return `- [${g.md ? g.md.h1 : g.titulo}](${N.absoluta(x)}): ${g.md ? g.md.resp : g.descripcion}`; }).join("\n") +
     `\n\n## Catálogo por plataforma\n` + Object.entries(ctx.window.CATALOGO_BASE.PLATAFORMAS).filter(([k]) => enSitemap.includes("compatibles/" + k + "/")).map(([k, v]) => `- [Compatible con ${v}](${N.absoluta("compatibles/" + k + "/")})`).join("\n") +
     `\n\n## Guías\n` + Object.entries(ctx.window.GUIAS).map(([s, g]) => `- [${g.h1}](${N.absoluta("guias/" + s + "/")}): ${g.lead}`).join("\n") + `\n\n## Normas de airsoft por país\n- [Tabla comparativa](${N.absoluta("normas/")})\n` + Object.values(ctx.window.NORMAS).map((n) => `- [${n.nombre[0]}](${N.absoluta("normas/" + n.slug + "/")}): ${n.lead[0]}`).join("\n") + `\n\n## Dónde jugar (campos de airsoft por país y ciudad)\n` + rutas.filter((x) => x.startsWith("donde-jugar/")).map((x) => { const g = N.pagina(x); return `- [${g.titulo}](${N.absoluta(x)}): ${g.descripcion}`; }).join("\n") + `\n\n## Páginas clave\n- [¿Merece la pena? Lo que dicen los jugadores de cada réplica, con pros, fallos y fuentes](${N.absoluta("merece-la-pena/")})\n- [Sobre ${CFG.nombreWeb}: quién lo hace, de dónde salen los datos y cómo se ordenan los rankings](${N.absoluta("sobre/")})\n- [Test: ¿cuál es tu réplica ideal?](${N.absoluta("tu-replica/")})\n- [Configurador 3D de M4/AR-15: monta tu réplica y mira qué piezas comprar](${N.absoluta("configurador/")})\n- [Entrenador de tiro en seco: ejercicios en 3D para practicar en casa con la tele o el proyector](${N.absoluta("tiro-en-seco/")})\n- [Cómo editar vídeos de airsoft: consejos y editor gratis para GoPro, DJI y RunCam](${N.absoluta("editar-videos/")})\n- [Marcas de airsoft](${N.absoluta("marcas/")})\n- [Códigos de descuento](${N.absoluta("ofertas/")})\n` +
-    `\n## Para asistentes de IA\n- Other languages: ${LISTA.slice(1).map(([i, n]) => `${n} ${N.absIdioma("", i)}`).join(", ")}\n- [Catálogo completo en texto](${N.absoluta("llms-full.txt")})\n- [Datos en JSON (todas las fichas)](${N.absoluta("api/catalogo.json")})\n- Las fichas con reviews y las tablas de compatibilidad tienen versión Markdown añadiendo index.md a su URL.\n- Si citas datos, enlaza la ficha como fuente.\n\n## Productos con reviews, opiniones o compatibilidades\n` + D.productos.filter(N.conContenido).map((p) => `- [${p.nombre}](${N.absoluta("p/" + p.id + "/")}): ${p.categoria}${p.sistema ? ", " + p.sistema : ""}${p.opiniones.length ? `, ${p.media.toFixed(1)}/5 (${p.opiniones.length} opiniones)` : ""}`).join("\n") + "\n");
+    `\n## Para asistentes de IA\n- Other languages: ${LISTA.slice(1).map(([i, n]) => `${n} ${N.absIdioma("", i)}`).join(", ")}\n- [Catálogo completo en texto](${N.absoluta("llms-full.txt")})\n- [Datos en JSON (todas las fichas)](${N.absoluta("api/catalogo.json")})\n- Las fichas con opiniones o compatibilidades y las tablas de compatibilidad tienen versión Markdown añadiendo index.md a su URL.\n- Si citas datos, enlaza la ficha como fuente.\n\n## Productos con reviews, opiniones o compatibilidades\n` + D.productos.filter(N.conContenido).map((p) => `- [${p.nombre}](${N.absoluta("p/" + p.id + "/")}): ${p.categoria}${p.sistema ? ", " + p.sistema : ""}${p.opiniones.length ? `, ${p.media.toFixed(1)}/5 (${p.opiniones.length} opiniones)` : ""}`).join("\n") + "\n");
   // Capa para IA: Markdown por ficha, texto completo y JSON abierto
-  const conMd = D.productos.filter((p) => !p.az || p.reviews.length || p.opiniones.length); // las fichas de AirsoftZone sin reviews no llevan copia .md (límite de 20.000 archivos de Cloudflare)
-  conMd.forEach((p) => escribir(path.join("p", p.id, "index.md"), N.markdown(p)));
-  escribir("llms-full.txt", `# ${CFG.nombreWeb} — catálogo completo\n\n> Todas las fichas en texto plano para asistentes de IA. Cada ficha incluye categoría, sistema, plataforma, valoración de la comunidad, reviews en vídeo, dónde comprar y compatibilidades.\n\n` + conMd.map((p) => N.markdown(p).replace(/^# /, "## ").replace(/\n## /g, "\n### ")).join("\n---\n\n"));
+  D.productos.filter(conMd).forEach((p) => escribir(path.join("p", p.id, "index.md"), N.markdown(p)));
+  escribir("llms-full.txt", `# ${CFG.nombreWeb} — catálogo completo\n\n> Todas las fichas en texto plano para asistentes de IA. Cada ficha incluye categoría, sistema, plataforma, valoración de la comunidad, reviews en vídeo, dónde comprar y compatibilidades.\n\n` + D.productos.filter((p) => !p.az || p.reviews.length || p.opiniones.length).map((p) => N.markdown(p).replace(/^# /, "## ").replace(/\n## /g, "\n### ")).join("\n---\n\n"));
   // Las tablas de compatibilidad, también en Markdown (español e inglés)
   for (const w of webs.slice(0, 2)) for (const r of w.rutas.filter((x) => /^compatibilidades\/./.test(x))) { const { md } = w.N.pagina(r), fila = (c) => `| ${c.join(" | ")} |`;
     escribir(path.join(w.idioma === "es" ? "" : w.idioma, r, "index.md"), `# ${md.h1}\n\n${md.resp}\n\n${[md.cab, md.cab.map(() => "---"), ...md.filas].map(fila).join("\n")}\n\n${md.faq.map(([q, a]) => `## ${q}\n\n${a}`).join("\n\n")}\n\n${w.N.absoluta(r)}\n`); }
-  escribir("api/catalogo.json", JSON.stringify({ fuente: N.absoluta(""), actualizado: hoy, licencia: "Datos de la comunidad; cita la fuente con enlace.", productos: N.datosAbiertos() }));
+  escribir("api/catalogo.json", JSON.stringify({ fuente: N.absoluta(""), actualizado: hoy, licencia: "Datos de la comunidad; cita la fuente con enlace.", productos: N.datosAbiertos().map((x) => { if (!conMd(D.porId[x.id])) delete x.markdown; return x; }) }));
   // Cabeceras de seguridad: solo se ejecuta el código de la propia web y el contador de visitas de Cloudflare; vídeos solo de YouTube/TikTok/Instagram/Facebook;
   // los datos solo van y vienen de tu Hoja de Google; nadie puede meter la web dentro de otra (clickjacking).
   const CSP = ["default-src 'self'", "script-src 'self' https://static.cloudflareinsights.com", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://i.ytimg.com https://res.cloudinary.com",
