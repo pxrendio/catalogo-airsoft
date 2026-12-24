@@ -2679,6 +2679,17 @@ window.IDIOMAS.it = {
     "arcturus-at-ak02-u": [null, "Fucile elettrico tipo AK."],
     "elite-force-legends-saddle-lever-gun": [null, "Fucile a leva."],
     "axios-customs-hk416a5": [null, "Fucile a gas blowback tipo HK416."],
+    "umarex-glock-45-gbb": [null, "Pistola a gas blowback tipo Glock 45."],
+    "wadsn-dbal-a2-laser-y-linterna": [null, "Modulo con torcia e laser per slitta Picatinny."],
+    "sotac-rmr": [null, "Mirino a punto rosso."],
+    "specna-arms-sa-a03": [null, "Fucile elettrico tipo MK18."],
+    "lowa-zephyr-gtx-mid-tf": [null, "Anfibi militari."],
+    "holy-warrior-exps3": [null, "Ottica tipo Eotech per softair."],
+    "well-pro-we09k": [null, "Fucile elettrico tipo AK-12."],
+    "s-t-st416d": [null, "Fucile elettrico tipo HK416."],
+    "ls-ls9-gbb": [null, "Pistola a gas blowback di LS."],
+    "arcturus-at-ny03-cq-ar15-lite-cqb": [null, "Fucile elettrico tipo AR-15."],
+    "cyma-cm-520": [null, "Fucile elettrico tipo AR-15."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Replica elettrica della famiglia SR25 con paramano M-LOK ed elettronica E2. Recensione completa di Aprende Airsoft."

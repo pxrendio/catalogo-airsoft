@@ -2679,6 +2679,17 @@ window.IDIOMAS.pl = {
     "arcturus-at-ak02-u": [null, "Karabin typu AK z napędem elektrycznym."],
     "elite-force-legends-saddle-lever-gun": [null, "Karabin dźwigniowy."],
     "axios-customs-hk416a5": [null, "Karabin typu HK416 z gazowym blowbackiem."],
+    "umarex-glock-45-gbb": [null, "Pistolet typu Glock 45 z gazowym blowbackiem."],
+    "wadsn-dbal-a2-laser-y-linterna": [null, "Moduł z latarką i laserem na szynę Picatinny."],
+    "sotac-rmr": [null, "Kolimator."],
+    "specna-arms-sa-a03": [null, "Karabin typu MK18 z napędem elektrycznym."],
+    "lowa-zephyr-gtx-mid-tf": [null, "Buty wojskowe."],
+    "holy-warrior-exps3": [null, "Celownik typu Eotech do airsoftu."],
+    "well-pro-we09k": [null, "Karabin typu AK-12 z napędem elektrycznym."],
+    "s-t-st416d": [null, "Karabin typu HK416 z napędem elektrycznym."],
+    "ls-ls9-gbb": [null, "Pistolet LS z gazowym blowbackiem."],
+    "arcturus-at-ny03-cq-ar15-lite-cqb": [null, "Karabin typu AR-15 z napędem elektrycznym."],
+    "cyma-cm-520": [null, "Karabin typu AR-15 z napędem elektrycznym."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektryczna replika z rodziny SR25 z łożem M-LOK i elektroniką E2. Pełna recenzja Aprende Airsoft."

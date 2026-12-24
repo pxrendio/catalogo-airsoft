@@ -2679,6 +2679,17 @@ window.IDIOMAS.pt = {
     "arcturus-at-ak02-u": [null, "Réplica elétrica tipo AK."],
     "elite-force-legends-saddle-lever-gun": [null, "Carabina de alavanca."],
     "axios-customs-hk416a5": [null, "Réplica a gás com blowback tipo HK416."],
+    "umarex-glock-45-gbb": [null, "Pistola a gás com blowback tipo Glock 45."],
+    "wadsn-dbal-a2-laser-y-linterna": [null, "Módulo com lanterna e laser para calha Picatinny."],
+    "sotac-rmr": [null, "Mira de ponto vermelho."],
+    "specna-arms-sa-a03": [null, "Réplica elétrica tipo MK18."],
+    "lowa-zephyr-gtx-mid-tf": [null, "Botas militares."],
+    "holy-warrior-exps3": [null, "Mira tipo Eotech para airsoft."],
+    "well-pro-we09k": [null, "Réplica elétrica tipo AK-12."],
+    "s-t-st416d": [null, "Réplica elétrica tipo HK416."],
+    "ls-ls9-gbb": [null, "Pistola a gás com blowback da LS."],
+    "arcturus-at-ny03-cq-ar15-lite-cqb": [null, "Réplica elétrica tipo AR-15."],
+    "cyma-cm-520": [null, "Réplica elétrica tipo AR-15."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplica elétrica da família SR25 com guarda-mão M-LOK e eletrónica E2. Review completa da Aprende Airsoft."
