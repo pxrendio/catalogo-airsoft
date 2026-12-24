@@ -1744,6 +1744,7 @@ window.IDIOMAS.pl = {
     "victoptics-rangefinder": [null, "Dalmierz do pomiaru odległości."],
     "opp-tactical-m5b": [null, "Kolimator."],
     "t238-oled-meteor-fcu": [null, "FCU z ekranem OLED do silników HPA."],
+    "stark-arms-glock-18c": [null, "Pistolet typu Glock 18C."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektryczna replika z rodziny SR25 z łożem M-LOK i elektroniką E2. Pełna recenzja Aprende Airsoft."

@@ -999,6 +999,8 @@
     [O, "OPP Tactical", "M5b", "Óptica", ["rail-picatinny"], "Visor de punto rojo."],
     // ---- Supa Airsoft (reviews de creadores) ----
     [HP, "T238", "OLED Meteor FCU", "HPA", ["hpa"], "FCU con pantalla OLED para motores HPA."],
+    // ---- Full Airsoft (reviews de creadores) ----
+    [P, "Stark Arms", "Glock 18C", "", [], "Pistola tipo Glock 18C."],
   ];
 
   const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -1904,6 +1906,9 @@
     ] },
     { nombre: "Supa Airsoft", canal: "https://www.youtube.com/@supaairsoft", permiso: "2026-12-24", subido: "2026-12-24T21:50:00Z", videos: [
       ["t238-oled-meteor-fcu", "MTubfqM198o", "2024-12-19"],
+    ] },
+    { nombre: "Full Airsoft", canal: "https://www.youtube.com/channel/UCVd3KecOaytbhPtFCKmyn6w", permiso: "2026-12-24", subido: "2026-12-24T22:05:00Z", videos: [
+      ["stark-arms-glock-18c", "1-MY3Pk2V88", "2015-09-09"],
     ] },
   ];
   CREADORES.forEach((c) => c.videos.forEach(([producto, yt, fecha, tipo]) => reviews.push({ producto, url: "https://www.youtube.com/watch?v=" + yt, autor: c.nombre, fecha, ...(tipo ? { tipo } : {}), ...(c.subido ? { subido: c.subido } : {}) })));

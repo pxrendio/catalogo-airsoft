@@ -1744,6 +1744,7 @@ window.IDIOMAS.fr = {
     "victoptics-rangefinder": [null, "Télémètre pour mesurer les distances."],
     "opp-tactical-m5b": [null, "Viseur point rouge."],
     "t238-oled-meteor-fcu": [null, "FCU avec écran OLED pour moteurs HPA."],
+    "stark-arms-glock-18c": [null, "Pistolet type Glock 18C."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplique électrique de la famille SR25 avec garde-main M-LOK et électronique E2. Test complet par Aprende Airsoft."
