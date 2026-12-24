@@ -149,6 +149,10 @@ function escribir(rel, contenido) {
   // Piezas (no réplicas) de tienda cuyo único contenido es una compatibilidad de COMPATIBLES_PIEZAS o COMPATIBLES_FICHAS: página en español e inglés; en el resto, la 404.
   const PIEZAS = ctx.window.COMPATIBLES_PIEZAS, FICHAS = ctx.window.COMPATIBLES_FICHAS, par = (a, b) => !!(FICHAS[a] || (PIEZAS[a] || {})[b] || (PIEZAS[b] || {})[a]);
   const soloPieza = (p) => p.az && !PIEZAS[p.id] && p.conf.length && p.conf.every((c) => par(p.id, c.id)) && !p.reviews.length && !p.opiniones.length && !p.web && !p.refs.length && !(p.guias || []).length && !(p.builds || []).length;
+  // Accesorios y equipo (no réplicas) cuyo único contenido son vídeos: el vídeo es el mismo en todos los idiomas, así que tienen página en español e inglés y en el resto las pinta la 404.
+  // Igual con las marcas que solo tienen fichas de ese tipo. Sin esto, los canales grandes no caben en los 20.000 archivos de Cloudflare.
+  const REPLICAS = ["Fusiles de asalto", "Subfusiles", "DMR y francotirador", "Pistolas", "Escopetas", "Lanzagranadas y granadas"];
+  const soloVideo = (p) => !REPLICAS.includes(p.categoria) && !p.opiniones.length && !p.web && !p.conf.length && !p.refs.length && !(p.guias || []).length && !(p.builds || []).length;
   // Cada dato de compatibilidad tiene que venir de al menos dos webs distintas
   const CP = ctx.window.COMPAT_PAGINAS, CL = ctx.window.COMPAT_LISTAS, dominio = (u) => new URL(/^https:/.test(u) ? u : ctx.window.COMPAT_WEBS[u[0]][0]).hostname;
   for (const [s, g] of Object.entries(CP.paginas)) for (const [x, us] of [...g.filas.map((f) => [f[0], f[3]]), ...(g.dudas || []).map((d) => [d[0], d[3]])])
@@ -157,9 +161,11 @@ function escribir(rel, contenido) {
     if (new Set(f.map(dominio)).size < 2) throw new Error(`compat-listas.js: «${q}» tiene menos de 2 webs`);
     if (!CL.tipos[tipo] || paginas.some((s) => !CL.nombres[s] && !CP.paginas[s])) throw new Error(`compat-listas.js: «${q}» tiene un tipo o una página que no existe`); }
   const webs = LISTA.map(([idioma]) => { const M = ctx.window.CatalogoNucleo.crear(Object.assign({}, CFG, { idioma }), ctx.window.CATALOGO_BASE); M.construir(remotos[idioma]);
+    const fichasDe = {}; M.datos.productos.forEach((p) => (fichasDe[M.slug(p.marca)] = fichasDe[M.slug(p.marca)] || []).push(p));
+    const marcaEnTodos = (id) => { const f = fichasDe[id] || []; return f.length >= 10 || f.some((p) => M.conContenido(p) && !soloPieza(p) && !soloVideo(p)); };
     const conPagina = (r) => { const [tipo, id] = r.split("/");
-      if (tipo === "p") return enGuias.has(id) || (M.conContenido(M.datos.porId[id]) && (idioma === "en" || !soloPieza(M.datos.porId[id])));
-      if (tipo === "marca") return M.pagina(r).indexar !== false;
+      if (tipo === "p") return enGuias.has(id) || (M.conContenido(M.datos.porId[id]) && (idioma === "en" || !(soloPieza(M.datos.porId[id]) || soloVideo(M.datos.porId[id]))));
+      if (tipo === "marca") return M.pagina(r).indexar !== false && (idioma === "en" || marcaEnTodos(id));
       return true; };
     return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" ? !sinPaginaEs(M, r) : conPagina(r)) }; });
   const huerfanos = ctx.window.CATALOGO_BASE.reviews.filter((v) => !webs[0].N.datos.porId[v.producto]);
