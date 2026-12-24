@@ -1744,6 +1744,7 @@ window.IDIOMAS.de = {
     "victoptics-rangefinder": [null, "Entfernungsmesser."],
     "opp-tactical-m5b": [null, "Rotpunktvisier."],
     "t238-oled-meteor-fcu": [null, "FCU mit OLED-Display für HPA-Engines."],
+    "stark-arms-glock-18c": [null, "Pistole vom Typ Glock 18C."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektrische Replika aus der SR25-Familie mit M-LOK-Handschutz und E2-Elektronik. Ausführlicher Test von Aprende Airsoft."
