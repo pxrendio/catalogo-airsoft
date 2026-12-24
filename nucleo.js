@@ -57,6 +57,7 @@
     const IDI = CFG.idioma || "es", EN = IDI !== "es", TR = (raiz.IDIOMAS || {})[IDI] || {}, LOC = ((raiz.IDIOMAS_LISTA || []).find((x) => x[0] === IDI) || [0, 0, IDI === "en" ? "en-GB" : "es-ES"])[2];
     const XE = raiz.CATALOGO_EN || {}, X = IDI === "es" || IDI === "en" ? XE : Object.fromEntries(["CAT", "PLAT", "SISTEMAS", "VAL", "P"].map((k) => [k, { ...XE[k], ...TR[k] }]));
     const OPW = raiz.OPINIONES_WEB || {}, CPW = raiz.COMPATIBLES_WEB || {};
+    const urlCorta = (u) => { if (/^https:/.test(u)) return u; const w = raiz.COMPAT_WEBS[u[0]]; return w[0] + u.slice(2) + w[1]; }; // «r:…» → dirección completa
     const { F, L } = raiz.Traductor(IDI, TR);
     // Cantidad + palabra con su plural (en polaco hay tres formas): datos/idiomas/<idioma>.js → n: { "rating": [una por forma] }
     const PLU = EN && TR.n ? new Intl.PluralRules(LOC) : null, FORMAS = PLU ? ["one", "few", "many", "other"].filter((x) => PLU.resolvedOptions().pluralCategories.includes(x)) : [];
@@ -208,6 +209,10 @@
           const n2 = L("Confirmado en 2 webs", "Confirmed by 2 sites");
           if (!a.compat.some((y) => y.id === b.id)) { a.compat.push({ id: b.id, nota: n2 }); b.compat.push({ id: a.id, nota: n2 }); }
         }); });
+      // Páginas «Piezas compatibles con…» donde sale cada pieza (COMPATIBLES_FICHAS). Si ninguna réplica confirmada es de ese tema, el tema va como una fila más
+      Object.entries(raiz.COMPATIBLES_FICHAS || {}).forEach(([id, [, temas, webs]]) => { const p = prod(id); if (!p) return;
+        p.temas = temas;
+        temas.forEach((s) => { const t = temaCompat(s); if (t && !p.conf.some((c) => c.id && t[2](prod(c.id)))) p.conf.push({ tema: s, nombre: t[1], f: webs.map(urlCorta) }); }); });
       // Builds de la comunidad: piezas sacadas del catálogo (ids que existen), FPS/julios con sentido y votos «me sirvió»
       const utiles = {};
       if (r.utiles && typeof r.utiles === "object") Object.keys(r.utiles).slice(0, 20000).forEach((k) => {
@@ -886,7 +891,7 @@
     const enlacesWeb = (f) => f.map((u) => `<a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace("www.", ""))}</a>`).join(" · ");
     function bloqueConf(p) {
       if (!p.conf.length && !p.noVale.length) return "";
-      const fila = (c) => `<div class="fila ref">${icono(c.id ? D.porId[c.id].categoria : "Otros accesorios")}<span class="fila-txt">${c.id ? `<a class="t" href="${href("p/" + c.id + "/")}">${esc(nombreConf(c))}</a>` : `<span class="t">${esc(c.nombre)}</span>`}
+      const fila = (c) => `<div class="fila ref">${icono(c.id ? D.porId[c.id].categoria : c.tema ? "Piezas internas" : "Otros accesorios")}<span class="fila-txt">${c.id || c.tema ? `<a class="t" href="${href(c.id ? "p/" + c.id + "/" : "compatibilidades/" + c.tema + "/")}">${esc(nombreConf(c))}</a>` : `<span class="t">${esc(c.nombre)}</span>`}
         <span class="s">${c.nota ? esc(c.nota) + ". " : ""}${L("Lo dicen", "Listed by")}: ${enlacesWeb(c.f)}</span></span><span class="sello web">${new Set(c.f.map((u) => new URL(u).hostname)).size} ${L("webs", "sites")}</span></div>`;
       const filas = p.conf.map(fila), VER = 8;
       return `${filas.length ? `<h3 class="sub">${L("Confirmado en al menos 2 webs", "Confirmed by at least 2 sites")}</h3>
@@ -971,6 +976,31 @@
       ["cargadores-arp9-9mm", "ARP9", (p) => esReplica(p) && /arp-?9|pcc-?45|px-?9|mxc-?9/.test(p.id)],
       ["cargadores-kriss-vector", "KRISS Vector", (p) => esReplica(p) && /kriss-vector/.test(p.id)],
       ["piezas-vsr-10", L("Piezas de VSR-10 y sus clones", "VSR-10 and clone parts"), (p) => esReplica(p) && (p.plataformas.includes("vsr10") || /vsr-?10|bar-10|cm701/.test(p.id)), "vsr10"],
+      // Listas largas (datos/compat-listas.js): «Piezas compatibles con…»
+      ["piezas-aap-01", "AAP-01", (p) => p.categoria === "Pistolas" && /aap-?01/.test(p.id), "glock-tm"],
+      ["piezas-hi-capa", "Hi-Capa", (p) => p.categoria === "Pistolas" && /hi-?capa|2011/.test(p.id), "hicapa-tm"],
+      ["piezas-glock", L("Glock de gas", "Gas Glocks"), (p) => p.categoria === "Pistolas" && /glock/.test(p.id), "glock-tm"],
+      ["piezas-1911", "1911", (p) => p.categoria === "Pistolas" && /1911/.test(p.id), "1911-tm"],
+      ["piezas-p320-m17", "P320 / M17", (p) => p.categoria === "Pistolas" && /p320|proforce-m1[78]/.test(p.id)],
+      ["piezas-m4-electrico", L("M4 eléctricos", "Electric M4s"), (p) => esReplica(p) && p.plataformas.includes("m4-aeg"), "m4-aeg"],
+      ["piezas-m4-mws", "TOKYO MARUI MWS", (p) => esReplica(p) && /mws/.test(p.id), "m4-gbbr"],
+      ["piezas-hk416-m4-vfc", "HK416 / M4 VFC GBBR", (p) => esReplica(p) && p.sistema !== "AEG" && /vfc-(hk-?416|m4)/.test(p.id), "m4-gbbr"],
+      ["piezas-next-gen", "TOKYO MARUI Next Gen", (p) => esReplica(p) && /tokyo-marui.*next-gen/.test(p.id)],
+      ["piezas-ak", "AK", (p) => esReplica(p) && /(^|-)ak(m|ms|s)?(-|\d|$)|rpk/.test(p.id) && !/a-k-/.test(p.id), "ak-aeg"],
+      ["piezas-mp5", "MP5", (p) => esReplica(p) && /mp5/.test(p.id), "mp5-aeg"],
+      ["piezas-mp7", "MP7", (p) => esReplica(p) && /mp7/.test(p.id)],
+      ["piezas-p90", "P90", (p) => esReplica(p) && /p90/.test(p.id)],
+      ["piezas-kriss-vector", "KRISS Vector", (p) => esReplica(p) && /kriss-vector/.test(p.id)],
+      ["piezas-scorpion-evo", "Scorpion EVO 3", (p) => esReplica(p) && /scorpion-evo/.test(p.id)],
+      ["piezas-arp9", "G&G ARP9", (p) => esReplica(p) && /arp-?9/.test(p.id)],
+      ["piezas-mtw-9", "WOLVERINE MTW", (p) => esReplica(p) && /-mtw-/.test(p.id), "hpa"],
+      ["piezas-sr25-hk417", "SR25 / HK417", (p) => esReplica(p) && /sr-?25|ar-?308|m110(-|$)|417/.test(p.id), "sr25-gg"],
+      ["piezas-m249", "M249", (p) => esReplica(p) && /m249/.test(p.id)],
+      ["piezas-srs-hti", "SILVERBACK SRS / HTI", (p) => esReplica(p) && /silverback-(srs|hti)/.test(p.id)],
+      ["piezas-tac-41", "SILVERBACK TAC-41", (p) => esReplica(p) && /tac-41/.test(p.id)],
+      ["piezas-striker", "AMOEBA Striker", (p) => esReplica(p) && /(amoeba|ares)-striker/.test(p.id)],
+      ["piezas-gearbox-v2", "Gearbox V2", (p) => p.sistema === "AEG" && esReplica(p) && p.plataformas.includes("gearbox-v2"), "gearbox-v2", "Piezas internas"],
+      ["piezas-gearbox-v3", "Gearbox V3", (p) => p.sistema === "AEG" && esReplica(p) && p.plataformas.includes("gearbox-v3"), "gearbox-v3", "Piezas internas"],
       ["gearbox-v2-v3", L("Gearbox V2 y V3: piezas compartidas", "V2 and V3 gearbox: shared parts"), (p) => p.sistema === "AEG" && esReplica(p) && p.plataformas.some((x) => x === "gearbox-v2" || x === "gearbox-v3"), "gearbox-v2", "Piezas internas"],
       ["motor-largo-o-corto", L("Motor largo o corto", "Long or short motor"), (p) => p.sistema === "AEG" && esReplica(p) && p.plataformas.some((x) => x === "m4-aeg" || x === "ak-aeg" || x === "g36-aeg"), "gearbox-v3", "Piezas internas"],
       ["gomas-hop-up-y-canones", L("Gomas de hop-up y cañones", "Hop-up buckings and barrels"), (p) => p.categoria === "Hop-up y cañones internos", "hopup-aeg", "Hop-up y cañones internos"],
@@ -978,47 +1008,93 @@
       ["fundas-glock-aap-01", L("Fundas para AAP-01 y Glock", "AAP-01 and Glock holsters"), (p) => p.categoria === "Pistolas" && /glock|aap-?01/.test(p.id), "", "Pistoleras"]];
     const COMPAT = raiz.COMPAT_PAGINAS, IDIX = ["es", "en", "fr", "de", "it", "pt", "pl"].indexOf(IDI);
     const temaCompat = (s) => COMPAT_TEMAS.find((t) => t[0] === s);
-    const nombreTema = (t) => (t[0].startsWith("cargadores-") ? L("Cargadores", "Magazines") + ": " + t[1] : t[1]);
+    const LISTAS = raiz.COMPAT_LISTAS, esLista = (s) => s.startsWith("piezas-") && s !== "piezas-vsr-10"; // la de VSR-10 tiene además su tabla en compat-paginas.js
+    const nombreTema = (t) => (t[0].startsWith("cargadores-") ? L("Cargadores", "Magazines") + ": " + t[1] : esLista(t[0]) ? L("Piezas", "Parts") + ": " + t[1] : t[1]);
+    // Otras páginas para seguir leyendo: primero las de la misma plataforma y luego las siguientes de la lista
+    const otrosTemas = (t) => { const i = COMPAT_TEMAS.indexOf(t), resto = [...COMPAT_TEMAS.slice(i + 1), ...COMPAT_TEMAS.slice(0, i)], suya = (x) => (t[3] && x[3] === t[3]) || x[0].replace(/^\w+-/, "") === t[0].replace(/^\w+-/, ""); return [...resto.filter(suya), ...resto.filter((x) => !suya(x))].slice(0, 6); };
     const listaTemas = (ts) => `<div class="lista guia">${ts.map((t) => `<a class="fila" href="${href("compatibilidades/" + t[0] + "/")}">${icono(t[0].startsWith("cargadores-") ? "Cargadores" : t[4] || "Piezas internas")}<span class="fila-txt"><span class="t">${esc(nombreTema(t))}</span></span><span class="chev">›</span></a>`).join("")}</div>`;
-    const temasDe = (p) => COMPAT_TEMAS.filter((t) => t[2](p)).slice(0, 4);
+    const temasDe = (p) => COMPAT_TEMAS.filter((t) => (p.temas || []).includes(t[0]) || t[2](p)).slice(0, 6);
     const temasDeCat = (c) => (c === "Cargadores" ? COMPAT_TEMAS.filter((t) => t[0].startsWith("cargadores-")) : COMPAT_TEMAS.filter((t) => t[4] === c));
+    const NOMBRES_WEB = { "www.redwolfairsoft.com": "RedWolf", "www.powair6.com": "Powair6", "www.patrolbase.co.uk": "Patrol Base", "www.airsoftzone.com": "AirsoftZone", "www.evike.com": "Evike" };
+    const enIdioma = (x) => (Array.isArray(x) ? x[IDIX] : x || "");
+    const rellena = (t, o) => Object.entries(o).reduce((a, [k, v]) => a.replace("{" + k + "}", () => v), enIdioma(t));
+    const mayus = (x) => x.replace(/^./, (y) => y.toUpperCase());
+    const webCorta = (u) => { const h = new URL(urlCorta(u)).hostname; return NOMBRES_WEB[h] || h.replace("www.", ""); };
+    const enumera = (xs) => xs.reduce((a, x, i, l) => a + (i ? (i === l.length - 1 ? " " + L("y", "and") + " " : ", ") : "") + x, "");
+    const enlacesCortos = (us) => us.map((u) => `<a href="${esc(urlCorta(u))}" target="_blank" rel="noopener nofollow">${esc(webCorta(u))}</a>`).join(", ");
+    // Las piezas de una página, agrupadas por tipo (de más a menos): [tipo, [{ id, nombre, f }]]
+    function gruposCompat(s) {
+      if (!LISTAS) return [];
+      const g = {};
+      LISTAS.piezas.filter((x) => x[2].includes(s)).forEach(([q, tipo, , f]) => {
+        const p = q[0] === "@" ? D.porId[q.slice(1)] : null; if (q[0] === "@" && !p) return;
+        (g[tipo] = g[tipo] || []).push({ id: p ? p.id : "", nombre: p ? p.nombre : q, f: f || raiz.COMPATIBLES_FICHAS[p.id][2] });
+      });
+      return Object.entries(g).map(([t, l]) => [t, l.sort((a, b) => a.nombre.localeCompare(b.nombre))]).sort((a, b) => (a[0] === "otros") - (b[0] === "otros") || b[1].length - a[1].length);
+    }
+    const TIPO_ICONO = { cargador: "Cargadores", hopup: "Hop-up y cañones internos", canon: "Hop-up y cañones internos", hpa: "HPA y adaptadores", mira: "Miras y ópticas", bocacha: "Bocachas, silenciadores y trazadoras", funda: "Pistoleras" };
+    const nofollow = ["es", "en"].includes(IDI) ? "" : ' rel="nofollow"'; // en los demás idiomas, muchas de estas fichas las pinta la 404
+    function listaPorTipo(grupos) {
+      const VER = 8, fila = (t) => (c) => `<div class="fila ref">${icono(TIPO_ICONO[t] || "Piezas internas")}<span class="fila-txt">${c.id ? `<a class="t" href="${href("p/" + c.id + "/")}"${nofollow}>${esc(c.nombre)}</a>` : `<span class="t">${esc(c.nombre)}</span>`}<span class="s">${L("Lo dicen", "Listed by")}: ${enlacesCortos(c.f)}</span></span></div>`;
+      return `<div class="pie-cats">${grupos.map(([t, l]) => `<a href="#${t}">${esc(mayus(enIdioma(LISTAS.tipos[t])))} (${l.length})</a>`).join("")}</div>` + grupos.map(([t, l]) => { const f = l.map(fila(t));
+        return `<h3 class="sub" id="${t}">${esc(mayus(enIdioma(LISTAS.tipos[t])))}</h3><div class="lista refs">${f.slice(0, VER).join("")}</div>${f.length > VER ? `<details class="hoja"><summary>${L(`Ver las otras ${f.length - VER}`, F`Show the other ${f.length - VER}`)}</summary><div class="lista refs">${f.slice(VER).join("")}</div></details>` : ""}`; }).join("");
+    }
+    const notaCompat = () => `<p class="nota">${L("Cada pieza sale como compatible en al menos dos webs distintas. No las hemos probado todas nosotros: mira tu versión antes de comprar.", "Every part is listed as compatible by at least two different sites. We haven't tested them all ourselves: check your version before buying.")}</p>`;
+    // Réplicas de la página que hay en el catálogo
+    const enCatalogo = (tema) => { const mias = ordenados().filter(tema[2]).filter((p, i, l) => conContenido(p) || (l.length < 13 && IDI === "es")).slice(0, 12);
+      return mias.length ? seccion(L("En el catálogo", "In the catalogue"), rejilla(mias), tema[3] && D.productos.some((p) => p.plataformas.includes(tema[3])) ? [L("Ver todas", "See all"), "compatibles/" + tema[3] + "/"] : null) : ""; };
+    const articuloLd = (ruta, h1, desc, resp, fecha, citas, faq) => { const org = { "@id": absIdioma("", "es") + "#organizacion" };
+      return [{ "@context": "https://schema.org", "@type": "Article", headline: h1, description: desc, abstract: resp, inLanguage: LOC, datePublished: fecha, dateModified: fecha, image: absIdioma("og.png", "es"), mainEntityOfPage: absoluta(ruta), author: org, publisher: org, citation: citas },
+        { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [[h1, resp], ...faq].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }]; };
+    const faqCompat = (n, grupos) => grupos.filter(([t, l]) => t !== "otros" && (l.length > 1 || t === "cargador")).slice(0, 6).map(([t, l]) => { const v = l.slice(0, 4);
+      return [rellena(LISTAS.textos.q, { t: enIdioma(LISTAS.tipos[t]), n }), rellena(LISTAS.textos.a, { l: v.map((c) => c.nombre).join("; "), w: enumera([...new Set(v.flatMap((c) => c.f.map(webCorta)))]) })]; });
+    function pagPiezas(s, tema) {
+      const grupos = gruposCompat(s); if (!grupos.length) return null;
+      const T = LISTAS.textos, n = enIdioma(LISTAS.nombres[s]), todas = grupos.flatMap(([, l]) => l), c = todas.length, ruta = "compatibilidades/" + s + "/";
+      const h1 = rellena(T.h1, { n }), desc = rellena(T.desc, { c, n }), resp = rellena(T.resp, { c, n, t: enumera(grupos.filter(([t]) => t !== "otros").slice(0, 4).map(([t, l]) => `${enIdioma(LISTAS.tipos[t])} (${l.length})`)) }), faq = faqCompat(n, grupos);
+      const mig = [[L("Compatibilidades", "Compatibility"), "compatibilidades/"], [nombreTema(tema), null]];
+      return { ruta, indexar: true, titulo: rellena(T.titulo, { n, c }), descripcion: desc,
+        md: { h1, resp, cab: [L("Tipo", "Type"), L("Pieza", "Part"), L("Lo dicen", "Listed by")], filas: grupos.flatMap(([t, l]) => l.map((x) => [mayus(enIdioma(LISTAS.tipos[t])), x.nombre, enumera([...new Set(x.f.map(webCorta))])])), faq },
+        jsonld: [organizacion(), migasLd(mig, ruta), ...articuloLd(ruta, h1, desc, resp, LISTAS.fecha, [...new Set(todas.flatMap((x) => x.f.map((u) => new URL(urlCorta(u)).origin)))], faq),
+          { "@context": "https://schema.org", "@type": "ItemList", name: h1, numberOfItems: c, itemListElement: todas.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.nombre })) }],
+        html: `${migas(mig)}<article class="guia-texto"><header class="titular"><h1>${esc(h1)}</h1></header><p class="lead">${esc(resp)}</p>
+          ${seccion(L("Lista por tipo de pieza", "List by part type"), listaPorTipo(grupos) + notaCompat())}
+          ${seccion(L("Preguntas frecuentes", "FAQ"), faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join(""))}
+          <p class="s">${L("Por", "By")} ${esc(CANAL)}. ${L("Actualizado el", "Updated on")} <time datetime="${LISTAS.fecha}">${fechaLarga(LISTAS.fecha)}</time>.</p></article>
+          ${enCatalogo(tema)}
+          ${seccion(L("Más compatibilidades", "More compatibility charts"), listaTemas(otrosTemas(tema)), [L("Ver todas", "See all"), "compatibilidades/"])}` };
+    }
     function pagCompat(s) {
-      const g = COMPAT && COMPAT.paginas[s], tema = temaCompat(s); if (!g || !tema) return null;
-      const T = COMPAT.textos, tx = (x) => (Array.isArray(x) ? x[IDIX] : x || ""), pon = (t, o) => Object.entries(o).reduce((a, [k, v]) => a.replace("{" + k + "}", v), tx(t)), n = tx(g.n);
-      const url = (u) => (/^https:/.test(u) ? u : COMPAT.webs[u[0]][0] + u.slice(2) + COMPAT.webs[u[0]][1]);
-      const NOMBRES = { "www.redwolfairsoft.com": "RedWolf", "www.powair6.com": "Powair6", "www.patrolbase.co.uk": "Patrol Base", "www.airsoftzone.com": "AirsoftZone", "www.evike.com": "Evike" };
-      const web = (u) => { const h = new URL(url(u)).hostname; return NOMBRES[h] || h.replace("www.", ""); };
-      const webs = (us) => [...new Set(us.map(web))].reduce((a, x, i, l) => a + (i ? (i === l.length - 1 ? " " + L("y", "and") + " " : ", ") : "") + x, "");
-      const fuentes = (us) => us.map((u) => `<a href="${esc(url(u))}" target="_blank" rel="noopener nofollow">${esc(web(u))}</a>`).join(", ");
-      const h1 = g.h1 ? tx(g.h1) : pon(T.h1, { n }).replace(/^./, (x) => x.toUpperCase()), titulo = g.titulo ? tx(g.titulo) : pon(T.titulo, { n }).replace(/^./, (x) => x.toUpperCase()), desc = g.desc ? tx(g.desc) : pon(T.desc, { n });
+      const g = COMPAT && COMPAT.paginas[s], tema = temaCompat(s); if (!tema) return null;
+      if (!g) return pagPiezas(s, tema);
+      const T = COMPAT.textos, tx = enIdioma, pon = rellena, n = tx(g.n), url = urlCorta, fuentes = enlacesCortos, webs = (us) => enumera([...new Set(us.map(webCorta))]), grupos = gruposCompat(s);
+      const h1 = g.h1 ? tx(g.h1) : mayus(pon(T.h1, { n })), titulo = g.titulo ? tx(g.titulo) : mayus(pon(T.titulo, { n })), desc = g.desc ? tx(g.desc) : pon(T.desc, { n });
       const faq = [...(g.dudas || []).map(([a, b, si, us]) => [pon(T.duda, { a, b }), pon(si ? T.si : T.no, { w: webs(us) })]), ...(g.faq || []).map(([q, a]) => [tx(q), tx(a)])];
-      const ruta = "compatibilidades/" + s + "/", mig = [[L("Compatibilidades", "Compatibility"), "compatibilidades/"], [nombreTema(tema), null]], org = { "@id": absIdioma("", "es") + "#organizacion" };
+      const ruta = "compatibilidades/" + s + "/", mig = [[L("Compatibilidades", "Compatibility"), "compatibilidades/"], [nombreTema(tema), null]];
       const esCargador = s.startsWith("cargadores-"), hayNo = g.filas.some((f) => tx(f[2]));
       const cab = [esCargador ? L("Cargador", "Magazine") : L("Pieza", "Part"), L("Vale en", "Fits"), ...(hayNo ? [L("No vale en", "Doesn't fit")] : []), L("Lo dicen", "Listed by")];
       const tabla = `<div class="tabla-guia tabla-compat"><table><thead><tr>${cab.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${g.filas.map(([q, v, no, us]) => `<tr><th scope="row">${esc(tx(q))}</th><td>${esc(tx(v))}</td>${hayNo ? `<td>${esc(tx(no)) || "–"}</td>` : ""}<td class="s">${fuentes(us)}</td></tr>`).join("")}</tbody></table></div>`;
-      const mias = ordenados().filter(tema[2]).filter((p, i, l) => conContenido(p) || (l.length < 13 && IDI === "es")).slice(0, 12);
       const citas = [...new Set([...g.filas.flatMap((f) => f[3]), ...(g.extra || [])].map(url))];
-      const otros = COMPAT_TEMAS.filter((t) => t[0] !== s && t[0].startsWith("cargadores-") === esCargador).slice(0, 5);
       return { ruta, indexar: true, titulo, descripcion: desc, md: { h1, resp: tx(g.resp), cab, filas: g.filas.map(([q, v, no, us]) => [tx(q), tx(v), ...(hayNo ? [tx(no) || "–"] : []), webs(us)]), faq },
-        jsonld: [organizacion(), migasLd(mig, ruta), { "@context": "https://schema.org", "@type": "Article", headline: h1, description: desc, abstract: tx(g.resp), inLanguage: LOC, datePublished: COMPAT.fecha, dateModified: COMPAT.fecha, image: absIdioma("og.png", "es"), mainEntityOfPage: absoluta(ruta), author: org, publisher: org, citation: citas },
-          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [[h1, tx(g.resp)], ...faq].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+        jsonld: [organizacion(), migasLd(mig, ruta), ...articuloLd(ruta, h1, desc, tx(g.resp), COMPAT.fecha, citas, faq)],
         html: `${migas(mig)}<article class="guia-texto"><header class="titular"><h1>${esc(h1)}</h1></header><p class="lead">${esc(tx(g.resp))}</p>
           ${seccion(L("Tabla de compatibilidad", "Compatibility chart"), tabla + `<p class="nota">${L("Lo que vale lo confirman al menos dos webs distintas. Lo que no vale, a veces solo lo avisa una. No lo hemos probado todo nosotros: mira tu versión antes de comprar.", "Whatever fits is confirmed by at least two different sites. Some of the things that don't fit are only flagged by one. We haven't tested everything ourselves: check your version before buying.")}</p>`)}
+          ${grupos.length ? seccion(L("Lista por tipo de pieza", "List by part type"), listaPorTipo(grupos) + notaCompat()) : ""}
           ${seccion(L("Preguntas frecuentes", "FAQ"), faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join(""))}
           <p class="s">${L("Por", "By")} ${esc(CANAL)}. ${L("Actualizado el", "Updated on")} <time datetime="${COMPAT.fecha}">${fechaLarga(COMPAT.fecha)}</time>.${(g.extra || []).length ? ` ${L("Más fuentes", "More sources")}: ${fuentes(g.extra)}.` : ""}</p></article>
-          ${mias.length ? seccion(L("En el catálogo", "In the catalogue"), rejilla(mias), tema[3] && D.productos.some((p) => p.plataformas.includes(tema[3])) ? [L("Ver todas", "See all"), "compatibles/" + tema[3] + "/"] : null) : ""}
-          ${seccion(L("Más compatibilidades", "More compatibility charts"), listaTemas(otros), [L("Ver todas", "See all"), "compatibilidades/"])}` };
+          ${enCatalogo(tema)}
+          ${seccion(L("Más compatibilidades", "More compatibility charts"), listaTemas(otrosTemas(tema)), [L("Ver todas", "See all"), "compatibilidades/"])}` };
     }
     function pagCompats() {
       if (!COMPAT) return null;
-      const ruta = "compatibilidades/", mig = [[L("Compatibilidades", "Compatibility"), null]], cargadores = COMPAT_TEMAS.filter((t) => t[0].startsWith("cargadores-")), piezas = COMPAT_TEMAS.filter((t) => !cargadores.includes(t));
+      const ruta = "compatibilidades/", mig = [[L("Compatibilidades", "Compatibility"), null]], cargadores = COMPAT_TEMAS.filter((t) => t[0].startsWith("cargadores-")), listas = COMPAT_TEMAS.filter((t) => t[0].startsWith("piezas-")), piezas = COMPAT_TEMAS.filter((t) => !cargadores.includes(t) && !listas.includes(t));
       const reps = ordenados().filter((p) => esReplica(p) && p.conf.length).sort((a, b) => b.conf.length - a.conf.length).slice(0, 24);
       const plats = Object.keys(PLAT).filter((k) => k !== "jugador" && k !== "cabeza" && D.productos.some((p) => p.plataformas.includes(k)));
       return { ruta, indexar: true, titulo: L("Compatibilidades de airsoft: cargadores y piezas", "Airsoft compatibility: magazines and parts"),
         descripcion: L("Qué cargador, pieza o funda vale en cada réplica de airsoft: Glock, Hi-Capa, M4, AK, MP5, SR25, VSR-10 y más. Cada dato, confirmado en dos webs.", "Which magazine, part or holster fits each airsoft gun: Glock, Hi-Capa, M4, AK, MP5, SR25, VSR-10 and more. Every entry confirmed by two sites."),
         jsonld: [organizacion(), migasLd(mig, ruta), { "@context": "https://schema.org", "@type": "ItemList", name: L("Compatibilidades de airsoft", "Airsoft compatibility"), itemListElement: COMPAT_TEMAS.map((t, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta(ruta + t[0] + "/"), name: nombreTema(t) })) }],
         html: `${migas(mig)}<header class="titular"><h1>${L("Compatibilidades de airsoft", "Airsoft compatibility")}</h1></header><p class="lead">${L("Busca tu réplica y mira qué le vale y qué no. Cada dato lo confirman al menos dos webs, y las tienes enlazadas.", "Find your gun and see what fits and what doesn't. Every entry is confirmed by at least two sites, all linked.")}</p>
-          ${seccion(L("Cargadores", "Magazines"), listaTemas(cargadores))}${seccion(L("Piezas y accesorios", "Parts and accessories"), listaTemas(piezas))}
+          ${seccion(L("Piezas por réplica", "Parts by gun"), listaTemas(listas))}${seccion(L("Cargadores", "Magazines"), listaTemas(cargadores))}${seccion(L("Piezas y accesorios", "Parts and accessories"), listaTemas(piezas))}
           ${reps.length ? seccion(L("Réplicas con más piezas confirmadas", "Guns with the most confirmed parts"), `<div class="lista guia">${reps.map((p) => `<a class="fila" href="${href("p/" + p.id + "/")}">${icono(p.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)}</span></span><span class="cuenta">${p.conf.length}</span><span class="chev">›</span></a>`).join("")}</div>`) : ""}
           ${seccion(L("Por plataforma", "By platform"), `<div class="pie-cats">${plats.map((k) => `<a href="${href("compatibles/" + k + "/")}">${esc(PLATN(k))}</a>`).join("")}</div>`)}` };
     }
