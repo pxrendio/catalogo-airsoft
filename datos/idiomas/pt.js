@@ -1681,6 +1681,7 @@ window.IDIOMAS.pt = {
     "idogear-molle-belt": [null, "Cinto acolchoado com MOLLE."],
     "idogear-6354do-glock-holster": [null, "Coldre para transportar a réplica."],
     "specna-arms-sa-e23-edge-2-0": [null, "Réplica elétrica tipo M4."],
+    "perun-v3-integrated": [null, "Eletrónica para gearbox V3."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplica elétrica da família SR25 com guarda-mão M-LOK e eletrónica E2. Review completa da Aprende Airsoft."

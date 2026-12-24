@@ -1681,6 +1681,7 @@ window.IDIOMAS.fr = {
     "idogear-molle-belt": [null, "Ceinture rembourrée avec MOLLE."],
     "idogear-6354do-glock-holster": [null, "Holster pour porter la réplique."],
     "specna-arms-sa-e23-edge-2-0": [null, "Fusil électrique type M4."],
+    "perun-v3-integrated": [null, "Électronique pour gearbox V3."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplique électrique de la famille SR25 avec garde-main M-LOK et électronique E2. Test complet par Aprende Airsoft."

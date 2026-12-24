@@ -964,6 +964,8 @@
     [CH, "Idogear", "MOLLE Belt", "Cinturón", ["jugador"], "Cinturón acolchado con MOLLE."],
     [PI, "Idogear", "6354DO Glock Holster", "Pistolera", ["jugador"], "Funda para llevar la réplica."],
     [F, "Specna Arms", "SA-E23 EDGE 2.0", "AEG", ["aeg", "m4-aeg"], "Fusil eléctrico tipo M4."],
+    // ---- ADZZZYs ARMOURY (reviews de creadores) ----
+    [I, "Perun", "V3 Integrated", "AEG", ["gearbox-v3"], "Electrónica para gearbox V3."],
   ];
 
   const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -1825,6 +1827,9 @@
       ["idogear-molle-belt", "fJ-Xob0ABMU", "2022-12-07"],
       ["idogear-6354do-glock-holster", "9PrlPlYIGN0", "2022-11-30"],
       ["specna-arms-sa-e23-edge-2-0", "TIBc8TmIFj0", "2022-09-24"],
+    ] },
+    { nombre: "ADZZZYs ARMOURY", canal: "https://www.youtube.com/channel/UCcyNg-OD1ayZCmhR87irlPQ", permiso: "2026-12-24", subido: "2026-12-24T06:00:00Z", videos: [
+      ["perun-v3-integrated", "W89YpF3w7Ds", "2026-12-11"],
     ] },
   ];
   CREADORES.forEach((c) => c.videos.forEach(([producto, yt, fecha, tipo]) => reviews.push({ producto, url: "https://www.youtube.com/watch?v=" + yt, autor: c.nombre, fecha, ...(tipo ? { tipo } : {}), ...(c.subido ? { subido: c.subido } : {}) })));

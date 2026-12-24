@@ -1681,6 +1681,7 @@ window.IDIOMAS.it = {
     "idogear-molle-belt": [null, "Cinturone imbottito con MOLLE."],
     "idogear-6354do-glock-holster": [null, "Fondina per portare la replica."],
     "specna-arms-sa-e23-edge-2-0": [null, "Fucile elettrico tipo M4."],
+    "perun-v3-integrated": [null, "Elettronica per gearbox V3."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Replica elettrica della famiglia SR25 con paramano M-LOK ed elettronica E2. Recensione completa di Aprende Airsoft."
