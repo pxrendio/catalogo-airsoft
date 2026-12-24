@@ -997,6 +997,8 @@
     [D, "Archwick", "SPR 300", "Muelle", [], "Fusil de precisión de muelle de ARCHWICK."],
     [O, "VictOptics", "Rangefinder", "", [], "Telémetro para medir distancias."],
     [O, "OPP Tactical", "M5b", "Óptica", ["rail-picatinny"], "Visor de punto rojo."],
+    // ---- Supa Airsoft (reviews de creadores) ----
+    [HP, "T238", "OLED Meteor FCU", "HPA", ["hpa"], "FCU con pantalla OLED para motores HPA."],
   ];
 
   const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -1899,6 +1901,9 @@
       ["victoptics-rangefinder", "UnNnbu081N4", "2024-07-15"],
       ["victoptics-s4-4-16x44", "7JqrJ1IXEGs", "2024-06-14"],
       ["opp-tactical-m5b", "M2IySQpjTdY", "2024-05-15"],
+    ] },
+    { nombre: "Supa Airsoft", canal: "https://www.youtube.com/@supaairsoft", permiso: "2026-12-24", subido: "2026-12-24T21:50:00Z", videos: [
+      ["t238-oled-meteor-fcu", "MTubfqM198o", "2024-12-19"],
     ] },
   ];
   CREADORES.forEach((c) => c.videos.forEach(([producto, yt, fecha, tipo]) => reviews.push({ producto, url: "https://www.youtube.com/watch?v=" + yt, autor: c.nombre, fecha, ...(tipo ? { tipo } : {}), ...(c.subido ? { subido: c.subido } : {}) })));

@@ -1743,6 +1743,7 @@ window.IDIOMAS.pt = {
     "archwick-spr-300": [null, "Réplica de precisão de mola da ARCHWICK."],
     "victoptics-rangefinder": [null, "Telémetro para medir distâncias."],
     "opp-tactical-m5b": [null, "Mira de ponto vermelho."],
+    "t238-oled-meteor-fcu": [null, "FCU com ecrã OLED para motores HPA."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplica elétrica da família SR25 com guarda-mão M-LOK e eletrónica E2. Review completa da Aprende Airsoft."

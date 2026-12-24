@@ -640,6 +640,7 @@
     "archwick-spr-300": [null, "Spring precision rifle by ARCHWICK."],
     "victoptics-rangefinder": [null, "Rangefinder for measuring distances."],
     "opp-tactical-m5b": [null, "Red dot sight."],
+    "t238-oled-meteor-fcu": [null, "FCU with an OLED screen for HPA engines."],
     "g-g-sr25-s-e2-apc-m-lok": [null, "Electric replica from the SR25 family with M-LOK handguard and E2 electronics. Full review by Aprende Airsoft."],
     "ares-amoeba-am-013-ar-soc": [null, "ARES M4 with an in-house gearbox design and M-LOK handguard."],
     "poseidon-avenger-qrf": [null, "Electric M4 by Poseidon."],
