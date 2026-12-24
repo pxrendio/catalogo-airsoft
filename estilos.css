@@ -610,6 +610,7 @@ html.claro .conf-marca { color: #000; opacity: .35; }
 .tabla-guia table { border-collapse: collapse; width: 100%; font-size: 15px; }
 .tabla-guia th, .tabla-guia td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(128,128,128,.25); min-width: 72px; }
 .tabla-guia tr:last-child > * { border-bottom: 0; }
+.tabla-compat th[scope=row] { font-weight: 600; min-width: 128px; } .tabla-compat td { min-width: 132px; line-height: 1.45; } .tabla-compat thead th { font-size: 13px; color: var(--s1); }
 /* normas por país */
 .tabla-normas th:first-child { position: sticky; left: 0; background: var(--celda); z-index: 1; min-width: 108px; }
 .tabla-normas td { min-width: 104px; } .tabla-normas thead th { font-size: 13px; color: var(--s1); font-weight: 600; }

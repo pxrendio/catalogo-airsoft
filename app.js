@@ -425,7 +425,7 @@
       if (completo) N.construir(d);
       ponerVotos(d); ponerAviso();
       // ¿Se ha aprobado algo después de generar esta página? Solo entonces se repinta (nunca si estás escribiendo o viendo un vídeo)
-      if (window.CatalogoNucleo.huellaHoja(d) === document.body.dataset.hoja || /^(guias|normas|donde-jugar|sobre|privacidad|colabora|anadir|editar-videos|configurador|tiro-en-seco)\//.test(document.body.dataset.ruta)) return;
+      if (window.CatalogoNucleo.huellaHoja(d) === document.body.dataset.hoja || /^(guias|normas|donde-jugar|compatibilidades|sobre|privacidad|colabora|anadir|editar-videos|configurador|tiro-en-seco)\//.test(document.body.dataset.ruta)) return;
       return conCatalogo().then(() => { if (!tocado) pintar(true); });
     }).catch((e) => console.warn("No se pudo leer la hoja", e));
   }

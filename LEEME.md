@@ -63,6 +63,7 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 - Español en `/`, inglés en `/en/` (mismas rutas). Cada página enlaza su versión en el otro idioma (botón ES/EN arriba, `hreflang` y sitemap con alternativas).
 - **¿Merece la pena? (lo que se dice en internet):** los resúmenes con fuentes están en `datos/opiniones-web.js`. Para añadir otra réplica copia una entrada, cambia el id y escribe solo lo que digan las fuentes enlazadas. No cuentan como votos ni estrellas. La opinión de Aprende Airsoft va en el campo `aa`.
 - **Guías:** están en `datos/guias.js` (solo en español). Al añadir una sale sola en `/guias/`, el sitemap y llms.txt.
+- **Páginas de compatibilidad (`/compatibilidades/`):** textos, tablas y fuentes en los 7 idiomas en `datos/compat-paginas.js`; cada una necesita su línea en `COMPAT_TEMAS` (`nucleo.js`), que decide qué fichas la enlazan. `node generar.js` se para si una fila o pregunta tiene menos de 2 webs. Al final de `datos/compatibles-web.js`, `COMPATIBLES_PIEZAS` guarda piezas por réplica con las direcciones abreviadas.
 - **Compatibilidades confirmadas en 2 webs:** están en `datos/compatibles-web.js`. Cada pieza de `si` necesita enlaces de dos webs distintas que nombren esa réplica; si falta una, `node generar.js` se para. En `no` va lo que no encaja. «Comprobado» sigue siendo solo lo que habéis probado vosotros.
 - Las traducciones del catálogo base están en `datos/ingles.js`. Si añades un producto a `datos/catalogo.js`, pon su traducción ahí (si no, en inglés sale el texto en español).
 
