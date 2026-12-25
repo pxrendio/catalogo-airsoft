@@ -2854,6 +2854,13 @@ window.IDIOMAS.it = {
     "tuxapo-tpv302": [null, "Plate carrier per caricatori ed equipaggiamento."],
     "emg-strike-industries-sentinel": [null, "Fucile elettrico tipo AR-15."],
     "matrix-m4a1-gbbr": [null, "Fucile a gas blowback tipo M4A1."],
+    "cyma-cm-650b": [null, "Fucile elettrico tipo KAC SR-47. Paramano M-LOK."],
+    "arcturus-ar01-cb": [null, "Fucile elettrico tipo M4."],
+    "umarex-hk-mp5k": [null, "Mitra elettrico tipo MP5K."],
+    "vav-yakeda-ultra-lightweight-vest": [null, "Gilet tattico."],
+    "vav-yakeda-tactical-vest": [null, "Gilet tattico."],
+    "redemption-tactical-tactical-vest": [null, "Gilet tattico."],
+    "isotac-thunderstrike-v2": [null, "Granata da softair."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Replica elettrica della famiglia SR25 con paramano M-LOK ed elettronica E2. Recensione completa di Aprende Airsoft."

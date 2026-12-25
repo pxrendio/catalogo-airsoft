@@ -2854,6 +2854,13 @@ window.IDIOMAS.de = {
     "tuxapo-tpv302": [null, "Plattenträger für Magazine und Ausrüstung."],
     "emg-strike-industries-sentinel": [null, "Gewehr vom Typ AR-15 mit Elektroantrieb."],
     "matrix-m4a1-gbbr": [null, "Gewehr vom Typ M4A1 mit Gas-Blowback."],
+    "cyma-cm-650b": [null, "Gewehr vom Typ KAC SR-47 mit Elektroantrieb. M-LOK-Handschutz."],
+    "arcturus-ar01-cb": [null, "Gewehr vom Typ M4 mit Elektroantrieb."],
+    "umarex-hk-mp5k": [null, "Maschinenpistole vom Typ MP5K mit Elektroantrieb."],
+    "vav-yakeda-ultra-lightweight-vest": [null, "Taktische Weste."],
+    "vav-yakeda-tactical-vest": [null, "Taktische Weste."],
+    "redemption-tactical-tactical-vest": [null, "Taktische Weste."],
+    "isotac-thunderstrike-v2": [null, "Airsoft-Granate."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektrische Replika aus der SR25-Familie mit M-LOK-Handschutz und E2-Elektronik. Ausführlicher Test von Aprende Airsoft."

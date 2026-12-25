@@ -2854,6 +2854,13 @@ window.IDIOMAS.fr = {
     "tuxapo-tpv302": [null, "Porte-plaques pour chargeurs et équipement."],
     "emg-strike-industries-sentinel": [null, "Fusil électrique type AR-15."],
     "matrix-m4a1-gbbr": [null, "Fusil à gaz blowback type M4A1."],
+    "cyma-cm-650b": [null, "Fusil électrique type KAC SR-47. Garde-main M-LOK."],
+    "arcturus-ar01-cb": [null, "Fusil électrique type M4."],
+    "umarex-hk-mp5k": [null, "Pistolet-mitrailleur électrique type MP5K."],
+    "vav-yakeda-ultra-lightweight-vest": [null, "Gilet tactique."],
+    "vav-yakeda-tactical-vest": [null, "Gilet tactique."],
+    "redemption-tactical-tactical-vest": [null, "Gilet tactique."],
+    "isotac-thunderstrike-v2": [null, "Grenade d'airsoft."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplique électrique de la famille SR25 avec garde-main M-LOK et électronique E2. Test complet par Aprende Airsoft."

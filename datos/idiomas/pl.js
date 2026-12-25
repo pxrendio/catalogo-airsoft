@@ -2854,6 +2854,13 @@ window.IDIOMAS.pl = {
     "tuxapo-tpv302": [null, "Kamizelka plate carrier na magazynki i sprzęt."],
     "emg-strike-industries-sentinel": [null, "Karabin typu AR-15 z napędem elektrycznym."],
     "matrix-m4a1-gbbr": [null, "Karabin typu M4A1 z gazowym blowbackiem."],
+    "cyma-cm-650b": [null, "Karabin typu KAC SR-47 z napędem elektrycznym. Łoże M-LOK."],
+    "arcturus-ar01-cb": [null, "Karabin typu M4 z napędem elektrycznym."],
+    "umarex-hk-mp5k": [null, "Pistolet maszynowy typu MP5K z napędem elektrycznym."],
+    "vav-yakeda-ultra-lightweight-vest": [null, "Kamizelka taktyczna."],
+    "vav-yakeda-tactical-vest": [null, "Kamizelka taktyczna."],
+    "redemption-tactical-tactical-vest": [null, "Kamizelka taktyczna."],
+    "isotac-thunderstrike-v2": [null, "Granat airsoftowy."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Elektryczna replika z rodziny SR25 z łożem M-LOK i elektroniką E2. Pełna recenzja Aprende Airsoft."
