@@ -151,7 +151,7 @@ window.COMPATIBLES_WEB = {
 
 // Piezas sueltas contrastadas entre AirsoftZone y otra tienda (la segunda también nombra esa réplica). Webs abreviadas: a: AirsoftZone · r: RedWolf · p: Powair6 · b: Patrol Base
 // Webs abreviadas: r: RedWolf · p: Powair6 · b: Patrol Base · a: AirsoftZone · e: Evike · s: SixMM · g: Gunfire · t: Taiwangun · k: BB-Shop · u: Airsoft-Guns → [antes, después]
-window.COMPAT_WEBS = { r: ["https://www.redwolfairsoft.com/", ".html"], p: ["https://www.powair6.com/fr/", ".html"], b: ["https://www.patrolbase.co.uk/", ""], a: ["https://www.airsoftzone.com/en/p/", "/"], e: ["https://www.evike.com/products/", "/"], s: ["https://www.sixmm.com/products/", ""], g: ["https://gunfire.com/en/products/", ".html"], t: ["https://www.taiwangun.com/", ""], k: ["https://www.bb-shop.be/en/", ".html"], u: ["https://www.airsoft-guns.eu/p/", ""] };
+window.COMPAT_WEBS = { r: ["https://www.redwolfairsoft.com/", ".html"], p: ["https://www.powair6.com/fr/", ".html"], b: ["https://www.patrolbase.co.uk/", ""], a: ["https://www.airsoftzone.com/en/p/", "/"], e: ["https://www.evike.com/products/", "/"], s: ["https://www.sixmm.com/products/", ""], g: ["https://gunfire.com/en/products/", ".html"], t: ["https://www.taiwangun.com/", ""], k: ["https://www.bb-shop.be/en/", ".html"], u: ["https://www.airsoft-guns.eu/p/", ""], h: ["https://www.begadi.com/", ".html"], w: ["https://www.airsoftworld.net/", ".html"], q: ["https://www.ak2m4.co.uk/", ""], o: ["https://airsoftpro.cz/en/gun-parts-upgrade/", "-detail"] };
 window.COMPATIBLES_PIEZAS = {
   "tokyo-marui-vsr-10-pro-sniper": {
     "action-army-hop-up-rubber-vsr-10-and-hi-capa": ["a:hop-up-rubber-vsr-10-and-hi-capa-101973", "r:accessories-gbb-hop-ups-related-parts-action-army-hop-up-bucking-for-tokyo-marui-vsr-10-hi-capa-gbb"],
@@ -908,7 +908,29 @@ window.COMPATIBLES_FICHAS = {
   "krytac-silencerco-maxim-9-gbb-mag-gas-fill-valve": [[], ["piezas-maxim-9"], ["a:silencerco-maxim-9-gbb-mag-gas-fill-valve-124064", "p:chargeur-gbb/76468-krytac-valve-de-remplissage-de-gaz-pour-chargeur-silencerco-maxim-9-gbb"]],
   "krytac-silencerco-maxim-9-gbb-valve-hammer": [[], ["piezas-maxim-9"], ["a:silencerco-maxim-9-gbb-valve-hammer-124069", "b:krytac-valve-knocker-for-silencerco-maxim-9-gbb"]],
   "amomax-paddle-holster-fur-we-vfc-m-p9": [[], ["piezas-m-p9"], ["a:paddle-holster-fuer-we-vfc-m-p9-108485", "t:tactical-holster/m-p9-airsoft-holster-series-black-amomax"]],
-  "krytac-silencerco-maxim-9-blowblack-housing-and-nozzle-assembly": [[], ["piezas-maxim-9"], ["a:silencerco-maxim-9-blowblack-housing-and-nozzle-assembly-124060", "b:krytac-blowback-housing-for-silencerco-maxim-9-gbb-pistol"]]
+  "krytac-silencerco-maxim-9-blowblack-housing-and-nozzle-assembly": [[], ["piezas-maxim-9"], ["a:silencerco-maxim-9-blowblack-housing-and-nozzle-assembly-124060", "b:krytac-blowback-housing-for-silencerco-maxim-9-gbb-pistol"]],
+  "cyma-magazine-ak-hicap-550rds": [[], ["piezas-ak"], ["a:magazine-ak-hicap-550rds-127646", "s:cymaitem-no-c-42-hi-cap-550rd-magazine-for-ak47-aeg-blk"]],
+  "lonex-steel-trigger-for-ak-series": [[], ["piezas-ak"], ["a:steel-trigger-for-ak-series-113146", "w:lonex-reinforced-trigger-for-ak-series"]],
+  "tokyo-marui-magazin-aug-hicap-330rds": [[], ["piezas-aug"], ["a:magazin-aug-hicap-330rds-101368", "s:tokyo-marui-aug-aeg-hi-cap-magazinerds"]],
+  "point-pc-tappet-plate-v3": [[], ["piezas-gearbox-v3"], ["a:pc-tappet-plate-v3-108930", "t:tapet-plate/tappet-plate-v3-point"]],
+  "laylax-nineball-glock-high-bullet-valve-neo-r": [["umarex-vfc-glock-17-gen-5", "tokyo-marui-glock-17-gen-4"], ["piezas-glock"], ["a:nineball-glock-high-bullet-valve-neo-r-113498", "k:laylax-high-bullet-valve-neo-r-vfcumarex-g-series", "s:nine-ball-vfc-glock-gbb-airsoft-gas-release-valve-high-bullet-neo-r"]],
+  "krytac-kriss-vector-safety-selector-lever-set": [["krytac-kriss-vector"], ["piezas-kriss-vector"], ["a:kriss-vector-safety-selector-lever-set-107592", "k:krytac-kriss-vector-safetyselector-lever-set"]],
+  "action-army-cylinder-kit-for-marui-l96": [[], ["piezas-l96-m24"], ["a:cylinder-kit-for-marui-l96-106135", "g:action-army-steel-cylinder-kit-with-steel-head-for-l96-series-replicas-1152240589"]],
+  "action-army-hop-up-rubber-l96": [[], ["piezas-l96-m24"], ["a:hop-up-rubber-l96-103485", "w:action-army-maruzen-aps-l96-hop-rubber"]],
+  "action-army-l96-teflon-cylinder-kit": [[], ["piezas-l96-m24"], ["a:l96-teflon-cylinder-kit-102919", "w:action-army-teflon-cylinder-for-the-tokyo-marui-l96-series-rifles"]],
+  "maple-leaf-diamond-hop-up-rubber-75-for-well-l96-awp": [["well-mb4401-l96"], ["piezas-l96-m24"], ["a:diamond-hop-up-rubber-750-for-well-l96-awp-107411", "h:maple-leaf-75-awp-n-l96-hop-bucking"]],
+  "action-army-custom-outer-barrel-for-aac21-kjw-m700": [[], ["piezas-l96-m24"], ["a:custom-outer-barrel-for-aac21-kjw-m700-106294", "w:action-army-custom-outer-barrel-for-the-aac21-kj-m700-rifles"]],
+  "action-army-marui-m40a5-m150-spring": [[], ["piezas-l96-m24"], ["a:marui-m40a5-m150-spring-106991", "w:action-army-m150-upgrade-spring-for-the-tokyo-marui-m40a5-series-rifles"]],
+  "aps-magazin-m4-u-mag-hicap-300rds": [[], ["piezas-m4-electrico"], ["a:magazin-m4-u-mag-hicap-300rds-106605", "s:aps-aeg-m4-m16-series300-rds-magazine-tan"]],
+  "krytac-lvoa-c-complete-upper-receiver-assembly": [[], ["piezas-m4-electrico"], ["a:lvoa-c-complete-upper-receiver-assembly-107584", "p:corps-pieces-aeg/11284-krytac-upper-receiver-m4-lvoa-noir"]],
+  "prometheus-air-nozzle-for-m16-a2-m4": [[], ["piezas-m4-electrico"], ["a:air-nozzle-for-m16-a2-m4-101330", "k:laylax-prometheus-sealing-nozzle-for-m16-a2-m4"]],
+  "we-m9-nozzle-set": [[], ["piezas-m9"], ["a:m9-nozzle-set-104491", "h:we-m9-part-10-loading-nozzle"]],
+  "fma-p90-sling-swivel-end": [["krytac-fn-p90", "jing-gong-jg-p90"], ["piezas-p90"], ["a:p90-sling-swivel-end-101579", "k:fma-p90-sling-swivel-end"]],
+  "fma-p90-sling-swivel-end-v2": [["krytac-fn-p90", "jing-gong-jg-p90"], ["piezas-p90"], ["a:p90-sling-swivel-end-v2-104794", "k:fma-p90-sling-swivel-end-v2"]],
+  "tokyo-marui-magazin-scorpion-mod-m-hicap-260rds": [["asg-cz-scorpion-evo-3-a1"], ["piezas-scorpion-evo"], ["a:magazin-scorpion-mod.m-hicap-260rds-108178", "r:magazines-tokyo-marui-aeg-hicap-tokyo-marui-260rds-scorpion-mod-m-magazine"]],
+  "action-army-vsr-10-reinforced-trigger-base-set": [["tokyo-marui-vsr-10-pro-sniper"], [], ["a:vsr-10-reinforced-trigger-base-set-102925", "g:reinforced-action-army-trigger-pull-for-vsr-10-1152238571"]],
+  "maple-leaf-vsr-10-twisted-solid-bolt-handle-knob-for-right-hand": [["tokyo-marui-vsr-10-pro-sniper"], [], ["a:vsr-10-twisted-solid-bolt-handle-knob-for-right-hand-109914", "k:maple-leaf-vsr-10-twisted-solid-bolt-handle-with-e"]],
+  "tokyo-marui-vsr-10-scope-mount-base": [["tokyo-marui-vsr-10-pro-sniper"], [], ["a:vsr-10-scope-mount-base-101013", "u:mount-base-vsr-10-tokyo-marui"]]
 };
 // Las que encajan en una réplica concreta se suman a COMPATIBLES_WEB; las páginas las usa nucleo.js
 (function () {

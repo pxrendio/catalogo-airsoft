@@ -448,6 +448,7 @@ window.IDIOMAS.pt = {
     "One owner rates its range and accuracy as excellent.": "Um dono considera excelentes o alcance e a precisão.",
     "airsoft-forums.uk (2020)": "airsoft-forums.uk (2020)",
     "Gas Glocks": "Glock a gás",
+    "SCAR AEGs": "SCAR elétricas",
     "Electric M4s": "M4 elétricas",
     "Parts": "Peças",
     "Parts by gun": "Peças por réplica",

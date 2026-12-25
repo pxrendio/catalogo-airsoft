@@ -1016,6 +1016,15 @@
       ["piezas-arp9", "G&G ARP9", (p) => esReplica(p) && /arp-?9/.test(p.id)],
       ["piezas-mtw-9", "WOLVERINE MTW", (p) => esReplica(p) && /-mtw-/.test(p.id), "hpa"],
       ["piezas-sr25-hk417", "SR25 / HK417", (p) => esReplica(p) && /sr-?25|ar-?308|m110(-|$)|417/.test(p.id), "sr25-gg"],
+      ["piezas-scar-electrico", L("SCAR eléctricas", "SCAR AEGs"), (p) => esReplica(p) && p.sistema === "AEG" && /scar/.test(p.id)],
+      ["piezas-g36", "G36", (p) => esReplica(p) && /g3[69]/.test(p.id), "g36-aeg"],
+      ["piezas-g3", "G3 / MC51", (p) => esReplica(p) && p.sistema !== "GBB" && /(^|-)(g3|g3a[34]|mc51|t3)(-|$)/.test(p.id)],
+      ["piezas-aug", "AUG", (p) => esReplica(p) && p.sistema !== "GBB" && /(^|-)aug(-|$)/.test(p.id)],
+      ["piezas-mpx", "SIG MPX / MCX", (p) => esReplica(p) && /(^|-)(mpx|mcx)(-|$)/.test(p.id)],
+      ["piezas-m14", "M14", (p) => esReplica(p) && /(^|-)m14(-|$)/.test(p.id)],
+      ["piezas-svd", "SVD Dragunov", (p) => esReplica(p) && /svd|dragunov/.test(p.id)],
+      ["piezas-l96-m24", "L96, M24 / M40", (p) => esReplica(p) && /(^|-)(l96|m24|m40a?\d?|aws)(-|$)/.test(p.id)],
+      ["piezas-m870", "M870", (p) => esReplica(p) && /m870/.test(p.id)],
       ["piezas-m249", "M249", (p) => esReplica(p) && /m249/.test(p.id)],
       ["piezas-srs-hti", "SILVERBACK SRS / HTI", (p) => esReplica(p) && /silverback-(srs|hti)/.test(p.id)],
       ["piezas-tac-41", "SILVERBACK TAC-41", (p) => esReplica(p) && /tac-41/.test(p.id)],
@@ -1037,7 +1046,7 @@
     const listaTemas = (ts) => `<div class="lista guia">${ts.map((t) => `<a class="fila" href="${href("compatibilidades/" + t[0] + "/")}">${icono(t[0].startsWith("cargadores-") ? "Cargadores" : t[4] || "Piezas internas")}<span class="fila-txt"><span class="t">${esc(nombreTema(t))}</span></span><span class="chev">›</span></a>`).join("")}</div>`;
     const temasDe = (p) => COMPAT_TEMAS.filter((t) => (p.temas || []).includes(t[0]) || t[2](p)).slice(0, 6);
     const temasDeCat = (c) => (c === "Cargadores" ? COMPAT_TEMAS.filter((t) => t[0].startsWith("cargadores-")) : COMPAT_TEMAS.filter((t) => t[4] === c));
-    const NOMBRES_WEB = { "www.redwolfairsoft.com": "RedWolf", "www.powair6.com": "Powair6", "www.patrolbase.co.uk": "Patrol Base", "www.airsoftzone.com": "AirsoftZone", "www.evike.com": "Evike", "www.sixmm.com": "SixMM", "gunfire.com": "Gunfire", "www.taiwangun.com": "Taiwangun", "www.bb-shop.be": "BB-Shop", "www.airsoft-guns.eu": "Airsoft-Guns" };
+    const NOMBRES_WEB = { "www.redwolfairsoft.com": "RedWolf", "www.powair6.com": "Powair6", "www.patrolbase.co.uk": "Patrol Base", "www.airsoftzone.com": "AirsoftZone", "www.evike.com": "Evike", "www.sixmm.com": "SixMM", "gunfire.com": "Gunfire", "www.taiwangun.com": "Taiwangun", "www.bb-shop.be": "BB-Shop", "www.airsoft-guns.eu": "Airsoft-Guns", "www.begadi.com": "BEGADI", "www.airsoftworld.net": "Airsoft World", "www.ak2m4.co.uk": "AK2M4", "airsoftpro.cz": "AirsoftPro" };
     const enIdioma = (x) => (Array.isArray(x) ? x[IDIX] : x || "");
     const rellena = (t, o) => Object.entries(o).reduce((a, [k, v]) => a.replace("{" + k + "}", () => v), enIdioma(t));
     const mayus = (x) => x.replace(/^./, (y) => y.toUpperCase());
