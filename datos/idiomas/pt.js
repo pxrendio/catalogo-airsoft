@@ -2854,6 +2854,13 @@ window.IDIOMAS.pt = {
     "tuxapo-tpv302": [null, "Porta-placas para carregadores e equipamento."],
     "emg-strike-industries-sentinel": [null, "Réplica elétrica tipo AR-15."],
     "matrix-m4a1-gbbr": [null, "Réplica a gás com blowback tipo M4A1."],
+    "cyma-cm-650b": [null, "Réplica elétrica tipo KAC SR-47. Guarda-mão M-LOK."],
+    "arcturus-ar01-cb": [null, "Réplica elétrica tipo M4."],
+    "umarex-hk-mp5k": [null, "Pistola-metralhadora elétrica tipo MP5K."],
+    "vav-yakeda-ultra-lightweight-vest": [null, "Colete tático."],
+    "vav-yakeda-tactical-vest": [null, "Colete tático."],
+    "redemption-tactical-tactical-vest": [null, "Colete tático."],
+    "isotac-thunderstrike-v2": [null, "Granada de airsoft."],
     "g-g-sr25-s-e2-apc-m-lok": [
     null,
     "Réplica elétrica da família SR25 com guarda-mão M-LOK e eletrónica E2. Review completa da Aprende Airsoft."
