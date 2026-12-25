@@ -448,6 +448,7 @@ window.IDIOMAS.pl = {
     "One owner rates its range and accuracy as excellent.": "Jeden właściciel ocenia zasięg i celność jako znakomite.",
     "airsoft-forums.uk (2020)": "airsoft-forums.uk (2020)",
     "Gas Glocks": "Glocki na gaz",
+    "SCAR AEGs": "Elektryczne SCAR",
     "Electric M4s": "Elektryczne M4",
     "Parts": "Części",
     "Parts by gun": "Części według repliki",

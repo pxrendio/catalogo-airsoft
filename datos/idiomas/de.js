@@ -448,6 +448,7 @@ window.IDIOMAS.de = {
     "One owner rates its range and accuracy as excellent.": "Ein Besitzer bewertet Reichweite und Präzision als hervorragend.",
     "airsoft-forums.uk (2020)": "airsoft-forums.uk (2020)",
     "Gas Glocks": "Gas-Glocks",
+    "SCAR AEGs": "Elektrische SCAR",
     "Electric M4s": "Elektrische M4",
     "Parts": "Teile",
     "Parts by gun": "Teile nach Replika",
