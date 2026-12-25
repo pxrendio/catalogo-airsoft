@@ -360,6 +360,8 @@
     // Orden en la ficha: primero las reviews largas (horizontales), luego Shorts, luego TikTok/Instagram
     const pesoVideo = (v) => { const i = video(v.url); return i.enlace ? 4 : !i.vertical ? 0 : i.yt ? 1 : 2; };
     // Las reviews largas primero; entre iguales, la última que se ha subido
+    // Creadores que solo dejan el vídeo en la ficha de su producto (soloFicha en CREADORES): ni el vídeo ni su miniatura salen en otras páginas
+    const videosFuera = (p) => p.reviews.filter((v) => !v.soloFicha);
     const ordenVideos = (a, b) => pesoVideo(a) - pesoVideo(b) || b._t - a._t;
     // Los creadores que nos dejan enseñar sus vídeos (CREADORES en datos/catalogo.js) llevan enlace a su canal
     const CANALES = BASE.canales || {}, canalDe = (a) => (Object.prototype.hasOwnProperty.call(CANALES, a) ? CANALES[a] : "");
@@ -431,7 +433,7 @@
         ${p.reviews.length ? `<span class="chip-video" title="${L("Tiene review en vídeo", "Has a video review")}">▶</span>` : ""}<span class="pill">${L("Ver", "View")}</span></a>`;
     }
     function ficha(p) { // tarjeta grande para carruseles
-      const v = p.reviews.slice().sort(ordenVideos).map((r) => video(r.url)).find((i) => i.yt); // portada: la review larga si la hay
+      const v = videosFuera(p).sort(ordenVideos).map((r) => video(r.url)).find((i) => i.yt); // portada: la review larga si la hay
       return `<a class="tarjeta" href="${href("p/" + p.id + "/")}">
         <span class="portada-t" style="--c:${(CAT_ICONO[p.categoria] || [, "#8E8E93"])[1]}">${v ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="${L("Review de", "Review of")} ${esc(p.nombre)}" loading="lazy" width="320" height="180">` : p.foto && urlSegura(p.foto) ? `<img class="foto-t" src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" width="320" height="180" referrerpolicy="no-referrer">` : icono(p.categoria, "xl")}</span>
         <span class="t">${esc(p.modelo)}</span><span class="s">${esc(V(p.marca))}</span>${nota(p)}</a>`;
@@ -598,7 +600,7 @@
     }
     function htmlRecomendacion(lista, r) {
       const ids = lista.map((x) => x.p.id);
-      return `<div class="recos">${lista.map(({ p, m, g }, i) => { const v = p.reviews.slice().sort(ordenVideos)[0];
+      return `<div class="recos">${lista.map(({ p, m, g }, i) => { const v = videosFuera(p).sort(ordenVideos)[0];
         return `<article class="reco"><div class="reco-cab"><span class="reco-n">${i + 1}</span>${icono(p.categoria, "l")}<div><a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
           <span class="s">${esc(CAT(p.categoria))}${p.sistema ? " · " + esc(V(p.sistema)) : ""} · ${esc(GAMA_TXT[g])}</span></div></div>
           ${v ? `<div class="videos">${htmlVideo(v, p)}</div>` : `<p class="vacio-peq">${L("Aún no tiene vídeo. ¿Tienes uno?", "No video yet. Got one?")} <a href="${href("p/" + p.id + "/")}#reviews">${L("Añádelo", "Add it")}</a></p>`}
@@ -734,7 +736,7 @@
       });
       const cuando = (v) => alta.get(v) || v._t;
       D.productos.forEach((p) => {
-        const v = p.reviews.filter((x) => x._t > 1e11).sort((a, b) => cuando(b) - cuando(a))[0]; if (v) xs.push({ p, v, t: cuando(v), alta: alta.has(v) });
+        const v = videosFuera(p).filter((x) => x._t > 1e11).sort((a, b) => cuando(b) - cuando(a))[0]; if (v) xs.push({ p, v, t: cuando(v), alta: alta.has(v) });
         p.opiniones.forEach((o) => { const t = Date.parse(o.fecha || ""); if (!isNaN(t)) xs.push({ p, o, t }); });
       });
       xs.sort((a, b) => b.t - a.t || (a.v && b.v ? b.v._t - a.v._t : 0));
@@ -1306,7 +1308,7 @@
         ruta: "p/" + p.id + "/", indexar: conContenido(p),
         titulo: w ? L(`${p.nombre}: opiniones, fallos y si merece la pena`, F`${p.nombre} review: pros, problems and is it worth it?`)
           : L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, F`${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
-        descripcion: descCorta, imagen: p.foto && urlSegura(p.foto) ? p.foto : (p.reviews.map((v) => video(v.url).yt).filter(Boolean).map((y) => "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg")[0] || ""),
+        descripcion: descCorta, imagen: p.foto && urlSegura(p.foto) ? p.foto : (videosFuera(p).map((v) => video(v.url).yt).filter(Boolean).map((y) => "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg")[0] || ""),
         jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [...pregWeb, ...preguntas].filter(([, a]) => a).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
         html: `${migas(mig)}
           <header class="app-cab">${p.foto && urlSegura(p.foto) ? `<img class="foto-prod" src="${esc(p.foto)}" alt="${esc(p.nombre)}" width="160" height="160" loading="eager" referrerpolicy="no-referrer">` : icono(p.categoria, "xxl")}
@@ -1588,7 +1590,7 @@
         ...(ps.some((p) => p.web) ? [[L("Gusta (según foros y reviews)", "Liked (forums and reviews)"), "si", "pros", "+"], [L("Pegas (según foros y reviews)", "Downsides (forums and reviews)"), "no", "contras", "−"]].map(([et, c, cl, sg]) =>
           [et, (p) => p.web ? p.web[c].map((x) => `<span class="${cl}">${sg} ${esc(L(...x))}</span>`).join("<br>") + `<br><a class="s" href="${href("p/" + p.id + "/")}#merece">${L("Ver fuentes", "See sources")}</a>` : "–", null]) : [])
       ];
-      const cab = ps.map((p) => { const v = p.reviews.slice().sort(ordenVideos)[0];
+      const cab = ps.map((p) => { const v = videosFuera(p).sort(ordenVideos)[0];
         return `<div class="comp-cab">${icono(p.categoria, "l")}<a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
           ${v ? `<div class="video ${video(v.url).vertical ? "vertical" : "horizontal"} ${slug(video(v.url).red)}">${htmlVideo(v, p).replace(/^<div[^>]*><div[^>]*>|<\/div><p class="video-pie">[\s\S]*$/g, "")}</div>` : ""}
           <button class="pill gris quitar-comp" data-quitar="${esc(p.id)}" type="button">${L("Quitar", "Remove")}</button></div>`; }).join("");
@@ -1612,7 +1614,7 @@
       if (a.sistema && a.sistema === b.sistema && SIS[a.sistema]) fr.push(L(`Las dos son de sistema ${SIS[a.sistema]}.`, F`Both are ${SIS[a.sistema]}.`));
       else if (a.sistema && b.sistema && a.sistema !== b.sistema) fr.push(L(`${a.nombre} es ${V(a.sistema)} y ${b.nombre} es ${V(b.sistema)}: elige según cómo juegas.`, F`The ${a.nombre} is ${V(a.sistema)} and the ${b.nombre} is ${V(b.sistema)}: pick based on how you play.`));
       [a, b].filter((p) => p.web).forEach((p) => fr.push(`${p.nombre}: ${L(...p.web.v)}`));
-      const rv = [a, b].filter((p) => p.reviews.length);
+      const rv = [a, b].filter((p) => videosFuera(p).length);
       if (rv.length) fr.push(L(`Tienes review en vídeo de ${rv.map((p) => p.nombre).join(" y ")} más abajo.`, F`There's a video review of the ${rv.map((p) => p.nombre).join(" & ")} below.`));
       return fr.join(" ");
     }
