@@ -1375,5 +1375,89 @@ window.IDIOMAS.pl.guias = {
    ]
   ],
   "nota": "Ceny się zmieniają. Podaliśmy datę, żeby było wiadomo, z kiedy są."
+ },
+ "mejor-pistola-airsoft": {
+  "corto": "AAP-01, Hi-Capa, Glock czy MK23: który i do czego",
+  "titulo": "Najlepszy pistolet ASG w dobrej cenie: który kupić",
+  "h1": "Najlepszy pistolet ASG w stosunku jakości do ceny",
+  "desc": "Jaki pistolet ASG kupić przy twoim budżecie: AAP-01, Hi-Capa, Glock, MK23 czy elektryczny. Zalety, wady i ceny każdego napędu.",
+  "lead": "Dla większości graczy to Action Army AAP-01: kosztuje około 95 €, działa dobrze prosto z pudełka i ma części do wszystkiego. Jeśli niezawodność jest dla ciebie ważniejsza niż cena, zobacz Tokyo Marui.",
+  "s": [
+   [
+    "Sześć pistoletów, które polecają gracze",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Pistolet</th><th scope=\"col\">Napęd</th><th scope=\"col\">Największa zaleta</th><th scope=\"col\">Największa wada</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/action-army-aap-01-assassin/\">Action Army AAP-01</a></th><td>Gaz, blowback</td><td>Tani i z ogromnym wyborem części</td><td>Kurek się zużywa</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-hi-capa-5-1/\">Tokyo Marui Hi-Capa 5.1</a></th><td>Gaz, blowback</td><td>Płynny i najłatwiejszy do przerabiania</td><td>Plastikowy zamek cierpi na green gazie</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-glock-17-gen-4/\">Tokyo Marui Glock 17 Gen 4</a></th><td>Gaz, blowback</td><td>Jeden z najbardziej niezawodnych, także na mrozie</td><td>Plastikowy zamek</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-mk23-socom/\">Tokyo Marui MK23</a></th><td>Gaz, nieruchomy zamek</td><td>Bardzo cichy i celny</td><td>Regulacja hop-upu jest uciążliwa</td></tr><tr><th scope=\"row\"><a href=\"@p/kj-works-cz-p-09/\">KJ Works CZ P-09</a></th><td>Gaz lub CO2</td><td>Właściciele chwalą wersję metalową</td><td>Niektóre magazynki tracą gaz</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm127-aep/\">Cyma CM127</a></th><td>Elektryczny (AEP)</td><td>Nie potrzebuje gazu i jest tani</td><td>Brak odrzutu</td></tr></tbody></table></div><p>Chcesz Glocka? Mamy <a href=\"@guias/que-glock-airsoft-comprar/\">osobny poradnik</a>. A jeśli wybierzesz AAP-01, zobacz, <a href=\"@guias/mejoras-aap-01/\">co ulepszyć najpierw</a>.</p>"
+   ],
+   [
+    "Gaz, CO2, elektryczny czy sprężynowy: ile kosztują",
+    "<p>Napęd zmienia pistolet bardziej niż marka. Oto najtańsze z każdego rodzaju w sklepie, z którym współpracujemy:</p><ul><li><b>Sprężynowy, od 16 €.</b> Przeładowujesz zamek przed każdym strzałem. Wystarczy do strzelania w domu, na rozgrywkę to za mało.</li><li><b>Elektryczny (AEP), od 42 €.</b> Działa na baterię, więc zimno mniej mu przeszkadza. Modele Cymy kosztują od 63 do 90 €.</li><li><b>CO2, od 52 €.</b> Strzela mocniej i lepiej znosi zimno. Zmierz go na chronografie, zanim zabierzesz go na pole.</li><li><b>Gaz, blowback, od 62 €.</b> Zamek pracuje przy każdym strzale. Metalowe WE zaczynają się od 97 €.</li></ul><p class=\"s\">Ceny z AirsoftZone z 20 grudnia 2026. Często się zmieniają, więc sprawdź dzisiejszą na stronie produktu.</p>"
+   ],
+   [
+    "Zanim zapłacisz",
+    "<ul><li><b>Limit na twoim polu.</b> Niektóre pistolety na CO2 są za mocne do budynków. Przelicz FPS na dżule <a href=\"@guias/calculadora-fps-julios-airsoft/\">kalkulatorem</a>.</li><li><b>Magazynki.</b> Sprawdź, ile kosztuje dodatkowy i czy da się go kupić. Do AAP-01 pasują magazynki do Glocków Tokyo Marui.</li><li><b>Gaz.</b> Pistolety Marui są zrobione pod łagodny gaz. Tu piszemy, <a href=\"@guias/gas-airsoft-green-gas-co2-frio/\">jaki gaz wybrać i co robi z nim zimno</a>.</li><li><b>Czy go potrzebujesz.</b> Nie masz jeszcze głównej repliki? <a href=\"@guias/que-replica-de-airsoft-comprar-para-empezar/\">Zacznij od niej</a>.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Jaki pistolet ASG ma najlepszy stosunek jakości do ceny?",
+    "Action Army AAP-01, za około 95 euro. Licz się z tym, że prędzej czy później wymienisz kurek."
+   ],
+   [
+    "Który pistolet ASG jest najbardziej niezawodny?",
+    "Gracze ciągle wskazują Tokyo Marui, zwłaszcza Glocka 17 i Hi-Capę 5.1. Kosztują więcej i mają plastikowy zamek."
+   ],
+   [
+    "Czy pistolety WE są dobre?",
+    "Zdania są podzielone. Są metalowe i tanie, ale część graczy opisuje awarie na mrozie, a inni są zadowoleni."
+   ],
+   [
+    "Lepszy pistolet na gaz czy na CO2?",
+    "CO2 strzela mocniej i lepiej znosi zimno. Gaz jest łagodniejszy dla pistoletu i rzadziej przekracza limit pola."
+   ]
+  ],
+  "nota": "Wybór jest nasz i opiera się na tym, co piszą gracze i kupujący w źródłach; z niektórych wątków mogliśmy przeczytać tylko fragmenty. Nie wypróbowaliśmy wszystkich tych pistoletów. AirsoftZone to sklep partnerski."
+ },
+ "mejores-marcas-airsoft": {
+  "corto": "Tokyo Marui, VFC, G&G, Specna, Cyma…: która do czego",
+  "titulo": "Najlepsze marki ASG: którą wybrać",
+  "h1": "Najlepsze marki ASG i w czym każda jest dobra",
+  "desc": "Jaką markę ASG wybrać: Tokyo Marui, VFC, GHK, G&G, Specna Arms, Cyma, Krytac, LCT czy WE. Zalety i wady każdej według graczy.",
+  "lead": "Żadna marka nie jest najlepsza we wszystkim. Gdy mowa o niezawodności, najczęściej pada nazwa Tokyo Marui. Na pierwszą tanią replikę elektryczną: Cyma albo Specna Arms. Na realistyczny gaz: VFC albo GHK.",
+  "s": [
+   [
+    "Jaka marka do czego",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Szukasz</th><th scope=\"col\">Zobacz</th><th scope=\"col\">Dlaczego</th></tr></thead><tbody><tr><th scope=\"row\">Pierwszej repliki elektrycznej</th><td>Specna Arms, Cyma, G&amp;G</td><td>Dobrze wyposażone za mniej niż 200 €</td></tr><tr><th scope=\"row\">Repliki elektrycznej na lata</th><td>Krytac, Tokyo Marui</td><td>Dobra opinia prosto z pudełka, ale wyższa cena</td></tr><tr><th scope=\"row\">AK</th><td>Cyma, LCT, E&amp;L</td><td>Cyma za cenę; LCT i E&amp;L za drewno i stal</td></tr><tr><th scope=\"row\">Karabinu gazowego</th><td>Tokyo Marui (MWS), VFC, GHK</td><td>MWS za niezawodność; VFC i GHK za realizm</td></tr><tr><th scope=\"row\">Pistoletu</th><td>Tokyo Marui, Action Army</td><td>Marui rzadko zawodzą; AAP-01 kosztuje około 95 €</td></tr><tr><th scope=\"row\">Snajperki</th><td>Silverback, Novritsch, Tokyo Marui</td><td>Dwie pierwsze są prawie gotowe do gry; VSR-10 to baza do ulepszeń</td></tr></tbody></table></div>"
+   ],
+   [
+    "Zalety i wady każdej marki",
+    "<ul><li><b>Tokyo Marui.</b> Działa prosto z pudełka, a części nie brakuje. W zamian ma małą moc i dużo plastiku.</li><li><b>VFC.</b> Z zewnątrz jedne z najlepszych, na oficjalnych licencjach. O częściach wewnętrznych zdania są bardzo różne.</li><li><b>GHK.</b> Solidne, realistyczne repliki gazowe. W niedawnym wątku jeden z graczy pisze, że kontrola jakości się pogorszyła.</li><li><b>G&amp;G.</b> Bardzo popularna na początek. Niektórzy uważają, że dziś kosztuje za dużo jak na to, co daje.</li><li><b>Specna Arms.</b> Dużo wyposażenia za tę cenę. Wykonanie różni się między egzemplarzami.</li><li><b>Cyma.</b> Jej metalowe AK mają bardzo dobrą opinię. Co do M4 gracze mają więcej wątpliwości.</li><li><b>Krytac.</b> Dobry gearbox i dobre wykonanie. Dla niektórych za droga.</li><li><b>WE.</b> Ogromny wybór replik gazowych i niskie ceny. Jest też najczęściej krytykowana za zużywanie się części.</li></ul>"
+   ],
+   [
+    "Marki z największą liczbą recenzji na tej stronie",
+    "<p>Policzyliśmy repliki każdej marki w katalogu i ich recenzje wideo:</p><div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Marka</th><th scope=\"col\">Repliki</th><th scope=\"col\">Recenzje wideo</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@marca/tokyo-marui/\">Tokyo Marui</a></th><td>84</td><td>155</td></tr><tr><th scope=\"row\"><a href=\"@marca/vfc/\">VFC</a></th><td>50</td><td>176</td></tr><tr><th scope=\"row\"><a href=\"@marca/novritsch/\">Novritsch</a></th><td>27</td><td>59</td></tr><tr><th scope=\"row\"><a href=\"@marca/g-g/\">G&amp;G</a></th><td>334</td><td>56</td></tr><tr><th scope=\"row\"><a href=\"@marca/we/\">WE</a></th><td>95</td><td>56</td></tr><tr><th scope=\"row\"><a href=\"@marca/cyma/\">Cyma</a></th><td>167</td><td>45</td></tr><tr><th scope=\"row\"><a href=\"@marca/double-eagle/\">Double Eagle</a></th><td>20</td><td>45</td></tr><tr><th scope=\"row\"><a href=\"@marca/lancer-tactical/\">Lancer Tactical</a></th><td>19</td><td>35</td></tr><tr><th scope=\"row\"><a href=\"@marca/specna-arms/\">Specna Arms</a></th><td>39</td><td>34</td></tr><tr><th scope=\"row\"><a href=\"@marca/ghk/\">GHK</a></th><td>11</td><td>31</td></tr></tbody></table></div><p class=\"s\">Stan na 28 grudnia 2026. Więcej filmów nie oznacza lepszej marki. Masz po prostu więcej do obejrzenia przed zakupem.</p>"
+   ],
+   [
+    "Czego marka ci nie powie",
+    "<ul><li><b>Nazwa na pudełku może być licencją.</b> Na przykład niektóre Glocki Umarexa robi VFC.</li><li><b>Modele jednej marki bardzo się różnią.</b> O wadach swojego przeczytasz w <a href=\"@merece-la-pena/\">Czy warto?</a></li><li><b>Części liczą się bardziej niż logo.</b> Zanim zdecydujesz, sprawdź, <a href=\"@compatibilidades/\">co pasuje</a>.</li><li><b>Nadal nie wiesz?</b> <a href=\"@tu-replica/\">Test z siedmioma pytaniami</a> zaproponuje ci trzy modele.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Jaka jest najlepsza marka ASG?",
+    "Jeśli chodzi o niezawodność, najczęstsza odpowiedź to Tokyo Marui. Poza tym zależy: Cyma i Specna Arms za cenę, VFC i GHK za realistyczny gaz."
+   ],
+   [
+    "Która marka ASG ma najlepszy stosunek jakości do ceny?",
+    "Wśród replik elektrycznych przy małym budżecie najczęściej poleca się Cymę i Specna Arms."
+   ],
+   [
+    "Czy VFC to dobra marka?",
+    "Tak, jeśli chodzi o wykonanie i realizm. Co do niezawodności wnętrza gracze nie są zgodni."
+   ],
+   [
+    "Jaka marka ASG na początek?",
+    "Specna Arms, Cyma albo G&G. Wszystkie trzy mają elektryczne M4 za mniej niż 200 euro i łatwo dostępne części."
+   ]
+  ],
+  "nota": "To opinie graczy i jednego sklepu, nie nasze testy. Z niektórych wątków mogliśmy przeczytać tylko fragmenty. Żadna marka nie zapłaciła za obecność tutaj."
  }
 };

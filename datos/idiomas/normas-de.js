@@ -1,11 +1,17 @@
 // NORMAS POR PAÍS EN ALEMÁN: frase en inglés de datos/normas.js y de sus páginas → traducción.
 // Si cambia un dato en datos/normas.js, su frase en inglés cambia también: hay que traducirla otra vez aquí.
 Object.assign(window.IDIOMAS.de.t, {
+  "Is airsoft legal in {0}? Joules, age and laws": "Airsoft-Gesetze {0}: Joule-Grenze und Alter",
+  "Is airsoft legal in {0}? Joules and laws": "Airsoft-Gesetze {0}: Joule-Grenze und Regeln",
+  "Airsoft fields in {0}": "Airsoft-Spielfelder {0}",
+  "Airsoft fields near you, by country and city": "Airsoft-Spielfelder in deiner Nähe, nach Land und Stadt",
+  "Airsoft laws and fields by country": "Airsoft-Gesetze und Spielfelder nach Land",
+  "{0} airsoft fields in {1} countries, with a link to each one: {2} and more.": "{0} Airsoft-Spielfelder in {1} Ländern, jeweils mit Link: {2} und weitere.",
   "16": "16",
   "18": "18",
-  "Energy limit": "Energiegrenze",
+  "Energy limit": "Joule-Grenze",
   "Full-auto guns": "Vollautomatische Replikas",
-  "Age": "Alter",
+  "Age": "Mindestalter",
   "Permit or licence": "Erlaubnis oder Lizenz",
   "Colour marking": "Farbmarkierung",
   "Buying and importing": "Kauf und Einfuhr",
@@ -35,10 +41,10 @@ Object.assign(window.IDIOMAS.de.t, {
   "No reliable data": "Keine verlässlichen Daten",
   "This is a summary to point you in the right direction, not legal advice. Rules change: before you buy or travel, open the source and ask the country's police or the field.": "Das ist eine Zusammenfassung zur Orientierung, keine Rechtsberatung. Regeln ändern sich: Öffne vor dem Kauf oder der Reise die Quelle und frag die Polizei des Landes oder das Feld.",
   "Sources checked on": "Quellen geprüft am",
-  "Airsoft laws in {0}": "Airsoft-Gesetze: {0}",
+  "Airsoft laws in {0}": "Airsoft-Gesetze {0}",
   "Laws by country": "Gesetze nach Land",
   "Source": "Quelle",
-  "Airsoft laws in {0}: joules, age, transport": "Airsoft-Gesetze, {0}: Joule, Alter, Transport",
+  "Airsoft laws in {0}: joules, age, transport": "Airsoft-Gesetze {0}: Joule, Alter, Transport",
   "What the rules say": "Was die Regeln sagen",
   "Checked on": "Geprüft am",
   "In FPS": "In FPS",
@@ -412,7 +418,7 @@ Object.assign(window.IDIOMAS.de.t, {
   "As far as we know the federal weapons act doesn't name airsoft, and the Defence ministry has said in the press that it doesn't regulate the sale of replicas. We haven't confirmed the rules in each state.": "Soweit wir wissen, nennt das Bundeswaffengesetz Airsoft nicht, und das Verteidigungsministerium hat in der Presse gesagt, dass es den Verkauf von Replikas nicht regelt. Die Regeln der einzelnen Bundesstaaten haben wir nicht bestätigt.",
   "There's a new weapons act since 2026 (Gazette 63/2026). The bill put air guns under 10.5 joules in category D, from the age of 18 and without authorisation. It didn't name airsoft and we haven't seen the final text.": "Seit 2026 gibt es ein neues Waffengesetz (Amtsblatt 63/2026). Der Entwurf stellte Druckluftwaffen unter 10,5 Joule in Kategorie D, ab 18 Jahren und ohne Genehmigung. Airsoft nannte er nicht, und den endgültigen Text haben wir nicht gesehen.",
   "Interior ministry rules allow the sale of air guns of up to 4.5 mm and 100 m/s to over-18s. They don't name airsoft, which uses a 6 mm BB.": "Vorschriften des Innenministeriums erlauben den Verkauf von Druckluftwaffen bis 4,5 mm und 100 m/s an Personen über 18. Airsoft mit seiner 6-mm-BB nennen sie nicht.",
-  "Airsoft websites in {0}": "Airsoft-Websites: {0}",
+  "Airsoft websites in {0}": "Airsoft-Websites {0}",
   "Beginner guides, rules and community, all in Spanish.": "Einsteigerguides, Regeln und Community, alles auf Spanisch.",
   "A blog with articles on laws, ages and fields.": "Blog mit Artikeln über Gesetze, Altersgrenzen und Felder.",
   "Players' association. It explains how to join, which the law requires before you buy.": "Spielerverband. Er erklärt, wie man Mitglied wird, was das Gesetz vor dem Kauf verlangt.",
@@ -521,3 +527,5 @@ Object.assign(window.IDIOMAS.de.t, {
   "Hong Kong shop that sells worldwide. The link goes to its guide to playing there.": "Shop aus Hongkong, der weltweit verkauft. Der Link führt zu seinem Guide für das Spielen dort."
 });
 window.IDIOMAS.de.normas = true;
+// Cada país y cada ciudad con su preposición, para títulos como «Airsoft-Gesetze in der Schweiz»
+window.IDIOMAS.de.enSitio = { es: "in Spanien", pt: "in Portugal", fr: "in Frankreich", it: "in Italien", de: "in Deutschland", at: "in Österreich", ch: "in der Schweiz", gb: "im Vereinigten Königreich", ie: "in Irland", nl: "in den Niederlanden", be: "in Belgien", lu: "in Luxemburg", se: "in Schweden", dk: "in Dänemark", no: "in Norwegen", fi: "in Finnland", ee: "in Estland", lv: "in Lettland", lt: "in Litauen", pl: "in Polen", cz: "in Tschechien", sk: "in der Slowakei", hu: "in Ungarn", ro: "in Rumänien", hr: "in Kroatien", si: "in Slowenien", gr: "in Griechenland", mt: "auf Malta", cy: "auf Zypern", li: "in Liechtenstein", sm: "in San Marino", md: "in Moldau", mk: "in Nordmazedonien", ba: "in Bosnien und Herzegowina", us: "in den USA", ca: "in Kanada", ar: "in Argentinien", br: "in Brasilien", cl: "in Chile", pe: "in Peru", co: "in Kolumbien", za: "in Südafrika", au: "in Australien", nz: "in Neuseeland", jp: "in Japan", hk: "in Hongkong", madrid: "in Madrid", barcelona: "in Barcelona", valencia: "in Valencia", sevilla: "in Sevilla", malaga: "in Málaga", granada: "in Granada", alicante: "in Alicante", cadiz: "in Cádiz", bilbao: "in Bilbao" };

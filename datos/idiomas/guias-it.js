@@ -1375,5 +1375,89 @@ window.IDIOMAS.it.guias = {
    ]
   ],
   "nota": "I prezzi cambiano. Abbiamo messo la data così sai a quando risalgono."
+ },
+ "mejor-pistola-airsoft": {
+  "corto": "AAP-01, Hi-Capa, Glock o MK23: quale e per cosa",
+  "titulo": "Migliore pistola softair qualità-prezzo: quale comprare",
+  "h1": "La migliore pistola softair per qualità-prezzo",
+  "desc": "Quale pistola softair comprare in base al budget: AAP-01, Hi-Capa, Glock, MK23 o elettrica. Pregi, difetti e prezzi di ogni sistema.",
+  "lead": "Per la maggior parte dei giocatori è la Action Army AAP-01: costa circa 95 €, va bene appena tolta dalla scatola e ha ricambi per tutto. Se per te l'affidabilità conta più del prezzo, guarda le Tokyo Marui.",
+  "s": [
+   [
+    "Sei pistole consigliate dai giocatori",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Pistola</th><th scope=\"col\">Sistema</th><th scope=\"col\">Il meglio</th><th scope=\"col\">Il peggio</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/action-army-aap-01-assassin/\">Action Army AAP-01</a></th><td>Gas blowback</td><td>Economica e con tantissimi ricambi</td><td>Il cane si consuma</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-hi-capa-5-1/\">Tokyo Marui Hi-Capa 5.1</a></th><td>Gas blowback</td><td>Fluida e la più facile da personalizzare</td><td>Il carrello in plastica soffre con il green gas</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-glock-17-gen-4/\">Tokyo Marui Glock 17 Gen 4</a></th><td>Gas blowback</td><td>Tra le più affidabili, anche con il freddo</td><td>Carrello in plastica</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-mk23-socom/\">Tokyo Marui MK23</a></th><td>Gas, carrello fisso</td><td>Molto silenziosa e precisa</td><td>Regolare l'hop-up è scomodo</td></tr><tr><th scope=\"row\"><a href=\"@p/kj-works-cz-p-09/\">KJ Works CZ P-09</a></th><td>Gas o CO2</td><td>La versione in metallo piace a chi ce l'ha</td><td>Alcuni caricatori perdono gas</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm127-aep/\">Cyma CM127</a></th><td>Elettrica (AEP)</td><td>Non serve gas e costa poco</td><td>Nessun rinculo</td></tr></tbody></table></div><p>La vuoi a forma di Glock? Abbiamo <a href=\"@guias/que-glock-airsoft-comprar/\">una guida apposta</a>. E se scegli la AAP-01, guarda <a href=\"@guias/mejoras-aap-01/\">cosa migliorare per primo</a>.</p>"
+   ],
+   [
+    "Gas, CO2, elettrica o a molla: quanto costano",
+    "<p>Il sistema cambia una pistola più della marca. Ecco le più economiche di ogni tipo nel negozio con cui collaboriamo:</p><ul><li><b>A molla, da 16 €.</b> Arretri il carrello a ogni colpo. Va bene per sparare a casa, in partita è poco.</li><li><b>Elettrica (AEP), da 42 €.</b> Va a batteria, quindi il freddo la disturba meno. Le Cyma costano tra 63 e 90 €.</li><li><b>CO2, da 52 €.</b> Spara più forte e regge meglio il freddo. Passala al cronografo prima di portarla al campo.</li><li><b>Gas blowback, da 62 €.</b> Il carrello si muove a ogni colpo. Le WE in metallo partono da 97 €.</li></ul><p class=\"s\">Prezzi di AirsoftZone al 20 dicembre 2026. Cambiano spesso: guarda quello di oggi in ogni scheda.</p>"
+   ],
+   [
+    "Prima di pagare",
+    "<ul><li><b>Il limite del tuo campo e della legge.</b> In Italia il massimo è 1 joule. Converti gli FPS in joule con <a href=\"@guias/calculadora-fps-julios-airsoft/\">il calcolatore</a>.</li><li><b>I caricatori.</b> Guarda quanto costa averne uno in più e se si trova. La AAP-01 usa quelli per Glock Tokyo Marui.</li><li><b>Il gas.</b> Le Marui sono pensate per gas leggero. Qui spieghiamo <a href=\"@guias/gas-airsoft-green-gas-co2-frio/\">quale gas usare e cosa succede con il freddo</a>.</li><li><b>Se ti serve davvero.</b> Non hai ancora una replica principale? <a href=\"@guias/que-replica-de-airsoft-comprar-para-empezar/\">Comincia da quella</a>.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Qual è la migliore pistola softair per qualità-prezzo?",
+    "La Action Army AAP-01, a circa 95 euro. Metti in conto di cambiare il cane, prima o poi."
+   ],
+   [
+    "Qual è la pistola softair più affidabile?",
+    "I giocatori indicano sempre Tokyo Marui, soprattutto la Glock 17 e la Hi-Capa 5.1. Costano di più e hanno il carrello in plastica."
+   ],
+   [
+    "Le pistole WE sono buone?",
+    "I pareri sono divisi. Sono in metallo e costano poco, ma alcuni giocatori raccontano di guasti con il freddo e altri sono contenti."
+   ],
+   [
+    "Meglio a gas o a CO2?",
+    "La CO2 spara più forte e regge meglio il freddo. Il gas è più delicato con la pistola e di solito dà meno problemi con i limiti di potenza."
+   ]
+  ],
+  "nota": "La selezione è nostra, basata su ciò che raccontano giocatori e acquirenti nelle fonti; di alcune discussioni abbiamo potuto leggere solo estratti. Non abbiamo provato tutte queste pistole. AirsoftZone è un negozio partner."
+ },
+ "mejores-marcas-airsoft": {
+  "corto": "Tokyo Marui, VFC, G&G, Specna, Cyma…: quale per cosa",
+  "titulo": "Migliori marche softair: quale scegliere",
+  "h1": "Le migliori marche softair e in cosa è brava ognuna",
+  "desc": "Quale marca softair scegliere: Tokyo Marui, VFC, GHK, G&G, Specna Arms, Cyma, Krytac, LCT o WE. Pregi e difetti di ognuna secondo i giocatori.",
+  "lead": "Nessuna marca è la migliore in tutto. Tokyo Marui è il nome che torna più spesso quando si parla di affidabilità. Per una prima elettrica economica, Cyma o Specna Arms. Per il gas realistico, VFC o GHK.",
+  "s": [
+   [
+    "Quale marca guardare in base a cosa cerchi",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Cerchi</th><th scope=\"col\">Guarda</th><th scope=\"col\">Perché</th></tr></thead><tbody><tr><th scope=\"row\">La tua prima elettrica</th><td>Specna Arms, Cyma, G&amp;G</td><td>Ben equipaggiate sotto i 200 €</td></tr><tr><th scope=\"row\">Un'elettrica che duri</th><td>Krytac, Tokyo Marui</td><td>Buona fama di serie, a un prezzo più alto</td></tr><tr><th scope=\"row\">Un AK</th><td>Cyma, LCT, E&amp;L</td><td>Cyma per il prezzo; LCT ed E&amp;L per legno e acciaio</td></tr><tr><th scope=\"row\">Un fucile a gas</th><td>Tokyo Marui (MWS), VFC, GHK</td><td>L'MWS per l'affidabilità; VFC e GHK per il realismo</td></tr><tr><th scope=\"row\">Una pistola</th><td>Tokyo Marui, Action Army</td><td>Le Marui si guastano di rado; la AAP-01 costa circa 95 €</td></tr><tr><th scope=\"row\">Un fucile da sniper</th><td>Silverback, Novritsch, Tokyo Marui</td><td>I primi due quasi pronti per giocare; il VSR-10 come base da migliorare</td></tr></tbody></table></div>"
+   ],
+   [
+    "Pregi e difetti di ognuna",
+    "<ul><li><b>Tokyo Marui.</b> Funziona appena tolta dalla scatola e i ricambi abbondano. In cambio, poca potenza e molta plastica.</li><li><b>VFC.</b> Esterni tra i più riusciti, con licenze ufficiali. Sugli interni i pareri sono molto diversi.</li><li><b>GHK.</b> Gas robusto e realistico. In una discussione recente un giocatore dice che il controllo qualità è peggiorato.</li><li><b>G&amp;G.</b> Molto diffusa per iniziare. C'è chi pensa che oggi costi troppo per quello che offre.</li><li><b>Specna Arms.</b> Tanta dotazione per il prezzo. La finitura varia da un esemplare all'altro.</li><li><b>Cyma.</b> I suoi AK in metallo hanno un'ottima fama. Sugli M4 ci sono più dubbi.</li><li><b>Krytac.</b> Buon gearbox e buone finiture. Per qualcuno è cara.</li><li><b>WE.</b> Catalogo a gas enorme e prezzi bassi. È anche la più criticata per l'usura.</li></ul>"
+   ],
+   [
+    "Le marche con più recensioni su questo sito",
+    "<p>Abbiamo contato le repliche di ogni marca nel catalogo e le loro recensioni video:</p><div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Marca</th><th scope=\"col\">Repliche</th><th scope=\"col\">Recensioni video</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@marca/tokyo-marui/\">Tokyo Marui</a></th><td>84</td><td>155</td></tr><tr><th scope=\"row\"><a href=\"@marca/vfc/\">VFC</a></th><td>50</td><td>176</td></tr><tr><th scope=\"row\"><a href=\"@marca/novritsch/\">Novritsch</a></th><td>27</td><td>59</td></tr><tr><th scope=\"row\"><a href=\"@marca/g-g/\">G&amp;G</a></th><td>334</td><td>56</td></tr><tr><th scope=\"row\"><a href=\"@marca/we/\">WE</a></th><td>95</td><td>56</td></tr><tr><th scope=\"row\"><a href=\"@marca/cyma/\">Cyma</a></th><td>167</td><td>45</td></tr><tr><th scope=\"row\"><a href=\"@marca/double-eagle/\">Double Eagle</a></th><td>20</td><td>45</td></tr><tr><th scope=\"row\"><a href=\"@marca/lancer-tactical/\">Lancer Tactical</a></th><td>19</td><td>35</td></tr><tr><th scope=\"row\"><a href=\"@marca/specna-arms/\">Specna Arms</a></th><td>39</td><td>34</td></tr><tr><th scope=\"row\"><a href=\"@marca/ghk/\">GHK</a></th><td>11</td><td>31</td></tr></tbody></table></div><p class=\"s\">Conteggio del 28 dicembre 2026. Più video non vuol dire marca migliore: hai solo più materiale da guardare prima di comprare.</p>"
+   ],
+   [
+    "Quello che la marca non ti dice",
+    "<ul><li><b>Il nome sulla scatola può essere una licenza.</b> Per esempio, ci sono Glock Umarex prodotte da VFC.</li><li><b>Dentro la stessa marca cambia molto.</b> Leggi i difetti del tuo modello in <a href=\"@merece-la-pena/\">Ne vale la pena?</a></li><li><b>I ricambi contano più del logo.</b> Guarda <a href=\"@compatibilidades/\">quali pezzi sono compatibili</a> prima di decidere.</li><li><b>Hai ancora dubbi?</b> Il <a href=\"@tu-replica/\">test di sette domande</a> ti propone tre modelli.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Qual è la migliore marca di softair?",
+    "Per l'affidabilità, la risposta più frequente è Tokyo Marui. Per il resto dipende: Cyma e Specna Arms per il prezzo, VFC e GHK per il gas realistico."
+   ],
+   [
+    "Quale marca softair ha il miglior rapporto qualità-prezzo?",
+    "Tra le elettriche, con un budget ridotto, le più consigliate sono Cyma e Specna Arms."
+   ],
+   [
+    "VFC è una buona marca?",
+    "Sì per finiture e realismo. Sull'affidabilità degli interni i giocatori non sono d'accordo."
+   ],
+   [
+    "Quale marca softair scegliere per iniziare?",
+    "Specna Arms, Cyma o G&G. Tutte e tre hanno M4 elettrici sotto i 200 euro e ricambi facili da trovare."
+   ]
+  ],
+  "nota": "Sono opinioni di giocatori e di un negozio, non prove nostre. Di alcune discussioni abbiamo potuto leggere solo estratti. Nessuna marca ha pagato per essere qui."
  }
 };
