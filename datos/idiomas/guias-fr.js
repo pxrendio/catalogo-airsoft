@@ -1375,5 +1375,89 @@ window.IDIOMAS.fr.guias = {
    ]
   ],
   "nota": "Les prix changent. On a mis la date pour que tu saches de quand ils sont."
+ },
+ "mejor-pistola-airsoft": {
+  "corto": "AAP-01, Hi-Capa, Glock ou MK23 : laquelle et pour quoi",
+  "titulo": "Meilleur pistolet airsoft qualité-prix : lequel acheter",
+  "h1": "Le meilleur pistolet airsoft qualité-prix",
+  "desc": "Quel pistolet airsoft acheter selon ton budget : AAP-01, Hi-Capa, Glock, MK23 ou électrique. Points forts, défauts et prix de chaque système.",
+  "lead": "Pour la plupart des joueurs, c'est l'Action Army AAP-01 : environ 95 €, elle marche bien dès la sortie de la boîte et il existe des pièces pour tout. Si la fiabilité compte plus que le prix, regarde chez Tokyo Marui.",
+  "s": [
+   [
+    "Six pistolets que les joueurs recommandent",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Pistolet</th><th scope=\"col\">Système</th><th scope=\"col\">Le mieux</th><th scope=\"col\">Le moins bien</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@p/action-army-aap-01-assassin/\">Action Army AAP-01</a></th><td>Gaz blowback</td><td>Pas cher, avec énormément de pièces</td><td>Le marteau s'use</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-hi-capa-5-1/\">Tokyo Marui Hi-Capa 5.1</a></th><td>Gaz blowback</td><td>Doux et le plus facile à personnaliser</td><td>La culasse en plastique souffre au green gas</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-glock-17-gen-4/\">Tokyo Marui Glock 17 Gen 4</a></th><td>Gaz blowback</td><td>L'un des plus fiables, même par temps froid</td><td>Culasse en plastique</td></tr><tr><th scope=\"row\"><a href=\"@p/tokyo-marui-mk23-socom/\">Tokyo Marui MK23</a></th><td>Gaz, culasse fixe</td><td>Très silencieux et précis</td><td>Le hop-up est pénible à régler</td></tr><tr><th scope=\"row\"><a href=\"@p/kj-works-cz-p-09/\">KJ Works CZ P-09</a></th><td>Gaz ou CO2</td><td>La version métal plaît à ses propriétaires</td><td>Certains chargeurs fuient</td></tr><tr><th scope=\"row\"><a href=\"@p/cyma-cm127-aep/\">Cyma CM127</a></th><td>Électrique (AEP)</td><td>Pas besoin de gaz et petit prix</td><td>Aucun recul</td></tr></tbody></table></div><p>Tu veux une forme de Glock ? On a <a href=\"@guias/que-glock-airsoft-comprar/\">un guide rien que pour ça</a>. Et si tu prends l'AAP-01, regarde <a href=\"@guias/mejoras-aap-01/\">quoi améliorer en premier</a>.</p>"
+   ],
+   [
+    "Gaz, CO2, électrique ou ressort : combien ça coûte",
+    "<p>Le système change plus un pistolet que la marque. Voici les moins chers de chaque type chez la boutique avec laquelle on collabore :</p><ul><li><b>Ressort, dès 16 €.</b> Tu armes la culasse à chaque tir. Parfait pour tirer chez soi, trop juste en partie.</li><li><b>Électrique (AEP), dès 42 €.</b> Il marche sur batterie, donc le froid le gêne moins. Les Cyma coûtent de 63 à 90 €.</li><li><b>CO2, dès 52 €.</b> Il tire plus fort et supporte mieux le froid. Passe-le au chrono avant de l'emmener sur un terrain.</li><li><b>Gaz blowback, dès 62 €.</b> La culasse bouge à chaque tir. Les WE en métal commencent à 97 €.</li></ul><p class=\"s\">Prix d'AirsoftZone au 20 décembre 2026. Ils changent souvent : regarde celui du jour sur chaque fiche.</p>"
+   ],
+   [
+    "Avant de payer",
+    "<ul><li><b>La limite de ton terrain.</b> Certains pistolets au CO2 sont trop puissants en intérieur. Convertis les FPS en joules avec <a href=\"@guias/calculadora-fps-julios-airsoft/\">la calculatrice</a>.</li><li><b>Les chargeurs.</b> Regarde combien coûte un chargeur de plus et si on en trouve. L'AAP-01 prend ceux de type Glock Tokyo Marui.</li><li><b>Le gaz.</b> Les Marui sont prévus pour un gaz doux. On explique ici <a href=\"@guias/gas-airsoft-green-gas-co2-frio/\">quel gaz utiliser et ce que change le froid</a>.</li><li><b>Si tu en as besoin.</b> Tu n'as pas encore de réplique principale ? <a href=\"@guias/que-replica-de-airsoft-comprar-para-empezar/\">Commence par là</a>.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Quel est le meilleur pistolet airsoft qualité-prix ?",
+    "L'Action Army AAP-01, à environ 95 euros. Prévois de changer le marteau tôt ou tard."
+   ],
+   [
+    "Quel est le pistolet airsoft le plus fiable ?",
+    "Les joueurs citent sans cesse Tokyo Marui, surtout le Glock 17 et le Hi-Capa 5.1. Ils sont plus chers et leur culasse est en plastique."
+   ],
+   [
+    "Les pistolets WE sont-ils bons ?",
+    "Les avis sont partagés. Ils sont en métal et pas chers, mais certains joueurs racontent des pannes par temps froid et d'autres en sont contents."
+   ],
+   [
+    "Gaz ou CO2 pour un pistolet airsoft ?",
+    "Le CO2 tire plus fort et supporte mieux le froid. Le gaz ménage le pistolet et risque moins de dépasser la limite du terrain."
+   ]
+  ],
+  "nota": "La sélection est la nôtre, à partir de ce que disent joueurs et acheteurs dans les sources ; de certains fils, on n'a pu lire que des extraits. On n'a pas essayé tous ces pistolets. AirsoftZone est une boutique partenaire."
+ },
+ "mejores-marcas-airsoft": {
+  "corto": "Tokyo Marui, VFC, G&G, Specna, Cyma… : laquelle pour quoi",
+  "titulo": "Meilleures marques airsoft : laquelle choisir",
+  "h1": "Les meilleures marques airsoft et ce que chacune fait bien",
+  "desc": "Quelle marque airsoft choisir : Tokyo Marui, VFC, GHK, G&G, Specna Arms, Cyma, Krytac, LCT ou WE. Le bon et le moins bon de chacune selon les joueurs.",
+  "lead": "Aucune marque n'est la meilleure partout. Tokyo Marui est le nom qui revient le plus quand on parle de fiabilité. Pour une première électrique pas chère, Cyma ou Specna Arms. Pour du gaz réaliste, VFC ou GHK.",
+  "s": [
+   [
+    "Quelle marque regarder selon ton besoin",
+    "<div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Tu cherches</th><th scope=\"col\">Regarde</th><th scope=\"col\">Pourquoi</th></tr></thead><tbody><tr><th scope=\"row\">Ta première électrique</th><td>Specna Arms, Cyma, G&amp;G</td><td>Bien équipées pour moins de 200 €</td></tr><tr><th scope=\"row\">Une électrique qui dure</th><td>Krytac, Tokyo Marui</td><td>Bonne réputation d'origine, à un prix plus élevé</td></tr><tr><th scope=\"row\">Une AK</th><td>Cyma, LCT, E&amp;L</td><td>Cyma pour le prix ; LCT et E&amp;L pour le bois et l'acier</td></tr><tr><th scope=\"row\">Un fusil à gaz</th><td>Tokyo Marui (MWS), VFC, GHK</td><td>Le MWS pour la fiabilité ; VFC et GHK pour le réalisme</td></tr><tr><th scope=\"row\">Un pistolet</th><td>Tokyo Marui, Action Army</td><td>Les Marui tombent rarement en panne ; l'AAP-01 coûte environ 95 €</td></tr><tr><th scope=\"row\">Un sniper</th><td>Silverback, Novritsch, Tokyo Marui</td><td>Les deux premières presque prêtes à jouer ; le VSR-10 comme base à améliorer</td></tr></tbody></table></div>"
+   ],
+   [
+    "Le bon et le moins bon de chacune",
+    "<ul><li><b>Tokyo Marui.</b> Ça marche dès la sortie de la boîte et les pièces ne manquent pas. En échange, peu de puissance et beaucoup de plastique.</li><li><b>VFC.</b> Des extérieurs parmi les plus réussis, sous licence officielle. Sur les internes, les avis divergent.</li><li><b>GHK.</b> Du gaz solide et réaliste. Dans un fil récent, un joueur trouve que le contrôle qualité a baissé.</li><li><b>G&amp;G.</b> Très répandue pour débuter. Certains la trouvent maintenant trop chère pour ce qu'elle offre.</li><li><b>Specna Arms.</b> Beaucoup d'équipement pour le prix. La finition varie d'un exemplaire à l'autre.</li><li><b>Cyma.</b> Ses AK en métal ont très bonne réputation. Ses M4 convainquent moins.</li><li><b>Krytac.</b> Bonne gearbox et bonne finition. Certains la trouvent chère.</li><li><b>WE.</b> Un catalogue gaz énorme et des prix bas. C'est aussi la plus critiquée pour l'usure.</li></ul>"
+   ],
+   [
+    "Les marques avec le plus de tests sur ce site",
+    "<p>On a compté les répliques de chaque marque dans le catalogue et leurs tests en vidéo :</p><div class=\"tabla-guia\"><table><thead><tr><th scope=\"col\">Marque</th><th scope=\"col\">Répliques</th><th scope=\"col\">Tests vidéo</th></tr></thead><tbody><tr><th scope=\"row\"><a href=\"@marca/tokyo-marui/\">Tokyo Marui</a></th><td>84</td><td>155</td></tr><tr><th scope=\"row\"><a href=\"@marca/vfc/\">VFC</a></th><td>50</td><td>176</td></tr><tr><th scope=\"row\"><a href=\"@marca/novritsch/\">Novritsch</a></th><td>27</td><td>59</td></tr><tr><th scope=\"row\"><a href=\"@marca/g-g/\">G&amp;G</a></th><td>334</td><td>56</td></tr><tr><th scope=\"row\"><a href=\"@marca/we/\">WE</a></th><td>95</td><td>56</td></tr><tr><th scope=\"row\"><a href=\"@marca/cyma/\">Cyma</a></th><td>167</td><td>45</td></tr><tr><th scope=\"row\"><a href=\"@marca/double-eagle/\">Double Eagle</a></th><td>20</td><td>45</td></tr><tr><th scope=\"row\"><a href=\"@marca/lancer-tactical/\">Lancer Tactical</a></th><td>19</td><td>35</td></tr><tr><th scope=\"row\"><a href=\"@marca/specna-arms/\">Specna Arms</a></th><td>39</td><td>34</td></tr><tr><th scope=\"row\"><a href=\"@marca/ghk/\">GHK</a></th><td>11</td><td>31</td></tr></tbody></table></div><p class=\"s\">Comptage du 28 décembre 2026. Plus de vidéos ne veut pas dire meilleure marque : tu as juste plus à regarder avant d'acheter.</p>"
+   ],
+   [
+    "Ce que la marque ne te dit pas",
+    "<ul><li><b>Le nom sur la boîte est parfois une licence.</b> Il existe par exemple des Glock Umarex fabriqués par VFC.</li><li><b>Tout change d'un modèle à l'autre.</b> Lis les défauts du tien dans <a href=\"@merece-la-pena/\">Ça vaut le coup ?</a></li><li><b>Les pièces comptent plus que le logo.</b> Regarde <a href=\"@compatibilidades/\">lesquelles sont compatibles</a> avant de choisir.</li><li><b>Tu hésites encore ?</b> Le <a href=\"@tu-replica/\">test en sept questions</a> te propose trois modèles.</li></ul>"
+   ]
+  ],
+  "faq": [
+   [
+    "Quelle est la meilleure marque d'airsoft ?",
+    "Pour la fiabilité, la réponse la plus fréquente est Tokyo Marui. Sinon ça dépend : Cyma et Specna Arms pour le prix, VFC et GHK pour le gaz réaliste."
+   ],
+   [
+    "Quelle marque airsoft a le meilleur rapport qualité-prix ?",
+    "En électrique, avec un petit budget, Cyma et Specna Arms sont les plus recommandées."
+   ],
+   [
+    "VFC est-elle une bonne marque ?",
+    "Oui pour la finition et le réalisme. Les joueurs ne sont pas d'accord sur la fiabilité des internes."
+   ],
+   [
+    "Quelle marque airsoft pour débuter ?",
+    "Specna Arms, Cyma ou G&G. Toutes trois ont des M4 électriques à moins de 200 euros et des pièces faciles à trouver."
+   ]
+  ],
+  "nota": "Ce sont les avis de joueurs et d'une boutique, pas des essais de notre part. De certains fils, on n'a pu lire que des extraits. Aucune marque n'a payé pour figurer ici."
  }
 };

@@ -1,11 +1,17 @@
 // NORMAS POR PAÍS EN POLACO: frase en inglés de datos/normas.js y de sus páginas → traducción.
 // Si cambia un dato en datos/normas.js, su frase en inglés cambia también: hay que traducirla otra vez aquí.
 Object.assign(window.IDIOMAS.pl.t, {
+  "Is airsoft legal in {0}? Joules, age and laws": "Czy ASG jest legalne {0}? Przepisy, dżule, wiek",
+  "Is airsoft legal in {0}? Joules and laws": "Czy ASG jest legalne {0}? Przepisy i dżule",
+  "Airsoft fields in {0}": "Pola ASG {0}",
+  "Airsoft fields near you, by country and city": "Pola ASG w twojej okolicy, według krajów i miast",
+  "Airsoft laws and fields by country": "ASG: przepisy i pola według krajów",
+  "{0} airsoft fields in {1} countries, with a link to each one: {2} and more.": "Pola ASG w {1} krajach (razem {0}), każde z linkiem: {2} i inne.",
   "16": "16",
   "18": "18",
-  "Energy limit": "Limit energii",
+  "Energy limit": "Limit dżuli",
   "Full-auto guns": "Repliki automatyczne",
-  "Age": "Wiek",
+  "Age": "Minimalny wiek",
   "Permit or licence": "Pozwolenie lub licencja",
   "Colour marking": "Oznaczenie kolorem",
   "Buying and importing": "Zakup i import",
@@ -35,10 +41,10 @@ Object.assign(window.IDIOMAS.pl.t, {
   "No reliable data": "Brak wiarygodnych danych",
   "This is a summary to point you in the right direction, not legal advice. Rules change: before you buy or travel, open the source and ask the country's police or the field.": "To podsumowanie na dobry początek, a nie porada prawna. Przepisy się zmieniają: przed zakupem lub podróżą otwórz źródło i zapytaj policję danego kraju albo organizatora na polu.",
   "Sources checked on": "Źródła sprawdzone",
-  "Airsoft laws in {0}": "Przepisy ASG: {0}",
+  "Airsoft laws in {0}": "Przepisy ASG {0}",
   "Laws by country": "Przepisy według krajów",
   "Source": "Źródło",
-  "Airsoft laws in {0}: joules, age, transport": "Przepisy ASG, {0}: dżule, wiek, transport",
+  "Airsoft laws in {0}: joules, age, transport": "Przepisy ASG {0}: dżule, wiek, transport",
   "What the rules say": "Co mówią przepisy",
   "Checked on": "Sprawdzono",
   "In FPS": "W FPS",
@@ -412,7 +418,7 @@ Object.assign(window.IDIOMAS.pl.t, {
   "As far as we know the federal weapons act doesn't name airsoft, and the Defence ministry has said in the press that it doesn't regulate the sale of replicas. We haven't confirmed the rules in each state.": "O ile wiemy, federalna ustawa o broni nie wymienia ASG, a ministerstwo obrony powiedziało w prasie, że nie reguluje sprzedaży replik. Nie potwierdziliśmy zasad w poszczególnych stanach.",
   "There's a new weapons act since 2026 (Gazette 63/2026). The bill put air guns under 10.5 joules in category D, from the age of 18 and without authorisation. It didn't name airsoft and we haven't seen the final text.": "Od 2026 roku jest nowa ustawa o broni (dziennik urzędowy 63/2026). Projekt umieszczał wiatrówki poniżej 10,5 dżula w kategorii D, od 18 lat i bez pozwolenia. Nie wymieniał ASG, a ostatecznego tekstu nie widzieliśmy.",
   "Interior ministry rules allow the sale of air guns of up to 4.5 mm and 100 m/s to over-18s. They don't name airsoft, which uses a 6 mm BB.": "Przepisy ministerstwa spraw wewnętrznych pozwalają sprzedawać osobom powyżej 18 lat wiatrówki do 4,5 mm i 100 m/s. Nie wymieniają ASG, w którym używa się kulki 6 mm.",
-  "Airsoft websites in {0}": "Strony o ASG: {0}",
+  "Airsoft websites in {0}": "Strony o ASG {0}",
   "Beginner guides, rules and community, all in Spanish.": "Poradniki na początek, zasady i społeczność, wszystko po hiszpańsku.",
   "A blog with articles on laws, ages and fields.": "Blog z artykułami o prawie, wieku i polach.",
   "Players' association. It explains how to join, which the law requires before you buy.": "Stowarzyszenie graczy. Wyjaśnia, jak do niego dołączyć, czego prawo wymaga przed zakupem.",
@@ -521,3 +527,5 @@ Object.assign(window.IDIOMAS.pl.t, {
   "Hong Kong shop that sells worldwide. The link goes to its guide to playing there.": "Sklep z Hongkongu, który sprzedaje na cały świat. Link prowadzi do jego poradnika o graniu na miejscu."
 });
 window.IDIOMAS.pl.normas = true;
+// Cada país y cada ciudad con su preposición, para títulos como «Przepisy ASG w Szwajcarii»
+window.IDIOMAS.pl.enSitio = { es: "w Hiszpanii", pt: "w Portugalii", fr: "we Francji", it: "we Włoszech", de: "w Niemczech", at: "w Austrii", ch: "w Szwajcarii", gb: "w Wielkiej Brytanii", ie: "w Irlandii", nl: "w Holandii", be: "w Belgii", lu: "w Luksemburgu", se: "w Szwecji", dk: "w Danii", no: "w Norwegii", fi: "w Finlandii", ee: "w Estonii", lv: "na Łotwie", lt: "na Litwie", pl: "w Polsce", cz: "w Czechach", sk: "na Słowacji", hu: "na Węgrzech", ro: "w Rumunii", hr: "w Chorwacji", si: "w Słowenii", gr: "w Grecji", mt: "na Malcie", cy: "na Cyprze", li: "w Liechtensteinie", sm: "w San Marino", md: "w Mołdawii", mk: "w Macedonii Północnej", ba: "w Bośni i Hercegowinie", us: "w USA", ca: "w Kanadzie", ar: "w Argentynie", br: "w Brazylii", cl: "w Chile", pe: "w Peru", co: "w Kolumbii", za: "w RPA", au: "w Australii", nz: "w Nowej Zelandii", jp: "w Japonii", hk: "w Hongkongu", madrid: "w Madrycie", barcelona: "w Barcelonie", valencia: "w Walencji", sevilla: "w Sewilli", malaga: "w Maladze", granada: "w Grenadzie", alicante: "w Alicante", cadiz: "w Kadyksie", bilbao: "w Bilbao" };

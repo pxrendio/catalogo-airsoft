@@ -1,11 +1,17 @@
 // NORMAS POR PAÍS EN FRANCÉS: frase en inglés de datos/normas.js y de sus páginas → traducción.
 // Si cambia un dato en datos/normas.js, su frase en inglés cambia también: hay que traducirla otra vez aquí.
 Object.assign(window.IDIOMAS.fr.t, {
+  "Is airsoft legal in {0}? Joules, age and laws": "Airsoft {0} : que dit la loi ? Joules, âge",
+  "Is airsoft legal in {0}? Joules and laws": "Airsoft {0} : que dit la loi ? Joules et règles",
+  "Airsoft fields in {0}": "Terrains d'airsoft {0}",
+  "Airsoft fields near you, by country and city": "Terrains d'airsoft près de chez toi, par pays et par ville",
+  "Airsoft laws and fields by country": "Airsoft : lois et terrains par pays",
+  "{0} airsoft fields in {1} countries, with a link to each one: {2} and more.": "{0} terrains d'airsoft dans {1} pays, avec un lien vers chacun : {2} et d'autres.",
   "16": "16",
   "18": "18",
-  "Energy limit": "Limite d'énergie",
+  "Energy limit": "Limite en joules",
   "Full-auto guns": "Répliques full auto",
-  "Age": "Âge",
+  "Age": "Âge minimum",
   "Permit or licence": "Permis ou licence",
   "Colour marking": "Marquage de couleur",
   "Buying and importing": "Achat et importation",
@@ -35,10 +41,10 @@ Object.assign(window.IDIOMAS.fr.t, {
   "No reliable data": "Pas de données fiables",
   "This is a summary to point you in the right direction, not legal advice. Rules change: before you buy or travel, open the source and ask the country's police or the field.": "C'est un résumé pour t'orienter, pas un conseil juridique. Les règles changent : avant d'acheter ou de voyager, ouvre la source et demande à la police du pays ou au terrain.",
   "Sources checked on": "Sources consultées le",
-  "Airsoft laws in {0}": "Lois sur l'airsoft : {0}",
+  "Airsoft laws in {0}": "Lois sur l'airsoft {0}",
   "Laws by country": "Lois par pays",
   "Source": "Source",
-  "Airsoft laws in {0}: joules, age, transport": "Lois airsoft, {0} : joules, âge, transport",
+  "Airsoft laws in {0}: joules, age, transport": "Loi airsoft {0} : joules, âge, transport",
   "What the rules say": "Ce que dit la règle",
   "Checked on": "Vérifié le",
   "In FPS": "En FPS",
@@ -412,7 +418,7 @@ Object.assign(window.IDIOMAS.fr.t, {
   "As far as we know the federal weapons act doesn't name airsoft, and the Defence ministry has said in the press that it doesn't regulate the sale of replicas. We haven't confirmed the rules in each state.": "À notre connaissance, la loi fédérale sur les armes ne cite pas l'airsoft, et le ministère de la Défense a dit dans la presse qu'il ne réglemente pas la vente de répliques. On n'a pas confirmé les règles de chaque État.",
   "There's a new weapons act since 2026 (Gazette 63/2026). The bill put air guns under 10.5 joules in category D, from the age of 18 and without authorisation. It didn't name airsoft and we haven't seen the final text.": "Il y a une nouvelle loi sur les armes depuis 2026 (journal officiel 63/2026). Le projet plaçait les armes à air comprimé de moins de 10,5 joules en catégorie D, à partir de 18 ans et sans autorisation. Il ne citait pas l'airsoft et on n'a pas vu le texte définitif.",
   "Interior ministry rules allow the sale of air guns of up to 4.5 mm and 100 m/s to over-18s. They don't name airsoft, which uses a 6 mm BB.": "Les règles du ministère de l'Intérieur permettent de vendre aux plus de 18 ans des armes à air comprimé jusqu'à 4,5 mm et 100 m/s. Elles ne citent pas l'airsoft, qui utilise une bille de 6 mm.",
-  "Airsoft websites in {0}": "Sites d'airsoft : {0}",
+  "Airsoft websites in {0}": "Sites d'airsoft {0}",
   "Beginner guides, rules and community, all in Spanish.": "Guides pour débuter, règles et communauté, le tout en espagnol.",
   "A blog with articles on laws, ages and fields.": "Blog avec des articles sur les lois, les âges et les terrains.",
   "Players' association. It explains how to join, which the law requires before you buy.": "Association de joueurs. Elle explique comment adhérer, ce que la loi exige avant d'acheter.",
@@ -521,3 +527,5 @@ Object.assign(window.IDIOMAS.fr.t, {
   "Hong Kong shop that sells worldwide. The link goes to its guide to playing there.": "Boutique de Hong Kong qui vend dans le monde entier. Le lien mène à son guide pour y jouer."
 });
 window.IDIOMAS.fr.normas = true;
+// Cada país y cada ciudad con su preposición, para títulos como «Lois sur l'airsoft en Suisse»
+window.IDIOMAS.fr.enSitio = { es: "en Espagne", pt: "au Portugal", fr: "en France", it: "en Italie", de: "en Allemagne", at: "en Autriche", ch: "en Suisse", gb: "au Royaume-Uni", ie: "en Irlande", nl: "aux Pays-Bas", be: "en Belgique", lu: "au Luxembourg", se: "en Suède", dk: "au Danemark", no: "en Norvège", fi: "en Finlande", ee: "en Estonie", lv: "en Lettonie", lt: "en Lituanie", pl: "en Pologne", cz: "en Tchéquie", sk: "en Slovaquie", hu: "en Hongrie", ro: "en Roumanie", hr: "en Croatie", si: "en Slovénie", gr: "en Grèce", mt: "à Malte", cy: "à Chypre", li: "au Liechtenstein", sm: "à Saint-Marin", md: "en Moldavie", mk: "en Macédoine du Nord", ba: "en Bosnie-Herzégovine", us: "aux États-Unis", ca: "au Canada", ar: "en Argentine", br: "au Brésil", cl: "au Chili", pe: "au Pérou", co: "en Colombie", za: "en Afrique du Sud", au: "en Australie", nz: "en Nouvelle-Zélande", jp: "au Japon", hk: "à Hong Kong", madrid: "à Madrid", barcelona: "à Barcelone", valencia: "à Valence", sevilla: "à Séville", malaga: "à Malaga", granada: "à Grenade", alicante: "à Alicante", cadiz: "à Cadix", bilbao: "à Bilbao" };
