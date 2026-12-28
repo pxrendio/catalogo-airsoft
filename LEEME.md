@@ -57,7 +57,7 @@ Después, da de alta la web en **Google Search Console** y envía `https://TU-WE
 
 ## Votos
 - **¿Te gusta? Sí / No** (cada ficha) y **Votación de la semana** (portada): sin registro, uno por navegador y sin aprobación. Se guardan en la pestaña **votos** de la Hoja, igual que los de las comparativas; los Sí / No llevan la clave `me-gusta-vs-no-me-gusta-vs-ID`.
-- Las parejas de la semana están en `config.js` → `votaciones`. Cambia sola cada lunes.
+- Las parejas de la semana están en `config.js` → `votaciones`. Cambia sola cada lunes, aunque no se publique nada: la portada lleva todas las parejas y el navegador enseña la que toca.
 
 ## Inglés y español
 - Español en `/`, inglés en `/en/` (mismas rutas). Cada página enlaza su versión en el otro idioma (botón ES/EN arriba, `hreflang` y sitemap con alternativas).

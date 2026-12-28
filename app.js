@@ -295,6 +295,9 @@
       const l = [...String(enPagina() || leerComp().join(",")).split(",").filter(Boolean), o.id].filter((v, i, a) => a.indexOf(v) === i).slice(-3);
       guardarComp(l); location.href = urlComp(l); };
     if (fa) fa.anadir_comp.onchange = () => fa.requestSubmit();
+    // Votación de la semana: la página puede llevar días generada; aquí se enseña la pareja que toca hoy
+    const semanas = main.querySelectorAll(".votacion-semana");
+    semanas.forEach((d, i) => { d.hidden = i !== N.turnoVotacion(semanas.length); });
     // Voto «¿Cuál elegirías?»: uno por comparación en este navegador
     main.querySelectorAll(".votar").forEach((s) => {
       const k = s.dataset.comparacion, ya = localStorage.getItem("voto-" + k);

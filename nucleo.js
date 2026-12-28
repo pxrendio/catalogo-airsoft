@@ -712,13 +712,17 @@
           <div class="nube">${Object.entries(D.marcas).sort((a, b) => b[1].n - a[1].n).map(([s, m]) => `<a href="${href("marca/" + s + "/")}">${esc(m.nombre)}</a>`).join("")}</div>` };
     }
 
-    // Votación de la semana: la pareja de config.js que toca (cambia los lunes)
+    // Votación de la semana: van todas las parejas de config.js y solo se ve la que toca. La página se genera al publicar,
+    // así que el navegador vuelve a elegir al abrirla (activar() en app.js): cambia los lunes aunque no se publique nada.
+    const turnoVotacion = (n) => Math.floor((Date.now() / 864e5 + 3) / 7) % n;
     function votacionSemana() {
       const pares = (CFG.votaciones || []).map((par) => par.map((id) => D.porId[id])).filter((ps) => ps.length === 2 && ps.every(Boolean));
-      if (!pares.length) return "";
-      const ps = pares[Math.floor((Date.now() / 864e5 + 3) / 7) % pares.length].slice().sort((a, b) => (a.id < b.id ? -1 : 1));
-      return bloqueVoto(claveVs(ps[0].id, ps[1].id), ps.map((p) => [p.id, p.nombre]), L("Votación de la semana: ¿cuál elegirías?", "Vote of the week: which one would you pick?"),
-        `<a href="${href("vs/" + claveVs(ps[0].id, ps[1].id) + "/")}">${L("Comparar las dos", "Compare both")}</a>`);
+      const toca = turnoVotacion(pares.length);
+      return pares.map((par, i) => {
+        const ps = par.slice().sort((a, b) => (a.id < b.id ? -1 : 1)), k = claveVs(ps[0].id, ps[1].id);
+        return `<div class="votacion-semana"${i === toca ? "" : " hidden"}>${bloqueVoto(k, ps.map((p) => [p.id, p.nombre]), L("Votación de la semana: ¿cuál elegirías?", "Vote of the week: which one would you pick?"),
+          `<a href="${href("vs/" + k + "/")}">${L("Comparar las dos", "Compare both")}</a>`)}</div>`;
+      }).join("");
     }
 
     // «Lo último» de la portada: vídeos (uno por producto, el más nuevo) y opiniones, mezclados por fecha
@@ -1830,7 +1834,7 @@
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 
-    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, hayCampos: paisesCampos().length > 0, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
+    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, hayCampos: paisesCampos().length > 0, turnoVotacion, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
   }
 
   // Lo aprobado en la Hoja, sin contar votos ni «me sirvió»: sirve para saber si una página ya generada está al día
