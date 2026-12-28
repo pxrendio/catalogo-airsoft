@@ -47,6 +47,31 @@
     "HPA": "de aire comprimido (HPA): una botella externa alimenta un motor neumático, muy regular"
   };
 
+  // Cómo busca la gente cada tipo de réplica en Google («pistola airsoft de gas», no «pistolas GBB de airsoft»). Sale del autocompletado
+  // de Google en cada idioma. t = [plantilla del título], n = nombre por categoría, s = sistema (con | va masculino|femenino), f = categorías femeninas.
+  const BUSCA = {
+    es: { t: "Mejores {n} airsoft {s}", n: ["fusiles", "subfusiles", "francotiradores y DMR", "pistolas", "escopetas"], f: [3, 4],
+      s: { AEG: "eléctricos (AEG)|eléctricas (AEG)", AEP: "eléctricos (AEP)|eléctricas (AEP)", GBB: "de gas blowback (GBB)", Gas: "de gas", CO2: "de CO2", Muelle: "de muelle", HPA: "HPA" } },
+    en: { t: "Best {s} airsoft {n}", n: ["rifles", "SMGs", "sniper rifles and DMRs", "pistols", "shotguns"],
+      s: { AEG: "electric (AEG)", AEP: "electric (AEP)", GBB: "gas blowback (GBB)", Gas: "gas", CO2: "CO2", Muelle: "spring", HPA: "HPA" } },
+    fr: { t: "Meilleurs {n} airsoft {s}", n: ["fusils d'assaut", "pistolets-mitrailleurs", "snipers et DMR", "pistolets", "fusils à pompe"],
+      s: { AEG: "électriques (AEG)", AEP: "électriques (AEP)", GBB: "à gaz blowback (GBB)", Gas: "à gaz", CO2: "au CO2", Muelle: "à ressort", HPA: "HPA" } },
+    de: { t: "Die besten Airsoft-{n} {s}", n: ["Sturmgewehre", "Maschinenpistolen", "Sniper und DMR", "Pistolen", "Shotguns"],
+      s: { AEG: "mit Elektroantrieb (AEG)", AEP: "mit Elektroantrieb (AEP)", GBB: "mit Gas-Blowback (GBB)", Gas: "mit Gas", CO2: "mit CO2", Muelle: "mit Federdruck", HPA: "mit HPA" } },
+    it: { t: "Migliori {n} softair {s}", n: ["fucili d'assalto", "mitragliette", "fucili da sniper e DMR", "pistole", "fucili a pompa"], f: [1, 3],
+      s: { AEG: "elettrici (AEG)|elettriche (AEG)", AEP: "elettrici (AEP)|elettriche (AEP)", GBB: "a gas blowback (GBB)", Gas: "a gas", CO2: "a CO2", Muelle: "a molla", HPA: "HPA" } },
+    pt: { t: "Melhores {n} airsoft {s}", n: ["rifles de assalto", "submetralhadoras", "snipers e DMR", "pistolas", "shotguns"], f: [1, 3, 4],
+      s: { AEG: "elétricos (AEG)|elétricas (AEG)", AEP: "elétricos (AEP)|elétricas (AEP)", GBB: "a gás blowback (GBB)", Gas: "a gás", CO2: "a CO2", Muelle: "de mola", HPA: "HPA" } },
+    pl: { t: "Najlepsze {n} ASG {s}", n: ["karabiny szturmowe", "pistolety maszynowe", "snajperki i DMR", "pistolety", "strzelby"],
+      s: { AEG: "elektryczne (AEG)", AEP: "elektryczne (AEP)", GBB: "gazowe blowback (GBB)", Gas: "gazowe", CO2: "na CO2", Muelle: "sprężynowe", HPA: "HPA" } }
+  };
+  const BUSCA_CATS = ["Fusiles de asalto", "Subfusiles", "DMR y francotirador", "Pistolas", "Escopetas"];
+  const BUSCA_OTRAS = { // categorías cuyo nombre de menú no se busca así
+    es: { "Comunicaciones": "walkies, auriculares y PTT", "Otros accesorios": "accesorios", "HPA y adaptadores": "sistemas HPA y adaptadores" },
+    en: { "Comunicaciones": "radios, headsets and PTTs", "Otros accesorios": "accessories", "HPA y adaptadores": "HPA systems and adapters" }
+  };
+  const DEPORTE = { it: "softair", pl: "ASG" }; // cómo se llama el airsoft en cada idioma (los demás, «airsoft»)
+
   function crear(CFG, BASE) {
     const PLAT = BASE.PLATAFORMAS;
     const nombreWeb = CFG.nombreWeb || "Catálogo Airsoft";
@@ -710,9 +735,9 @@
     }
 
     function pagMarcas() {
-      return { ruta: "marcas/", indexar: true, titulo: L(`Marcas de airsoft | ${nombreWeb}`, F`Airsoft brands | ${nombreWeb}`),
+      return { ruta: "marcas/", indexar: true, titulo: L(`Marcas de airsoft: réplicas, reviews y opiniones | ${nombreWeb}`, F`Airsoft brands: guns, reviews and ratings | ${nombreWeb}`),
         descripcion: L("Todas las marcas de airsoft del catálogo, con sus réplicas, accesorios y opiniones.", "Every airsoft brand in the catalogue, with their replicas, accessories and ratings."),
-        html: `${migas([[L("Marcas", "Brands"), null]])}<header class="titular"><h1>${L("Marcas", "Brands")}</h1></header>
+        html: `${migas([[L("Marcas", "Brands"), null]])}<header class="titular"><h1>${L("Marcas de airsoft", "Airsoft brands")}</h1></header>
           <div class="nube">${Object.entries(D.marcas).sort((a, b) => b[1].n - a[1].n).map(([s, m]) => `<a href="${href("marca/" + s + "/")}">${esc(m.nombre)}</a>`).join("")}</div>` };
     }
 
@@ -771,7 +796,7 @@
       const nuevo = novedades(16);
       return {
         ruta: "", indexar: true,
-        titulo: L(`${nombreWeb}: opiniones de réplicas y piezas compatibles`, F`${nombreWeb}: airsoft replica reviews and compatible parts`),
+        titulo: L(`Réplicas de airsoft: reviews y opiniones | ${nombreWeb}`, F`Airsoft guns: reviews and ratings | ${nombreWeb}`),
         descripcion: L(`Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo: reviews en vídeo, opiniones de jugadores, dónde comprar y qué piezas son compatibles.`,
           F`Airsoft catalogue with ${D.productos.length} replicas, accessories and gear: video reviews, player ratings, where to find them and which parts are compatible.`),
         html: `<header class="titular"><p class="sobre">${L("Reviews · opiniones · compatibles", "Reviews · ratings · compatible parts")}</p><h1>${L("Reviews y opiniones de airsoft", "Airsoft reviews and ratings")}</h1></header>
@@ -822,18 +847,21 @@
       const arr = sisSlug ? todos.filter((p) => slug(p.sistema) === sisSlug) : todos;
       const sis = sisSlug ? (arr[0] || {}).sistema : "";
       if (sisSlug && !arr.length) return null;
-      const catMin = (IDI === "de" ? CAT(cat) : CAT(cat).toLowerCase()).replace(/3d\b/, "3D"), sisV = V(sis);
-      const h1 = L(sis ? `Mejores ${catMin} ${sis} de airsoft` : `Mejores ${catMin} de airsoft`, F`Best airsoft ${sis ? sisV + " " : ""}${catMin}`);
+      const B = BUSCA[IDI], bi = BUSCA_CATS.indexOf(cat), bs = B && bi >= 0 && (!sis || B.s[sis]) ? { n: B.n[bi], s: sis ? B.s[sis].split("|")[(B.f || []).includes(bi) && B.s[sis].includes("|") ? 1 : 0] : "" } : null;
+      const limpio = (x) => x.replace(/\s+/g, " ").trim();
+      const catMin = bs ? limpio(IDI === "en" ? bs.s + " " + bs.n : bs.n + " " + bs.s) : (BUSCA_OTRAS[IDI] || {})[cat] || (IDI === "de" ? CAT(cat) : CAT(cat).toLowerCase()).replace(/3d\b/, "3D");
+      const sisV = bs ? "" : V(sis), sisE = bs ? "" : sis; // con bs, el sistema ya va dentro de catMin
+      const h1 = bs ? limpio(B.t.replace("{n}", bs.n).replace("{s}", bs.s)) : L(sis ? `Mejores ${catMin} ${sis} de airsoft` : `Mejores ${catMin} de airsoft`, F`Best airsoft ${sisV ? sisV + " " : ""}${catMin}`);
       const anyo = new Date().getFullYear();
       const sisLinks = sistemasDe(todos);
       return pagLista({
         ruta: "c/" + catSlug + "/" + (sisSlug ? sisSlug + "/" : ""), orden, arr, cat, filtro: "tipo=" + catSlug + (sisSlug ? "&sistema=" + sisSlug : ""),
         h1: h1 + L(" según la comunidad", " according to the community"),
-        titulo: L(`${h1} (${anyo}): opiniones | ${nombreWeb}`, F`${h1} (${anyo}): reviews | ${nombreWeb}`),
-        descripcion: L(`Ranking de ${arr.length} ${catMin}${sis ? " " + sis : ""} de airsoft según las opiniones de los jugadores. Reviews en vídeo, puntos fuertes y flojos, dónde comprar y compatibilidades. ${destacan(arr)}`,
-          F`Ranking of ${arr.length} airsoft ${sis ? sisV + " " : ""}${catMin} based on player ratings. Video reviews, pros and cons, where to find them and compatible parts. ${destacan(arr)}`),
-        intro: !arr.length ? L(`Todavía no hay ${catMin} en el catálogo. Si tienes o fabricas uno, añádelo y saldrá aquí.`, F`No ${catMin} in the catalogue yet. If you own or make one, add it and it will show up here.`) : L(`Lista de ${arr.length} ${catMin}${sis ? " " + sis : ""} separados por marcas y ordenados por la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
-          F`${arr.length} ${sis ? sisV + " " : ""}${catMin} grouped by brand and sorted by community rating, with video reviews, pros and cons and compatible parts. ${destacan(arr)}${sis && SIS[sis] ? " " + L("Sistema", "System") + ": " + SIS[sis] + "." : ""}`),
+        titulo: [L(`${h1} (${anyo}): opiniones | ${nombreWeb}`, F`${h1} (${anyo}): reviews | ${nombreWeb}`), `${h1} (${anyo})`, h1].find((t) => t.replace(` | ${nombreWeb}`, "").length <= 60) || h1,
+        descripcion: L(`Ranking de ${arr.length} ${catMin}${sisE ? " " + sisE : ""} de airsoft según las opiniones de los jugadores. Reviews en vídeo, puntos fuertes y flojos, dónde comprar y compatibilidades. ${destacan(arr)}`,
+          F`Ranking of ${arr.length} airsoft ${sisV ? sisV + " " : ""}${catMin} based on player ratings. Video reviews, pros and cons, where to find them and compatible parts. ${destacan(arr)}`),
+        intro: !arr.length ? L(`Todavía no hay ${catMin} en el catálogo. Si tienes o fabricas uno, añádelo y saldrá aquí.`, F`No ${catMin} in the catalogue yet. If you own or make one, add it and it will show up here.`) : L(`Lista de ${arr.length} ${catMin}${sisE ? " " + sisE : ""} por marcas y según la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
+          F`${arr.length} ${sisV ? sisV + " " : ""}${catMin} grouped by brand and sorted by community rating, with video reviews, pros and cons and compatible parts. ${destacan(arr)}${sis && SIS[sis] ? " " + L("Sistema", "System") + ": " + SIS[sis] + "." : ""}`),
         marcas: true, // primero los productos, por marcas; lo que dicen los jugadores y las guías, debajo
         extra: mereceEn(arr) + ((g) => g ? seccion(L("Antes de comprar", "Before you buy"), g) : "")(listaGuias(guiasDe(cat, sis))) + ((ts) => ts.length ? seccion(L("Tablas de compatibilidad", "Compatibility charts"), listaTemas(ts), [L("Ver todas", "See all"), "compatibilidades/"]) : "")(temasDeCat(cat)) + (cat === "Accesorios impresos en 3D" ? `<a class="promo" href="${href("anadir/")}"><span class="promo-t">${L("¿Diseñas o imprimes piezas en 3D?", "Do you design or print 3D parts?")}</span><span>${L("Sube tu adaptador, montura, pistolera o mejora impresa: elige la categoría «Accesorios impresos en 3D», pon dónde se compra o se descarga el archivo y para qué réplica es. Gratis y sin registro.", "List your printed adapter, mount, holster or upgrade: pick «3D printed accessories», add where to buy it or download the file and which replica it fits. Free, no sign-up.")}</span><span class="pill blanco">${L("Añadir", "Add")}</span></a>` : ""),
         mig: [...(grupoDe(cat) ? [[L(...grupoDe(cat)[1]), "g/" + grupoDe(cat)[0] + "/"]] : []), ...(sis ? [[CAT(cat), "c/" + catSlug + "/"], [sisV, null]] : [[CAT(cat), null]])],
@@ -1323,11 +1351,13 @@
         uploadDate: fechaIso(v.fecha), embedUrl: "https://www.youtube.com/embed/" + i.yt, // sin contentUrl: Google pide ahí el archivo de vídeo, no la página de YouTube
         ...(canalDe(v.autor) ? { author: { "@type": "Person", name: v.autor, url: canalDe(v.autor) } } : {}) }));
 
+      const dep = DEPORTE[IDI] || "airsoft"; // casi todo el mundo busca el modelo con «airsoft» detrás: «glock 17 airsoft»
+      const nomBusca = new RegExp("airsoft|\\b" + dep + "\\b", "i").test(p.nombre) || p.nombre.length > 34 ? p.nombre : p.nombre + " " + dep;
       const preguntasLd = [...pregWeb, ...preguntas].filter(([, a]) => a);
       return {
         ruta: "p/" + p.id + "/", indexar: indexarFicha(p),
-        titulo: w ? L(`${p.nombre}: opiniones, fallos y si merece la pena`, F`${p.nombre} review: pros, problems and is it worth it?`)
-          : L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, F`${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
+        titulo: w ? L(`${nomBusca}: opiniones, fallos y si merece la pena`, F`${nomBusca} review: pros, problems and is it worth it?`)
+          : L(`${nomBusca}: review, opiniones y compatibles | ${nombreWeb}`, F`${nomBusca}: review, ratings and compatible parts | ${nombreWeb}`),
         descripcion: descCorta, imagen: p.foto && urlSegura(p.foto) ? p.foto : (videosFuera(p).map((v) => video(v.url).yt).filter(Boolean).map((y) => "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg")[0] || ""),
         jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), ...(preguntasLd.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntasLd.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []), ...videosLd],
         html: `${migas(mig)}
