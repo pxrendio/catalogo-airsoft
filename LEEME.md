@@ -107,3 +107,7 @@ En diciembre de 2026 Google leyó y descartó unas 950 páginas por tener poco c
 - El resto sigue en la web igual, con `noindex`, y entra solo en Google cuando gana contenido.
 - Las comparativas antiguas de `datos/comparativas-antiguas.js` redirigen al comparador (`_redirects`, máximo 2.000 líneas).
 - Antes de añadir páginas en masa, mirar en Search Console si Google está guardando las que ya hay.
+
+## Palabras que busca la gente
+Los títulos usan las palabras del autocompletado de Google (28-dic-2026): «pistola airsoft de gas», «electric airsoft rifle»…
+Están en `BUSCA` y `BUSCA_OTRAS` (`nucleo.js`), con los 7 idiomas. Las fichas llevan «airsoft» detrás del modelo porque así se buscan.
