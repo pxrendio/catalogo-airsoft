@@ -97,3 +97,11 @@ Las fichas de AirsoftZone están en `datos/airsoftzone.js` (no se edita a mano).
 3. `node herramientas/airsoftzone.js azone.jsonl` → reescribe `datos/airsoftzone.js`.
 
 Cada ficha lleva «Dónde encontrarlo: AirsoftZone (precio) · código AIRSOFTSP», foto de la tienda y la ficha técnica. La descripción se escribe sola con esos datos. Si un producto ya existía en el catálogo (misma marca y modelo), solo se le suma la tienda. Quedan fuera armas de balines, fogueo y defensa. Las fichas de AirsoftZone sin reviews no generan copia `.md` para no pasar de 20.000 archivos en Cloudflare.
+
+## Qué se enseña a Google
+En diciembre de 2026 Google leyó y descartó unas 950 páginas por tener poco contenido propio. Por eso:
+- Una **marca** solo sale en Google si tiene 5 fichas con contenido o más (`MIN_MARCA` en `nucleo.js`).
+- Una **comparativa** solo sale si alguna de las dos réplicas tiene opiniones o el resumen de foros.
+- El resto sigue en la web igual, con `noindex`, y entra solo en Google cuando gana contenido.
+- Las comparativas antiguas de `datos/comparativas-antiguas.js` redirigen al comparador (`_redirects`, máximo 2.000 líneas).
+- Antes de añadir páginas en masa, mirar en Search Console si Google está guardando las que ya hay.

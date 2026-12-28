@@ -837,6 +837,7 @@
       });
     }
 
+    const MIN_MARCA = 5; // fichas con contenido que necesita una marca para salir en Google
     function pagMarca(s, orden) {
       const m = D.marcas[s]; if (!m) return null;
       const arr = D.productos.filter((p) => slug(p.marca) === s);
@@ -845,7 +846,8 @@
         titulo: L(`${m.nombre} airsoft: opiniones, reviews y catálogo | ${nombreWeb}`, F`${m.nombre} airsoft: ratings, reviews and catalogue | ${nombreWeb}`),
         descripcion: L(`Todos los productos de ${m.nombre} para airsoft con opiniones de jugadores, reviews en vídeo y compatibilidades. ${destacan(arr)}`, F`Every ${m.nombre} airsoft product with player ratings, video reviews and compatible parts. ${destacan(arr)}`),
         intro: L(`${plural(arr.length, "producto")} de ${m.nombre} en el catálogo, ordenados por la valoración de la comunidad.`, F`${cuantos(arr.length, "producto", "product")} by ${m.nombre} in the catalogue, sorted by community rating.`) });
-      r.indexar = arr.length >= 10 || arr.some(conContenido); // marcas con 1-9 fichas de tienda sin contenido: no se indexan aún
+      r.conArchivo = arr.length >= 10 || arr.some(conContenido); // marcas con 1-9 fichas de tienda sin contenido: solo las pinta la 404
+      r.indexar = arr.filter(conContenido).length >= MIN_MARCA; // con menos, la página es casi vacía y Google la descarta (ver LEEME, «Qué se enseña a Google»)
       return r;
     }
 
@@ -1632,12 +1634,18 @@
       return fr.join(" ");
     }
 
+    // Las parejas fijas cambian al añadir reviews. Si alguien llega a una que ya no es fija (la pinta la 404), ve la comparativa igual.
+    function parDeClave(k) {
+      const t = String(k).split("-vs-");
+      for (let i = 1; i < t.length; i++) { const a = t.slice(0, i).join("-vs-"), b = t.slice(i).join("-vs-"); if (a !== b && D.porId[a] && D.porId[b]) return [a, b]; }
+      return null;
+    }
     function pagVs(k) {
-      const par = paresVs().get(k); if (!par) return null;
+      const fija = paresVs().get(k), par = fija || parDeClave(k); if (!par) return null;
       const [a, b] = par.map((id) => D.porId[id]);
       const resumen = resumenVs(a, b), anyo = new Date().getFullYear();
       const mig = [[L("Comparar", "Compare"), "comparar/"], [`${a.nombre} vs ${b.nombre}`, null]];
-      return { ruta: "vs/" + k + "/", indexar: true,
+      return { ruta: "vs/" + k + "/", indexar: !!fija && [a, b].some((p) => p.opiniones.length || p.web), // sin ninguna valoración, Google la descarta
         titulo: L(`${a.nombre} vs ${b.nombre} (${anyo}): ¿cuál es mejor? | ${nombreWeb}`, F`${a.nombre} vs ${b.nombre} (${anyo}): which is better? | ${nombreWeb}`),
         descripcion: a.web && b.web ? L(`¿${a.nombre} o ${b.nombre}? Qué gusta y qué falla de cada una según foros y reviews, diferencias y votación.`, F`${a.nombre} or ${b.nombre}? What players like and what fails on each one, the differences and a vote.`).slice(0, 158) : (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, F`${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
         jsonld: [migasLd(mig, "vs/" + k + "/"), { "@context": "https://schema.org", "@type": "ItemList", name: `${a.nombre} vs ${b.nombre}`, itemListElement: [a, b].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
@@ -1834,7 +1842,7 @@
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 
-    return { construir, pagina, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, hayCampos: paisesCampos().length > 0, turnoVotacion, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
+    return { construir, pagina, parDeClave, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, hayCampos: paisesCampos().length > 0, turnoVotacion, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
   }
 
   // Lo aprobado en la Hoja, sin contar votos ni «me sirvió»: sirve para saber si una página ya generada está al día

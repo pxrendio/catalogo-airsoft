@@ -21,7 +21,7 @@ const ctx = { window: {}, console, URLSearchParams, URL };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
 const IDIOMAS = fs.readdirSync(path.join(DIR, "datos/idiomas")).filter((f) => f.endsWith(".js") && f !== "lista.js").sort((a, b) => a.includes("-") - b.includes("-")).map((f) => "datos/idiomas/" + f);
-for (const f of ["config.js", "datos/idiomas/lista.js", ...IDIOMAS, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/traducciones.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/compat-paginas.js", "datos/compat-listas.js", "datos/airsoftzone.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
+for (const f of ["config.js", "datos/idiomas/lista.js", ...IDIOMAS, "datos/catalogo.js", "datos/ingles.js", "datos/opiniones-web.js", "datos/traducciones.js", "datos/guias.js", "datos/guias-mas.js", "datos/normas.js", "datos/campos.js", "datos/compatibles-web.js", "datos/compat-paginas.js", "datos/compat-listas.js", "datos/airsoftzone.js", "datos/comparativas-antiguas.js", "nucleo.js"]) vm.runInContext(leer(f), ctx, { filename: f });
 // Compatibilidades de internet: cada una con 2 webs distintas como mínimo, o no se publica
 for (const [id, c] of Object.entries(ctx.window.COMPATIBLES_WEB)) for (const [pieza, urls] of c.si)
   if (new Set(urls.map((u) => new URL(u).hostname)).size < 2) throw new Error(`compatibles-web.js: ${id} / ${pieza} necesita 2 webs distintas`);
@@ -166,7 +166,7 @@ function escribir(rel, contenido) {
     const marcaEnTodos = (id) => { const f = fichasDe[id] || []; return f.length >= 10 || f.some((p) => M.conContenido(p) && !soloPieza(p) && !soloVideo(p)); };
     const conPagina = (r) => { const [tipo, id] = r.split("/");
       if (tipo === "p") return enGuias.has(id) || (M.conContenido(M.datos.porId[id]) && (idioma === "en" || !(soloPieza(M.datos.porId[id]) || soloVideo(M.datos.porId[id]))));
-      if (tipo === "marca") return M.pagina(r).indexar !== false && (idioma === "en" || marcaEnTodos(id));
+      if (tipo === "marca") return M.pagina(r).conArchivo && (idioma === "en" || marcaEnTodos(id));
       return true; };
     return { idioma, N: M, rutas: M.todasLasRutas().filter((r) => idioma === "es" ? !sinPaginaEs(M, r) : conPagina(r)) }; });
   const huerfanos = ctx.window.CATALOGO_BASE.reviews.filter((v) => !webs[0].N.datos.porId[v.producto]);
@@ -232,6 +232,14 @@ function escribir(rel, contenido) {
     "connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://cloudflareinsights.com", "font-src 'self'", "object-src 'none'",
     "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "upgrade-insecure-requests"].join("; ");
   escribir("_headers", `/*\n  Content-Security-Policy: ${CSP}\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.js\n  Cache-Control: public, max-age=0, must-revalidate\n/*.css\n  Cache-Control: public, max-age=0, must-revalidate\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n`);
+
+  // Comparativas que ya no existen → el comparador con esos dos productos. En español e inglés, que son las que Google llegó a conocer:
+  // Cloudflare admite 2.000 redirecciones fijas. En los demás idiomas la 404 pinta la comparativa en el navegador.
+  const fijas = new Set(rutas), redir = webs.slice(0, 2).flatMap((w) => ctx.window.COMPARATIVAS_ANTIGUAS.filter((k) => !fijas.has("vs/" + k + "/")).map((k) => {
+    const par = w.N.parDeClave(k), pre = w.idioma === "es" ? "/" : "/" + w.idioma + "/";
+    return par && `${pre}vs/${k}/ ${pre}comparar/?ids=${par.join(",")} 301`; }).filter(Boolean));
+  if (redir.length > 2000) throw new Error(`${redir.length} redirecciones: Cloudflare Pages admite 2.000.`);
+  escribir("_redirects", redir.join("\n") + "\n");
 
   const total = fs.readdirSync(SALIDA, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
   if (total > 19500) throw new Error(`${total} archivos: Cloudflare Pages admite 20.000. Quita páginas antes de publicar.`);
