@@ -84,6 +84,10 @@
     // Las fichas que solo traen datos de tienda (AirsoftZone) no se indexan hasta que lo tengan: evita miles de páginas
     // casi iguales a la de la tienda, que en un dominio nuevo restan calidad a todo el sitio. CONFIG.indexarFichasVacias = true lo desactiva.
     const conContenido = (p) => CFG.indexarFichasVacias === true || !p.az || !!(p.reviews.length || p.opiniones.length || p.web || p.compat.length || (p.conf || []).length || (p.refs || []).length || (p.guias || []).length || (p.builds || []).length);
+    // Una ficha traducida solo sale en Google si tiene texto propio que traducir. Con solo vídeos o compatibilidades es casi igual en
+    // los 7 idiomas y Google la descarta: en ese caso solo se le enseñan la española y la inglesa.
+    const conTexto = (p) => !!(p.opiniones.length || p.web || (p.guias || []).length || (p.builds || []).length);
+    const indexarFicha = (p, idioma) => conContenido(p) && (["es", "en"].includes(idioma || IDI) || conTexto(p));
     function descAuto(p) {
       const f = p.ficha || {}, d = [];
       if (f.arma) d.push(L("plataforma ", "platform ") + f.arma);
@@ -770,7 +774,7 @@
         titulo: L(`${nombreWeb}: opiniones de réplicas y piezas compatibles`, F`${nombreWeb}: airsoft replica reviews and compatible parts`),
         descripcion: L(`Catálogo de airsoft en español con ${D.productos.length} réplicas, accesorios y equipo: reviews en vídeo, opiniones de jugadores, dónde comprar y qué piezas son compatibles.`,
           F`Airsoft catalogue with ${D.productos.length} replicas, accessories and gear: video reviews, player ratings, where to find them and which parts are compatible.`),
-        html: `<header class="titular"><p class="sobre">${L("Reviews · opiniones · compatibles", "Reviews · ratings · compatible parts")}</p><h1>${L("Explorar", "Explore")}</h1></header>
+        html: `<header class="titular"><p class="sobre">${L("Reviews · opiniones · compatibles", "Reviews · ratings · compatible parts")}</p><h1>${L("Reviews y opiniones de airsoft", "Airsoft reviews and ratings")}</h1></header>
           ${buscador()}
           ${nuevo.length ? seccion(L("Lo último", "Latest"), `<div class="carrusel novedades">${nuevo.map(htmlNovedad).join("")}</div>`) : ""}
           <p class="lead">${L(`Reviews en vídeo, opiniones de jugadores y piezas compatibles de ${D.productos.length} réplicas, accesorios y equipo de airsoft.`, F`Video reviews, player ratings and compatible parts for ${D.productos.length} airsoft replicas, accessories and gear.`)}</p>
@@ -1316,15 +1320,16 @@
       if (precios.length) ld.offers = precios.map((t) => ({ "@type": "Offer", url: t.url, priceCurrency: "EUR", price: String(t.precio).replace(/[^\d.,]/g, "").replace(",", "."), seller: { "@type": "Organization", name: t.nombre } }));
       const videosLd = p.reviews.map((v) => ({ v, i: video(v.url) })).filter((x) => x.i.yt && fechaIso(x.v.fecha)).map(({ v, i }) => ({ "@context": "https://schema.org", "@type": "VideoObject",
         name: "Review " + p.nombre + (v.autor ? " · " + v.autor : ""), description: L("Review en vídeo de ", "Video review of ") + p.nombre, thumbnailUrl: "https://i.ytimg.com/vi/" + i.yt + "/hqdefault.jpg",
-        uploadDate: fechaIso(v.fecha), embedUrl: "https://www.youtube.com/embed/" + i.yt, contentUrl: "https://www.youtube.com/watch?v=" + i.yt,
+        uploadDate: fechaIso(v.fecha), embedUrl: "https://www.youtube.com/embed/" + i.yt, // sin contentUrl: Google pide ahí el archivo de vídeo, no la página de YouTube
         ...(canalDe(v.autor) ? { author: { "@type": "Person", name: v.autor, url: canalDe(v.autor) } } : {}) }));
 
+      const preguntasLd = [...pregWeb, ...preguntas].filter(([, a]) => a);
       return {
-        ruta: "p/" + p.id + "/", indexar: conContenido(p),
+        ruta: "p/" + p.id + "/", indexar: indexarFicha(p),
         titulo: w ? L(`${p.nombre}: opiniones, fallos y si merece la pena`, F`${p.nombre} review: pros, problems and is it worth it?`)
           : L(`${p.nombre}: review, opiniones y compatibles | ${nombreWeb}`, F`${p.nombre}: review, ratings and compatible parts | ${nombreWeb}`),
         descripcion: descCorta, imagen: p.foto && urlSegura(p.foto) ? p.foto : (videosFuera(p).map((v) => video(v.url).yt).filter(Boolean).map((y) => "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg")[0] || ""),
-        jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [...pregWeb, ...preguntas].filter(([, a]) => a).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, ...videosLd],
+        jsonld: [...(ld.aggregateRating || ld.offers ? [ld] : []), migasLd(mig, "p/" + p.id + "/"), ...(preguntasLd.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntasLd.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []), ...videosLd],
         html: `${migas(mig)}
           <header class="app-cab">${p.foto && urlSegura(p.foto) ? `<img class="foto-prod" src="${esc(p.foto)}" alt="${esc(p.nombre)}" width="160" height="160" loading="eager" referrerpolicy="no-referrer">` : icono(p.categoria, "xxl")}
             <div class="app-info"><h1>${esc(p.nombre)}</h1><p class="s">${L("Review, opiniones y compatibles", "Review, ratings and compatible parts")} · ${esc(CAT(p.categoria))}</p>
@@ -1842,7 +1847,7 @@
       plataformas: p.plataformas.map((x) => PLAT[x]), descripcion: p.descripcion, valoracion: p.opiniones.length ? +p.media.toFixed(2) : null, opiniones: p.opiniones.length,
       reviews: p.reviews.map((v) => v.url), url: absoluta("p/" + p.id + "/"), markdown: absoluta("p/" + p.id + "/index.md") }));
 
-    return { construir, pagina, parDeClave, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, hayCampos: paisesCampos().length > 0, turnoVotacion, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
+    return { construir, pagina, indexarFicha, parDeClave, sugerir, icono, markdown, datosAbiertos, SISTEMAS, todasLasRutas, pie, tabbar, href, absoluta, hrefIdioma, absIdioma, recurso, L, F, cuantos, EN, IDI, PRE, LOC, hayGuias: Object.keys(GUIAS).length > 0, hayNormas: Object.keys(NORMAS).length > 0, hayCampos: paisesCampos().length > 0, turnoVotacion, CAT, V, slug, norm, esc, conContenido, get datos() { return D; } };
   }
 
   // Lo aprobado en la Hoja, sin contar votos ni «me sirvió»: sirve para saber si una página ya generada está al día

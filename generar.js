@@ -63,7 +63,7 @@ function documento(N, pag, opciones) {
   // Google corta el título a unos 60 caracteres (y ya pone el nombre de la web aparte) y la descripción a unos 158
   const titulo = pag.titulo.length > 60 ? pag.titulo.replace(` | ${CFG.nombreWeb}`, "").replace(` · ${CFG.nombreWeb}`, "") : pag.titulo;
   const desc = recorta(pag.descripcion || "", 158);
-  const ruta = pag.ruta, hay = o.hay || []; // idiomas que tienen esta página
+  const ruta = pag.ruta, hay = o.hay || [], google = o.google || hay; // idiomas que tienen esta página, y en cuáles se enseña a Google
   // Si un idioma no tiene la página: las guías llevan a su índice y las fichas de tienda (sin página propia) las pinta su 404
   const hrefEn = (i) => N.hrefIdioma(hay.includes(i) || ruta.startsWith("p/") ? ruta : ["guias/", "normas/", "donde-jugar/", "compatibilidades/"].find((x) => ruta.startsWith(x) && ((o.indices || {})[x] || []).includes(i)) || "", i);
   const lenguas = LISTA.map(([i, nombre]) => `<a href="${hrefEn(i)}" hreflang="${i}" lang="${i}"${i === N.IDI ? ' aria-current="true"' : ""}${hay.includes(i) ? "" : ' rel="nofollow"'}>${nombre}</a>`);
@@ -77,8 +77,8 @@ ${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
 <meta name="robots" content="${pag.indexar === false ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}">
 <link rel="canonical" href="${esc(canon)}">
 ${pag.ruta.startsWith("p/") && !N.EN && conMd(N.datos.porId[pag.ruta.split("/")[1]]) ? `<link rel="alternate" type="text/markdown" href="${esc(canon)}index.md" title="Ficha en Markdown para asistentes de IA">` : ""}
-${hay.length < 2 || pag.indexar === false ? "" : hay.map((i) => `<link rel="alternate" hreflang="${i}" href="${esc(N.absIdioma(ruta, i))}">`).join("\n") + `
-<link rel="alternate" hreflang="x-default" href="${esc(N.absIdioma(ruta, hay.includes("en") ? "en" : "es"))}">`}
+${google.length < 2 || pag.indexar === false ? "" : google.map((i) => `<link rel="alternate" hreflang="${i}" href="${esc(N.absIdioma(ruta, i))}">`).join("\n") + `
+<link rel="alternate" hreflang="x-default" href="${esc(N.absIdioma(ruta, google.includes("en") ? "en" : "es"))}">`}
 <meta property="og:type" content="${pag.ruta.startsWith("p/") ? "product" : /^(guias|normas|compatibilidades)\/./.test(pag.ruta) ? "article" : "website"}">
 <meta property="og:site_name" content="${esc(CFG.nombreWeb)}">
 <meta property="og:locale" content="${OG(N.IDI)}">
@@ -172,11 +172,17 @@ function escribir(rel, contenido) {
   const huerfanos = ctx.window.CATALOGO_BASE.reviews.filter((v) => !webs[0].N.datos.porId[v.producto]);
   if (huerfanos.length) throw new Error("catalogo.js: reviews de fichas que no existen: " + huerfanos.map((v) => v.producto + " (" + v.url + ")").join(", "));
   const N = webs[0].N, rutas = webs[0].rutas, tiene = webs.map((w) => [w.idioma, new Set(w.rutas)]), hayEn = (r) => tiene.filter((x) => x[1].has(r)).map((x) => x[0]);
+  // Idiomas en los que esa página se enseña a Google (sitemap y hreflang)
+  const enGoogle = (r) => r.startsWith("p/") ? hayEn(r).filter((i) => N.indexarFicha(N.datos.porId[r.split("/")[1]], i)) : hayEn(r);
+  // Los enlaces a fichas y marcas sin archivo (las pinta la 404) llevan nofollow: para las personas funcionan, pero a Google le responden «no existe»
+  const existe = Object.fromEntries(tiene);
+  const sinCallejones = (html) => html.replace(/<a ([^>]*?)href="\/((?:(en|fr|de|it|pt|pl)\/)?)((?:p|marca|vs)\/[^"?#\/]+\/)([^"]*)"([^>]*)>/g, (todo, antes, pre, idi, r, resto, tras) =>
+    existe[idi || "es"].has(r) || /\brel=/.test(antes + tras) ? todo : `<a ${antes}href="/${pre}${r}${resto}" rel="nofollow"${tras}>`);
   const indices = { "guias/": hayEn("guias/"), "normas/": hayEn("normas/"), "donde-jugar/": hayEn("donde-jugar/"), "compatibilidades/": hayEn("compatibilidades/") }, enSitemap = [];
   for (const w of webs) for (const r of w.rutas) {
     const pag = w.N.pagina(r);
     if (!pag) continue;
-    escribir(path.join(w.idioma === "es" ? "" : w.idioma, r, "index.html"), documento(w.N, pag, { hay: hayEn(r), indices }));
+    escribir(path.join(w.idioma === "es" ? "" : w.idioma, r, "index.html"), sinCallejones(documento(w.N, pag, { hay: hayEn(r), google: enGoogle(r), indices })));
     if (w.idioma === "es" && pag.indexar !== false) enSitemap.push(r);
   }
   // 404: también sirve para productos aprobados después de la última generación (se pintan en el navegador)
@@ -200,7 +206,7 @@ function escribir(rel, contenido) {
     return t ? new Date(t).toISOString().slice(0, 10) : "";
   };
   const urlset = (rs) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
-    rs.flatMap((r) => { const f = fechaDe(r); const is = hayEn(r); return is.map((i) => `<url><loc>${esc(N.absIdioma(r, i))}</loc>${is.length > 1 ? alternas(r, is) : ""}${f ? `<lastmod>${f}</lastmod>` : ""}</url>`); }).join("\n") + `\n</urlset>\n`;
+    rs.flatMap((r) => { const f = fechaDe(r); const is = enGoogle(r); return is.map((i) => `<url><loc>${esc(N.absIdioma(r, i))}</loc>${is.length > 1 ? alternas(r, is) : ""}${f ? `<lastmod>${f}</lastmod>` : ""}</url>`); }).join("\n") + `\n</urlset>\n`;
   const mapas = { "sitemap-paginas.xml": enSitemap.filter((r) => !r.startsWith("p/") && !r.startsWith("vs/")), "sitemap-fichas.xml": enSitemap.filter((r) => r.startsWith("p/")), "sitemap-comparativas.xml": enSitemap.filter((r) => r.startsWith("vs/")) };
   Object.entries(mapas).forEach(([f, rs]) => escribir(f, urlset(rs)));
   escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
@@ -244,7 +250,7 @@ function escribir(rel, contenido) {
   const total = fs.readdirSync(SALIDA, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
   if (total > 19500) throw new Error(`${total} archivos: Cloudflare Pages admite 20.000. Quita páginas antes de publicar.`);
   console.log(`${total} archivos (Cloudflare Pages admite 20.000).`);
-  console.log(`Web generada en ./sitio: ${webs.map((w) => w.idioma + " " + w.rutas.length).join(", ")} páginas; ${enSitemap.reduce((a, r) => a + hayEn(r).length, 0)} en el sitemap.`);
+  console.log(`Web generada en ./sitio: ${webs.map((w) => w.idioma + " " + w.rutas.length).join(", ")} páginas; ${enSitemap.reduce((a, r) => a + enGoogle(r).length, 0)} en el sitemap.`);
 
   if (process.argv.includes("--vista")) {
     const CFGh = Object.assign({}, CFG, { modoHash: true });

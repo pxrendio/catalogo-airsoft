@@ -136,6 +136,7 @@ window.IDIOMAS.it = {
     "{0}: airsoft replica reviews and compatible parts": "{0}: recensioni softair e pezzi compatibili",
     "Airsoft catalogue with {0} replicas, accessories and gear: video reviews, player ratings, where to find them and which parts are compatible.": "Catalogo softair con {0} repliche, accessori ed equipaggiamento: recensioni video, voti dei giocatori, dove trovarli e quali pezzi sono compatibili.",
     "Reviews · ratings · compatible parts": "Recensioni · voti · pezzi compatibili",
+    "Airsoft reviews and ratings": "Recensioni e opinioni sul softair",
     "Explore": "Esplora",
     "Video reviews, player ratings and compatible parts for {0} airsoft replicas, accessories and gear.": "Recensioni video, voti dei giocatori e pezzi compatibili per {0} repliche, accessori ed equipaggiamento da softair.",
     "Replicas, parts, gear…": "Repliche, pezzi, equipaggiamento…",
