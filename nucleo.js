@@ -131,7 +131,9 @@
     // Una ficha traducida solo sale en Google si tiene texto propio que traducir. Con solo vídeos o compatibilidades es casi igual en
     // los 7 idiomas y Google la descarta: en ese caso solo se le enseñan la española y la inglesa.
     const conTexto = (p) => !!(p.opiniones.length || p.web || (p.guias || []).length || (p.builds || []).length);
-    const indexarFicha = (p, idioma) => conContenido(p) && (["es", "en"].includes(idioma || IDI) || conTexto(p));
+    // Desde el 31-dic-2026 vale también para español e inglés: sin texto propio (o 3 compatibilidades con fuente, o 3 vídeos) la ficha se ve en la
+    // web pero va con noindex. Vuelve sola a Google en cuanto tenga su resumen en datos/opiniones-web.js o la primera opinión.
+    const indexarFicha = (p, idioma) => conContenido(p) && (conTexto(p) || (["es", "en"].includes(idioma || IDI) && ((p.conf || []).length >= 3 || p.reviews.length >= 3)));
     function descAuto(p) {
       const f = p.ficha || {}, d = [];
       if (f.arma) d.push(L("plataforma ", "platform ") + f.arma);
@@ -769,7 +771,7 @@
       return pares.map((par, i) => {
         const ps = par.slice().sort((a, b) => (a.id < b.id ? -1 : 1)), k = claveVs(ps[0].id, ps[1].id);
         return `<div class="votacion-semana"${i === toca ? "" : " hidden"}>${bloqueVoto(k, ps.map((p) => [p.id, p.nombre]), L("Votación de la semana: ¿cuál elegirías?", "Vote of the week: which one would you pick?"),
-          `<a href="${href("vs/" + k + "/")}">${L("Comparar las dos", "Compare both")}</a>`)}</div>`;
+          `<a href="${hrefVs(ps[0].id, ps[1].id)}">${L("Comparar las dos", "Compare both")}</a>`)}</div>`;
       }).join("");
     }
 
@@ -833,7 +835,7 @@
           <a class="promo test-promo" href="${href("tu-replica/")}"><span class="promo-t">${L("¿No sabes qué réplica comprar?", "Not sure which replica to buy?")}</span><span>${L("Haz el test: 7 preguntas y te recomendamos 3, con sus vídeos.", "Take the quiz: 7 questions and we'll pick 3 for you, with videos.")}</span></a>
           <a class="promo test-promo" href="${href("merece-la-pena/")}"><span class="promo-t">${L("¿Merece la pena?", "Is it worth it?")}</span><span>${L("Qué gusta y qué falla de cada réplica según los jugadores. Entra y di si estás de acuerdo.", "What players like and what fails on each replica. Go in and say if you agree.")}</span></a>
           ${bloquePaises()}
-          <p class="mas-enlaces"><a href="${href("marcas/")}">${L("Marcas", "Brands")}</a> · <a href="${href("colabora/")}">${L("¿Haces reviews o tienes tienda? Colabora", "Make reviews or run a shop? Contribute")}</a></p>`,
+          <p class="mas-enlaces"><a href="${href("marcas/")}">${L("Marcas", "Brands")}</a> · <a href="${href("comparar/")}">${L("Comparativas", "Comparisons")}</a> · <a href="${href("colabora/")}">${L("¿Haces reviews o tienes tienda? Colabora", "Make reviews or run a shop? Contribute")}</a></p>`,
         jsonld: [organizacion(), { "@context": "https://schema.org", "@type": "WebSite", name: nombreWeb, url: absoluta(""), inLanguage: LOC, publisher: { "@id": absIdioma("", "es") + "#organizacion" },
           potentialAction: { "@type": "SearchAction", target: absoluta("?q={q}"), "query-input": "required name=q" } }]
       };
@@ -883,7 +885,7 @@
         intro: !arr.length ? L(`Todavía no hay ${catMin} en el catálogo. Si tienes o fabricas uno, añádelo y saldrá aquí.`, F`No ${catMin} in the catalogue yet. If you own or make one, add it and it will show up here.`) : L(`Lista de ${arr.length} ${catMin} por marcas y según la valoración de la comunidad, con reviews en vídeo, puntos fuertes y flojos y piezas compatibles. ${destacan(arr)}${sis && SIS[sis] ? " Sistema " + SIS[sis] + "." : ""}`,
           F`${arr.length} ${""}${catMin} grouped by brand and sorted by community rating, with video reviews, pros and cons and compatible parts. ${destacan(arr)}${sis && SIS[sis] ? " " + L("Sistema", "System") + ": " + SIS[sis] + "." : ""}`),
         marcas: true, // primero los productos, por marcas; lo que dicen los jugadores y las guías, debajo
-        extra: mereceEn(arr) + ((g) => g ? seccion(L("Antes de comprar", "Before you buy"), g) : "")(listaGuias(guiasDe(cat, sis))) + ((ts) => ts.length ? seccion(L("Tablas de compatibilidad", "Compatibility charts"), listaTemas(ts), [L("Ver todas", "See all"), "compatibilidades/"]) : "")(temasDeCat(cat)) + (cat === "Accesorios impresos en 3D" ? `<a class="promo" href="${href("anadir/")}"><span class="promo-t">${L("¿Diseñas o imprimes piezas en 3D?", "Do you design or print 3D parts?")}</span><span>${L("Sube tu adaptador, montura, pistolera o mejora impresa: elige la categoría «Accesorios impresos en 3D», pon dónde se compra o se descarga el archivo y para qué réplica es. Gratis y sin registro.", "List your printed adapter, mount, holster or upgrade: pick «3D printed accessories», add where to buy it or download the file and which replica it fits. Free, no sign-up.")}</span><span class="pill blanco">${L("Añadir", "Add")}</span></a>` : ""),
+        extra: mereceEn(arr) + ((l) => l ? seccion(L("Comparativas", "Comparisons"), l, [L("Ver todas", "See all"), "comparar/"]) : "")(listaVs((ps) => ps.some((p) => arr.includes(p)), 8)) + ((g) => g ? seccion(L("Antes de comprar", "Before you buy"), g) : "")(listaGuias(guiasDe(cat, sis))) + ((ts) => ts.length ? seccion(L("Tablas de compatibilidad", "Compatibility charts"), listaTemas(ts), [L("Ver todas", "See all"), "compatibilidades/"]) : "")(temasDeCat(cat)) + (cat === "Accesorios impresos en 3D" ? `<a class="promo" href="${href("anadir/")}"><span class="promo-t">${L("¿Diseñas o imprimes piezas en 3D?", "Do you design or print 3D parts?")}</span><span>${L("Sube tu adaptador, montura, pistolera o mejora impresa: elige la categoría «Accesorios impresos en 3D», pon dónde se compra o se descarga el archivo y para qué réplica es. Gratis y sin registro.", "List your printed adapter, mount, holster or upgrade: pick «3D printed accessories», add where to buy it or download the file and which replica it fits. Free, no sign-up.")}</span><span class="pill blanco">${L("Añadir", "Add")}</span></a>` : ""),
         mig: [...(grupoDe(cat) ? [[L(...grupoDe(cat)[1]), "g/" + grupoDe(cat)[0] + "/"]] : []), ...(sis ? [[CAT(cat), "c/" + catSlug + "/"], [V(sis), null]] : [[CAT(cat), null]])],
         filtrosHtml: sisLinks.length > 1 ? `<div class="segmento"><a class="${sis ? "" : "activo"}" href="${href("c/" + catSlug + "/")}">${L("Todos", "All")}</a>${sisLinks.map((s) => `<a class="${s === sis ? "activo" : ""}" href="${href("c/" + catSlug + "/" + slug(s) + "/")}">${esc(V(s))}</a>`).join("")}</div>` : ""
       });
@@ -970,7 +972,7 @@
         <h3>${L("¿Para quién es?", "Who is it for?")}</h3><p>${t(w.para)}</p>
         <p class="s">${L("Resumen nuestro de lo que cuentan jugadores en internet, no son votos de esta web. Actualizado el", "Our own summary of what players say online, not votes from this site. Updated on")} <time datetime="${esc(w.fecha)}">${fechaLarga(w.fecha)}</time>. ${L("Fuentes", "Sources")}: ${w.f.map(([n, u]) => `<a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(/youtube\.com/.test(u) || !EN ? n : (new URL(u).hostname.replace("www.", "") + (/\(\d{4}[^)]*\)$/.test(n) ? " " + n.match(/\([^(]*\)$/)[0] : "")))}</a>`).join(" · ")}</p>
         <p class="acciones"><a class="pill grande" href="#opinar">${L("¿La tienes? Da tu opinión", "Own one? Share your opinion")}</a>${vsDe(p).map((par) => { const o = D.porId[par.find((id) => id !== p.id)];
-          return `<a class="pill grande gris" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${L("Comparar con", "Compare with")} ${esc(o.nombre)}</a>`; }).join("")}</p></div>`);
+          return `<a class="pill grande gris" href="${hrefVs(p.id, o.id)}">${L("Comparar con", "Compare with")} ${esc(o.nombre)}</a>`; }).join("")}</p></div>`);
     }
     // Guías (datos/guias.js y datos/guias-mas.js, en todos los idiomas): responden lo que la gente busca y enlazan al catálogo
     const GUIAS = !EN ? raiz.GUIAS || {} : Object.fromEntries(Object.entries(raiz.GUIAS || {}).map(([s, g]) => [s, g, IDI === "en" ? g.en : (TR.guias || {})[s]]).filter((x) => x[2]).map(([s, g, t]) => [s, { ...g, ...t, nota: t.nota || "" }]));
@@ -1314,7 +1316,8 @@
         jsonld: [migasLd([[nombre, null]], "merece-la-pena/"), { "@context": "https://schema.org", "@type": "ItemList", name: nombre, itemListElement: ps.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) }],
         html: `${migas([[nombre, null]])}<header class="titular"><h1>${L("¿Qué réplica de airsoft merece la pena?", "Which airsoft replicas are worth it?")}</h1></header>
           <p class="lead">${L("Hemos leído foros y reviews y resumimos qué gusta y qué falla de cada réplica, con enlace a las fuentes. ¿No estás de acuerdo? Entra y vota.", "We read forums and reviews and sum up what people like and what fails on each replica, with links to the sources. Disagree? Go in and vote.")}</p>
-          ${[...new Set(ps.map((p) => p.categoria))].map((c) => seccion(esc(CAT(c)), `<div class="lista guia">${ps.filter((p) => p.categoria === c).map((p) => `<a class="fila" href="${href("p/" + p.id + "/")}">${icono(c)}<span class="fila-txt"><span class="t">${esc(p.nombre)}</span><span class="s">${esc(L(...p.web.v))}</span></span><span class="chev">›</span></a>`).join("")}</div>`)).join("")}` };
+          ${[...new Set(ps.map((p) => p.categoria))].map((c) => seccion(esc(CAT(c)), `<div class="lista guia">${ps.filter((p) => p.categoria === c).map((p) => `<a class="fila" href="${href("p/" + p.id + "/")}">${icono(c)}<span class="fila-txt"><span class="t">${esc(p.nombre)}</span><span class="s">${esc(L(...p.web.v))}</span></span><span class="chev">›</span></a>`).join("")}</div>`)).join("")}
+          ${((l) => l ? seccion(L("Comparativas", "Comparisons"), l) : "")(listaVs(() => true))}` };
     }
 
     function pagProducto(id) {
@@ -1440,7 +1443,7 @@
 
           ${((g) => g ? seccion(L("Guías útiles", "Useful guides"), g) : "")(listaGuias(guiasDe(p.categoria, p.sistema, p.id)))}
           ${parecidos(p).length ? seccion(L("Alternativas", "Alternatives"), carrusel(parecidos(p))) : ""}
-          ${(() => { const vs = parecidos(p).filter((o) => paresVs().has(claveVs(p.id, o.id))); return vs.length ? seccion(L("Comparativas", "Comparisons"), `<div class="lista">${vs.map((o) => `<a class="fila" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${icono(o.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)} vs ${esc(o.nombre)}</span><span class="s">${L("¿Cuál es mejor?", "Which is better?")}</span></span><span class="pill">${L("Ver", "View")}</span></a>`).join("")}</div>`) : ""; })()}
+          ${((l) => l ? seccion(L("Comparativas", "Comparisons"), l, [L("Ver todas", "See all"), "comparar/"]) : "")(listaVs((ps) => ps.includes(p)))}
 
           ${seccion(L("Información", "Details"), `<dl class="lista info">
             <div><dt>${L("Marca", "Brand")}</dt><dd><a href="${href("marca/" + slug(p.marca) + "/")}">${esc(V(p.marca))}</a></dd></div>
@@ -1627,19 +1630,15 @@
         <label>${L("Nota", "Note")} <input name="nota" maxlength="200" placeholder="${L("Ej.: hay que lijar un poco el nub / va con el adaptador X", "E.g. sand the nub a bit / works with adapter X")}"></label>${antiBots()}${pieForm}</form>`;
 
     // ---------- comparador ----------
-    // Pares con sentido (misma categoría y sistema o plataforma compartida): solo de productos con review u opiniones,
-    // y como mucho con sus 6 alternativas más parecidas. Así no se crean miles de páginas vacías.
+    // Con página propia solo van las parejas escritas a mano en datos/comparativas.js, en español e inglés (Google descarta las
+    // automáticas y las traducidas sin texto). Cualquier otra pareja, o en otro idioma, se ve en el comparador: /comparar/?ids=a,b.
     const claveVs = (a, b) => [a, b].sort().join("-vs-");
-    function paresVs() { return enCache("paresVs", paresVsCalc); }
-    function paresVsCalc() {
-      const pares = new Map();
-      // Las fichas que solo tienen vídeos de creadores no abren comparativas: con cientos de vídeos saldrían miles de páginas casi
-      // vacías (6 por ficha × 7 idiomas) y no caben en los 20.000 archivos de Cloudflare. El comparador (/comparar/) sirve para todas.
-      D.productos.filter((p) => p.opiniones.length || (p.web && !p.web.sinVs) || p.reviews.some((r) => !canalDe(r.autor))).forEach((p) =>
-        parecidos(p).forEach((o) => { const k = claveVs(p.id, o.id); if (!pares.has(k)) pares.set(k, [p.id, o.id].sort()); }));
-      (CFG.votaciones || []).filter((par) => par.every((id) => D.porId[id])).forEach((par) => pares.set(claveVs(...par), par.slice().sort()));
-      return pares;
-    }
+    const COMPS = raiz.COMPARATIVAS || {}, compDe = (k) => (IDI === "es" || IDI === "en") && COMPS[k] || null;
+    function paresVs() { return enCache("paresVs", () => new Map(Object.keys(COMPS).filter(compDe).map((k) => [k, parDeClave(k)]).filter(([, par]) => par))); }
+    const hrefVs = (a, b) => { const k = claveVs(a, b); return paresVs().has(k) ? href("vs/" + k + "/") : href("comparar/") + "?ids=" + [a, b].sort().join(","); };
+    // Lista de comparativas que cumplen un filtro sobre sus dos productos
+    const listaVs = (vale, max) => { const l = [...paresVs()].map(([k, par]) => [k, par.map((id) => D.porId[id])]).filter(([k, ps]) => vale(ps, k)).slice(0, max || 99);
+      return l.length ? `<div class="lista guia">${l.map(([k, [a, b]]) => `<a class="fila" href="${href("vs/" + k + "/")}">${icono(a.categoria)}<span class="fila-txt"><span class="t">${esc(a.nombre)} vs ${esc(b.nombre)}</span><span class="s">${esc(L(...compDe(k).v))}</span></span><span class="chev">›</span></a>`).join("")}</div>` : ""; };
     const votosDe = (k) => (D.votos && D.votos[k]) || {};
     // Votación con barras: k = clave que guarda la Hoja, opciones = [[id, texto]]
     function bloqueVoto(k, opciones, titulo, extra) {
@@ -1662,6 +1661,7 @@
         [L("Piezas compatibles", "Compatible parts"), (p) => String(numCompat(p)), (p) => numCompat(p) || null],
         [L("Marca", "Brand"), (p) => `<a href="${href("marca/" + slug(p.marca) + "/")}">${esc(V(p.marca))}</a>`, null],
         [L("Sistema", "System"), (p) => esc(V(p.sistema) || "–"), null],
+        ...[...new Set(ps.flatMap((p) => filasFicha(p.ficha).map((x) => x[0])))].map((et) => [et, (p) => esc((filasFicha(p.ficha).find((x) => x[0] === et) || [])[1] || "–"), null]),
         ["Material", (p) => esc(valores(p.material).map(V).join(", ") || "–"), null],
         ["Color", (p) => esc(valores(p.color).map(V).join(", ") || "–"), null],
         [L("Plataforma", "Platform"), (p) => p.plataformas.filter((x) => x !== "jugador").map((x) => esc(PLATN(x))).join("<br>") || "–", null],
@@ -1674,7 +1674,7 @@
         return `<div class="comp-cab">${icono(p.categoria, "l")}<a class="t" href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a>
           ${v ? `<div class="video ${video(v.url).vertical ? "vertical" : "horizontal"} ${slug(video(v.url).red)}">${htmlVideo(v, p).replace(/^<div[^>]*><div[^>]*>|<\/div><p class="video-pie">[\s\S]*$/g, "")}</div>` : ""}
           <button class="pill gris quitar-comp" data-quitar="${esc(p.id)}" type="button">${L("Quitar", "Remove")}</button></div>`; }).join("");
-      const cuerpo = filas.map(([et, ver, num]) => {
+      const cuerpo = filas.filter(([, ver, num]) => num || ps.some((p) => ver(p) !== "–")).map(([et, ver, num]) => { // sin filas vacías en todas
         const nums = num ? ps.map(num) : [], max = Math.max(...nums.filter((x) => x != null));
         const gana = (i) => num && nums[i] != null && nums[i] === max && nums.filter((x) => x === max).length < ps.length;
         return `<div class="comp-fila"><div class="comp-et">${et}</div>${ps.map((p, i) => `<div class="comp-c ${gana(i) ? "gana" : ""}">${ver(p)}</div>`).join("")}</div>`;
@@ -1705,33 +1705,46 @@
       for (let i = 1; i < t.length; i++) { const a = t.slice(0, i).join("-vs-"), b = t.slice(i).join("-vs-"); if (a !== b && D.porId[a] && D.porId[b]) return [a, b]; }
       return null;
     }
+    // Fuentes de una comparativa: las suyas y las de los resúmenes de las dos fichas, sin repetir
+    const fuentesVs = (c, ps) => [...new Map([...(c.f || []), ...ps.flatMap((p) => (p.web ? p.web.f : []))].map((x) => [x[1], x])).values()];
+    const enlacesFuentes = (f) => f.map(([n, u]) => `<a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(/youtube\.com/.test(u) || !EN ? n : (new URL(u).hostname.replace("www.", "") + (/\(\d{4}[^)]*\)$/.test(n) ? " " + n.match(/\([^(]*\)$/)[0] : "")))}</a>`).join(" · ");
+    function bloqueComp(c, a, b) {
+      const t = (x) => esc(L(x[0], x[1]));
+      return `<section class="sec"><div class="op-web comp-web">
+        <h2>${L(`¿Cuál elegir, ${esc(a.nombre)} o ${esc(b.nombre)}?`, F`Which one should you pick, ${esc(a.nombre)} or ${esc(b.nombre)}?`)}</h2>
+        <p class="op-web-v">${t(c.v)}</p>
+        <div class="elige">${[a, b].map((p, i) => `<div><h3>${L("Elige", "Pick")} <a href="${href("p/" + p.id + "/")}">${esc(p.nombre)}</a> ${L("si…", "if…")}</h3><p>${t(c.e[i])}</p></div>`).join("")}</div>
+        ${c.d.map(([h, x]) => `<h3>${t(h)}</h3><p>${t(x)}</p>`).join("")}
+        <p class="s">${L("Resumen nuestro de lo que cuentan jugadores en internet, no son votos de esta web. Actualizado el", "Our own summary of what players say online, not votes from this site. Updated on")} <time datetime="${esc(c.fecha)}">${fechaLarga(c.fecha)}</time>. ${L("Fuentes", "Sources")}: ${enlacesFuentes(fuentesVs(c, [a, b]))}</p></div></section>`;
+    }
     function pagVs(k) {
-      const fija = paresVs().get(k), par = fija || parDeClave(k); if (!par) return null;
-      const [a, b] = par.map((id) => D.porId[id]);
-      const resumen = resumenVs(a, b), anyo = new Date().getFullYear();
-      const mig = [[L("Comparar", "Compare"), "comparar/"], [`${a.nombre} vs ${b.nombre}`, null]];
-      return { ruta: "vs/" + k + "/", indexar: !!fija && [a, b].some((p) => p.opiniones.length || p.web), // sin ninguna valoración, Google la descarta
+      const c = compDe(k), par = parDeClave(k); if (!par) return null;
+      const [a, b] = par.map((id) => D.porId[id]), ruta = "vs/" + k + "/";
+      const resumen = c ? L(...c.v) : resumenVs(a, b), anyo = new Date().getFullYear(), nombre = `${a.nombre} vs ${b.nombre}`;
+      const mig = [[L("Comparar", "Compare"), "comparar/"], [nombre, null]];
+      return { ruta, indexar: !!c, resp: resumen,
         titulo: L(`${a.nombre} vs ${b.nombre} (${anyo}): ¿cuál es mejor? | ${nombreWeb}`, F`${a.nombre} vs ${b.nombre} (${anyo}): which is better? | ${nombreWeb}`),
-        descripcion: a.web && b.web ? L(`¿${a.nombre} o ${b.nombre}? Qué gusta y qué falla de cada una según foros y reviews, diferencias y votación.`, F`${a.nombre} or ${b.nombre}? What players like and what fails on each one, the differences and a vote.`).slice(0, 158) : (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, F`${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
-        jsonld: [migasLd(mig, "vs/" + k + "/"), { "@context": "https://schema.org", "@type": "ItemList", name: `${a.nombre} vs ${b.nombre}`, itemListElement: [a, b].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
+        descripcion: c ? resumen : (L(`Comparativa ${a.nombre} vs ${b.nombre}: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo. `, F`${a.nombre} vs ${b.nombre} comparison: community rating, system, material, compatible parts and video reviews. `) + resumen).slice(0, 158),
+        jsonld: [migasLd(mig, ruta), { "@context": "https://schema.org", "@type": "ItemList", name: nombre, itemListElement: [a, b].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: absoluta("p/" + p.id + "/"), name: p.nombre })) },
+          ...(c ? [{ "@context": "https://schema.org", "@type": "Article", headline: nombre, description: resumen, inLanguage: LOC, datePublished: c.fecha, dateModified: c.act || c.fecha, mainEntityOfPage: absoluta(ruta), image: absoluta("og.png"),
+            author: { "@type": "Organization", "@id": absIdioma("", "es") + "#organizacion", name: nombreWeb, url: absIdioma("sobre/", "es") }, publisher: { "@id": absIdioma("", "es") + "#organizacion" }, about: [a, b].map((p) => ({ "@type": "Thing", name: p.nombre, url: absoluta("p/" + p.id + "/") })), citation: fuentesVs(c, [a, b]).map((x) => x[1]) }] : []),
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: L(`¿Qué es mejor, ${a.nombre} o ${b.nombre}?`, F`Which is better, the ${a.nombre} or the ${b.nombre}?`), acceptedAnswer: { "@type": "Answer", text: resumen } }] }],
         html: `${migas(mig)}<header class="titular"><p class="sobre">${L("Comparativa", "Comparison")}</p><h1>${esc(a.nombre)} <span class="vs">vs</span> ${esc(b.nombre)}</h1></header>
-          <p class="lead">${esc(resumen)}</p>${tablaComparar([a, b], k)}
-          ${seccion(L("Otras comparativas", "Other comparisons"), `<div class="lista">${[a, b].flatMap((p) => parecidos(p).filter((o) => o.id !== a.id && o.id !== b.id).slice(0, 3).map((o) => [p, o]))
-            .filter(([p, o]) => paresVs().has(claveVs(p.id, o.id))).map(([p, o]) => `<a class="fila" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${icono(p.categoria)}<span class="fila-txt"><span class="t">${esc(p.nombre)} vs ${esc(o.nombre)}</span></span><span class="pill">${L("Ver", "View")}</span></a>`).join("") || `<p class="vacio-peq">–</p>`}</div>`)}` };
+          ${c ? bloqueComp(c, a, b) : `<p class="lead">${esc(resumen)}</p>`}${tablaComparar([a, b], k)}
+          ${((l) => l ? seccion(L("Otras comparativas", "Other comparisons"), l, [L("Ver todas", "See all"), "comparar/"]) : "")(listaVs((ps, x) => x !== k && ps.some((p) => p === a || p === b), 6) || listaVs((ps) => ps.some((p) => p.categoria === a.categoria), 6))}` };
     }
 
     function pagComparar(ids) {
       const ps = [...new Set(String(ids || "").split(",").map((x) => slug(x)))].map((id) => D.porId[id]).filter(Boolean).slice(0, 3);
       const k = ps.length === 2 ? claveVs(ps[0].id, ps[1].id) : ps.map((p) => p.id).sort().join("-vs-");
-      const fijo = ps.length === 2 && paresVs().has(k);
+      const fijo = ps.length === 2 && compDe(k);
       return { ruta: "comparar/", indexar: !ps.length,
         titulo: ps.length ? ps.map((p) => p.nombre).join(" vs ") + " · " + nombreWeb : L(`Comparador de réplicas y equipo de airsoft · ${nombreWeb}`, F`Airsoft replica and gear comparison tool · ${nombreWeb}`),
         descripcion: L("Compara 2 o 3 réplicas, accesorios o equipo de airsoft: valoración de la comunidad, sistema, material, piezas compatibles y reviews en vídeo.", "Compare 2 or 3 airsoft replicas, accessories or gear: community rating, system, material, compatible parts and video reviews."),
         html: `<header class="titular"><p class="sobre">${L("Comparador", "Compare")}</p><h1>${ps.length > 1 ? ps.map((p) => esc(p.nombre)).join(` <span class="vs">vs</span> `) : L("Compara productos", "Compare products")}</h1></header>
-          ${ps.length > 1 ? (fijo ? `<p class="lead">${esc(resumenVs(ps[0], ps[1]))} <a href="${href("vs/" + k + "/")}">${L("Página de la comparativa", "Comparison page")}</a></p>` : "") + tablaComparar(ps, k)
+          ${ps.length > 1 ? (fijo ? `<p class="lead">${esc(L(...fijo.v))} <a href="${href("vs/" + k + "/")}">${L("Página de la comparativa", "Comparison page")}</a></p>` : "") + tablaComparar(ps, k)
             : `<p class="lead">${L("Elige 2 o 3 productos con el botón «Comparar» de cada ficha, o escríbelos aquí.", "Pick 2 or 3 products with the \"Compare\" button on each page, or type them here.")}</p>`}
-          ${ps.length < 3 ? `<form class="busca anadir-comp"><input name="anadir_comp" list="lista-productos" placeholder="${L("Añadir producto a la comparación…", "Add a product to compare…")}" aria-label="${L("Añadir producto a la comparación", "Add a product to compare")}" autocomplete="off"></form>` : ""}` };
+          ${ps.length < 3 ? `<form class="busca anadir-comp"><input name="anadir_comp" list="lista-productos" placeholder="${L("Añadir producto a la comparación…", "Add a product to compare…")}" aria-label="${L("Añadir producto a la comparación", "Add a product to compare")}" autocomplete="off"></form>` : ""}${ps.length ? "" : ((l) => l ? seccion(L("Comparativas", "Comparisons"), l) : "")(listaVs(() => true))}` };
     }
 
     // ---------- configurador 3D (lo pinta configurador.js en el navegador) ----------

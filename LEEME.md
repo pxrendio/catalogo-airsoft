@@ -101,8 +101,8 @@ Cada ficha lleva «Dónde encontrarlo: AirsoftZone (precio) · código AIRSOFTSP
 ## Qué se enseña a Google
 En diciembre de 2026 Google leyó y descartó unas 950 páginas por tener poco contenido propio. Por eso:
 - Una **marca** solo sale en Google si tiene 5 fichas con contenido o más (`MIN_MARCA` en `nucleo.js`).
-- Una **comparativa** solo sale si alguna de las dos réplicas tiene opiniones o el resumen de foros.
-- Una **ficha** traducida (fr, de, it, pt, pl) solo sale si tiene opiniones, resumen de foros, arreglos o builds; con solo vídeos salen la española y la inglesa.
+- Una **comparativa** solo tiene página propia si está escrita en `datos/comparativas.js` (español e inglés, con respuesta corta, cuándo elegir cada una, diferencias y fuentes). Las demás parejas se ven en `/comparar/?ids=a,b`. Si se quita una de ese archivo, añadir su clave a `datos/comparativas-antiguas.js`.
+- Una **ficha** solo sale si tiene texto propio: resumen de foros (`datos/opiniones-web.js`), opiniones, arreglos o builds. En español e inglés también valen 3 compatibilidades con fuente o 3 vídeos. En cuanto gana el texto, vuelve sola al sitemap en la siguiente publicación.
 - Los enlaces a fichas sin archivo propio llevan `nofollow`: para Google son direcciones que no existen.
 - El resto sigue en la web igual, con `noindex`, y entra solo en Google cuando gana contenido.
 - Las comparativas antiguas de `datos/comparativas-antiguas.js` redirigen al comparador (`_redirects`, máximo 2.000 líneas).

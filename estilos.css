@@ -660,3 +660,8 @@ html.claro .conf-marca { color: #000; opacity: .35; }
 .tiro-paso { display: flex; align-items: center; gap: 6px; flex: none; } .tiro-paso b { min-width: 62px; text-align: center; font-variant-numeric: tabular-nums; }
 .tiro-paso button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--relleno); color: var(--texto); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
 @media (max-width: 860px) { .tiro { grid-template-columns: minmax(0, 1fr); } .tiro-col:first-child { position: static; } }
+
+/* comparativas escritas (datos/comparativas.js) */
+.comp-web { margin-bottom: 18px; } .comp-web h2 { font-size: 20px; margin: 0 0 8px; }
+.elige { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 14px 0; }
+.elige > div { border-left: 3px solid var(--azul); padding-left: 12px; } .elige h3 { margin: 0 0 4px; } .elige p { margin: 0; }
