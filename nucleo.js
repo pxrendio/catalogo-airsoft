@@ -968,7 +968,7 @@
         <h3>${L("Lo que más gusta", "What people like")}</h3>${li(w.si)}
         <h3>${L("Fallos y pegas", "Problems and downsides")}</h3>${li(w.no, "pegas")}
         <h3>${L("¿Para quién es?", "Who is it for?")}</h3><p>${t(w.para)}</p>
-        <p class="s">${L("Resumen nuestro de lo que cuentan jugadores en internet, no son votos de esta web. Actualizado el", "Our own summary of what players say online, not votes from this site. Updated on")} <time datetime="${esc(w.fecha)}">${fechaLarga(w.fecha)}</time>. ${L("Fuentes", "Sources")}: ${w.f.map(([n, u]) => `<a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(L(n, new URL(u).hostname.replace("www.", "") + (/\(\d{4}[^)]*\)$/.test(n) ? " " + n.match(/\([^(]*\)$/)[0] : "")))}</a>`).join(" · ")}</p>
+        <p class="s">${L("Resumen nuestro de lo que cuentan jugadores en internet, no son votos de esta web. Actualizado el", "Our own summary of what players say online, not votes from this site. Updated on")} <time datetime="${esc(w.fecha)}">${fechaLarga(w.fecha)}</time>. ${L("Fuentes", "Sources")}: ${w.f.map(([n, u]) => `<a href="${esc(urlSegura(u))}" target="_blank" rel="noopener">${esc(/youtube\.com/.test(u) || !EN ? n : (new URL(u).hostname.replace("www.", "") + (/\(\d{4}[^)]*\)$/.test(n) ? " " + n.match(/\([^(]*\)$/)[0] : "")))}</a>`).join(" · ")}</p>
         <p class="acciones"><a class="pill grande" href="#opinar">${L("¿La tienes? Da tu opinión", "Own one? Share your opinion")}</a>${vsDe(p).map((par) => { const o = D.porId[par.find((id) => id !== p.id)];
           return `<a class="pill grande gris" href="${href("vs/" + claveVs(p.id, o.id) + "/")}">${L("Comparar con", "Compare with")} ${esc(o.nombre)}</a>`; }).join("")}</p></div>`);
     }
@@ -1635,7 +1635,7 @@
       const pares = new Map();
       // Las fichas que solo tienen vídeos de creadores no abren comparativas: con cientos de vídeos saldrían miles de páginas casi
       // vacías (6 por ficha × 7 idiomas) y no caben en los 20.000 archivos de Cloudflare. El comparador (/comparar/) sirve para todas.
-      D.productos.filter((p) => p.opiniones.length || p.web || p.reviews.some((r) => !canalDe(r.autor))).forEach((p) =>
+      D.productos.filter((p) => p.opiniones.length || (p.web && !p.web.sinVs) || p.reviews.some((r) => !canalDe(r.autor))).forEach((p) =>
         parecidos(p).forEach((o) => { const k = claveVs(p.id, o.id); if (!pares.has(k)) pares.set(k, [p.id, o.id].sort()); }));
       (CFG.votaciones || []).filter((par) => par.every((id) => D.porId[id])).forEach((par) => pares.set(claveVs(...par), par.slice().sort()));
       return pares;
