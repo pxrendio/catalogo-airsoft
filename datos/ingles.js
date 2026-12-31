@@ -1949,7 +1949,7 @@
     "novritsch-ssp18": [null, "Novritsch pistol with full auto."],
     "novritsch-ssp28": [null, "Split-slide gas pistol with full auto. Reviewed by Aprende Airsoft."],
     "kjw-kp-17": [null, "KJW gas copy of the Glock 17."],
-    "novritsch-ssp1": [null, "Novritsch Glock-style pistol."],
+    "novritsch-ssp1": [null, "Novritsch Hi-Capa-style pistol."],
     "novritsch-ssp5": [null, "Novritsch gas blowback pistol."],
     "we-glock-17-gen-3": [null, "WE Glock."],
     "we-hi-capa-5-1": [null, "WE Hi-Capa."],
