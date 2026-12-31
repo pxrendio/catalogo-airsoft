@@ -188,7 +188,7 @@
     [P, "Novritsch", "SSP18", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola", "hpa-pistola"], "Pistola de Novritsch con ráfaga."],
     [P, "Novritsch", "SSP28", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de gas con corredera partida y modo automático. Review en Aprende Airsoft."],
     [P, "KJW", "KP-17", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Copia de la Glock 17 de KJW, de gas."],
-    [P, "Novritsch", "SSP1", "GBB", ["gas-gbb", "glock-tm", "hopup-gbb-pistola"], "Pistola tipo Glock de Novritsch."],
+    [P, "Novritsch", "SSP1", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola tipo Hi-Capa de Novritsch."],
     [P, "Novritsch", "SSP5", "GBB", ["gas-gbb", "hopup-gbb-pistola"], "Pistola de gas con retroceso de Novritsch."],
     [P, "G&G", "Piranha MK1", "GBB", ["gas-gbb", "hopup-gbb-pistola", "rail-picatinny"], "Pistola de gas con retroceso para competición y partida."],
     [P, "G&G", "GTP9", "GBB", ["gas-gbb", "hopup-gbb-pistola", "rail-picatinny"], "Pistola de gas con retroceso de polímero."],
