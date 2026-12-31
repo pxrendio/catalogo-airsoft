@@ -717,7 +717,7 @@
     "kiborx-x1": [null, "Compact thermal imager."],
     "virgo-s2": [null, "Compact thermal imager."],
     "infitac-atp-13": [null, "Compact thermal imager."],
-    "silverback-vks": [null, "SMG by SILVERBACK."],
+    "silverback-vks": [null, "Bolt-action bullpup."],
     "votatu-pmd505": [null, "Red dot sight."],
     "votatu-v848": [null, "Light and laser module for Picatinny rails."],
     "rovyvon-gl2-ir": [null, "Light and laser module for Picatinny rails."],
