@@ -1078,7 +1078,7 @@
     [O, "KIBORX", "X1", "", [], "Visor térmico compacto."],
     [O, "Virgo", "S2", "", [], "Visor térmico compacto."],
     [O, "Infitac", "ATP-13", "", [], "Visor térmico compacto."],
-    [S, "Silverback", "VKS", "", [], "Subfusil de SILVERBACK."],
+    [D, "Silverback", "VKS", "Muelle", ["rail-picatinny"], "Bullpup de cerrojo."],
     [O, "VOTATU", "PMD505", "Óptica", ["rail-picatinny"], "Visor de punto rojo."],
     [T, "VOTATU", "V848", "Linterna", ["rail-picatinny"], "Módulo con linterna y láser para raíl Picatinny."],
     [T, "RovyVon", "GL2 IR", "Linterna", ["rail-picatinny"], "Módulo con linterna y láser para raíl Picatinny."],
