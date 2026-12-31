@@ -5,7 +5,6 @@
 //  NO son votos ni reseñas de la web: no suman estrellas ni salen como valoración en Google.
 //  Reglas: solo lo que diga una fuente enlazada, con nuestras palabras; si hay poca información, decirlo.
 //  aa: opinión propia de Aprende Airsoft (opcional, con sus palabras)
-// → no crea comparativas nuevas (unas 7 páginas por pareja; el tope son 19.500 archivos)
 //  id → { fecha, v: veredicto, si: gusta, no: fallos y pegas, para: para quién, f: [[nombre, url]] }
 //  Cada texto va como [español, inglés].
 // ===================================================================
